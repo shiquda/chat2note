@@ -26,12 +26,12 @@ export default function Options() {
         setConfig(savedConfig);
       }
 
-      // 检查连接状态
+      // Check connection status
       if (savedConfig?.notion.enabled) {
         await checkConnection();
       }
     } catch (error) {
-      showAlert('error', '加载配置失败');
+      showAlert('error', 'Failed to load settings');
     } finally {
       setLoading(false);
     }
@@ -41,21 +41,21 @@ export default function Options() {
     try {
       setSaving(true);
 
-      // 验证配置
+      // Validate configuration
       const validation = await configStorage.validateConfig(config);
       if (!validation.isValid) {
-        showAlert('error', `配置验证失败: ${validation.errors.join(', ')}`);
+        showAlert('error', `Configuration validation failed: ${validation.errors.join(', ')}`);
         return;
       }
 
-      // 如果启用了Notion，保存API token
+      // Store the API token when Notion export is enabled
       if (config.notion.enabled && config.notion.apiToken) {
         await CryptoUtils.storeApiToken(config.notion.apiToken);
       } else {
         await CryptoUtils.clearApiToken();
       }
 
-      // 保存配置（但不包含明文API token）
+      // Save configuration without keeping the plain API token
       const configToSave = {
         ...config,
         notion: {
@@ -65,16 +65,16 @@ export default function Options() {
       };
 
       await configStorage.saveConfig(configToSave);
-      showAlert('success', '配置保存成功');
+      showAlert('success', 'Settings saved successfully');
 
-      // 检查连接状态
+      // Check connection status
       if (config.notion.enabled) {
         await checkConnection();
       } else {
         setConnectionStatus('disconnected');
       }
     } catch (error) {
-      showAlert('error', `保存配置失败: ${error instanceof Error ? error.message : '未知错误'}`);
+      showAlert('error', `Failed to save settings: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setSaving(false);
     }
@@ -83,10 +83,10 @@ export default function Options() {
   const testConnection = async () => {
     try {
       setTesting(true);
-      showAlert('info', '正在测试连接...');
+      showAlert('info', 'Testing connection...');
 
       if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
-        showAlert('error', '请先完成Notion配置');
+        showAlert('error', 'Please complete the Notion configuration first');
         return;
       }
 
@@ -99,14 +99,14 @@ export default function Options() {
       const isConnected = await service.testConnection();
       if (isConnected) {
         setConnectionStatus('connected');
-        showAlert('success', 'Notion连接测试成功');
+        showAlert('success', 'Notion connection test succeeded');
       } else {
         setConnectionStatus('disconnected');
-        showAlert('error', 'Notion连接测试失败');
+        showAlert('error', 'Notion connection test failed');
       }
     } catch (error) {
       setConnectionStatus('disconnected');
-      showAlert('error', `连接测试失败: ${error instanceof Error ? error.message : '未知错误'}`);
+      showAlert('error', `Connection test failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setTesting(false);
     }
@@ -128,15 +128,15 @@ export default function Options() {
 
   const resetConfig = async () => {
     try {
-      if (confirm('确定要重置所有配置吗？此操作不可撤销。')) {
+      if (confirm('Are you sure you want to reset all settings? This cannot be undone.')) {
         await configStorage.resetConfig();
         await CryptoUtils.clearApiToken();
         setConfig(DEFAULT_CONFIG);
         setConnectionStatus('disconnected');
-        showAlert('success', '配置已重置');
+        showAlert('success', 'Settings have been reset');
       }
     } catch (error) {
-      showAlert('error', '重置配置失败');
+      showAlert('error', 'Failed to reset settings');
     }
   };
 
@@ -144,7 +144,7 @@ export default function Options() {
     const id = Date.now();
     setAlerts(prev => [...prev, { type, message, id }]);
 
-    // 5秒后自动移除
+    // Remove automatically after 5 seconds
     setTimeout(() => {
       setAlerts(prev => prev.filter(alert => alert.id !== id));
     }, 5000);
@@ -173,7 +173,7 @@ export default function Options() {
       <div className="container">
         <div style={{ textAlign: 'center', padding: '2rem' }}>
           <div className="loading" style={{ width: '32px', height: '32px', margin: '0 auto' }}></div>
-          <p>加载中...</p>
+          <p>Loading...</p>
         </div>
       </div>
     );
@@ -182,11 +182,11 @@ export default function Options() {
   return (
     <div className="container">
       <header className="header">
-        <h1>Chat2Note 设置</h1>
-        <p>配置ChatGPT对话导出选项</p>
+        <h1>Chat2Note Settings</h1>
+        <p>Configure how ChatGPT conversations are exported</p>
       </header>
 
-      {/* 警告提示 */}
+      {/* Alerts */}
       {alerts.length > 0 && (
         <div>
           {alerts.map(alert => (
@@ -197,31 +197,31 @@ export default function Options() {
         </div>
       )}
 
-      {/* 标签页 */}
+      {/* Tabs */}
       <div className="tabs">
         <button
           className={`tab ${activeTab === 'notion' ? 'active' : ''}`}
           onClick={() => setActiveTab('notion')}
         >
-          Notion 集成
+          Notion Integration
         </button>
         <button
           className={`tab ${activeTab === 'export' ? 'active' : ''}`}
           onClick={() => setActiveTab('export')}
         >
-          导出设置
+          Export Settings
         </button>
       </div>
 
-      {/* Notion 配置 */}
+      {/* Notion configuration */}
       {activeTab === 'notion' && (
         <div className="section">
           <h2>
-            📝 Notion 集成设置
+            📝 Notion Integration Settings
             <span className={`status ${connectionStatus}`}>
-              {connectionStatus === 'connected' && '已连接'}
-              {connectionStatus === 'disconnected' && '未连接'}
-              {connectionStatus === 'unknown' && '未知状态'}
+              {connectionStatus === 'connected' && 'Connected'}
+              {connectionStatus === 'disconnected' && 'Disconnected'}
+              {connectionStatus === 'unknown' && 'Unknown'}
             </span>
           </h2>
 
@@ -233,10 +233,10 @@ export default function Options() {
                 checked={config.notion.enabled}
                 onChange={(e) => updateNotionConfig({ enabled: e.target.checked })}
               />
-              <label htmlFor="notion-enabled">启用 Notion 集成</label>
+              <label htmlFor="notion-enabled">Enable Notion integration</label>
             </div>
             <p className="help-text">
-              启用后，您可以直接将对话导出到Notion数据库
+              Enable to export conversations directly to a Notion database.
             </p>
           </div>
 
@@ -275,7 +275,7 @@ export default function Options() {
                     onClick={testConnection}
                     disabled={testing || !config.notion.apiToken || !config.notion.databaseId}
                   >
-                    {testing ? <span className="loading"></span> : '测试连接'}
+                    {testing ? <span className="loading"></span> : 'Test connection'}
                   </button>
                 </div>
               </div>
@@ -283,25 +283,25 @@ export default function Options() {
           )}
 
           <div className="card">
-            <div className="card-header">如何配置Notion集成</div>
+            <div className="card-header">How to configure the Notion integration</div>
             <div className="card-body">
               <ol>
-                <li>访问 <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener noreferrer">Notion Integrations</a></li>
-                <li>创建新的Integration，复制"Internal Integration Token"</li>
-                <li>在Notion中创建一个新的数据库或使用现有数据库</li>
-                <li>将数据库分享给您的Integration</li>
-                <li>复制数据库ID（数据库URL中的32位字符）</li>
-                <li>在上方填写配置信息并测试连接</li>
+                <li>Visit <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener noreferrer">Notion Integrations</a></li>
+                <li>Create a new integration and copy the "Internal Integration Token"</li>
+                <li>Create a new database in Notion or use an existing one</li>
+                <li>Share the database with your integration</li>
+                <li>Copy the database ID (the 32 characters in the database URL)</li>
+                <li>Fill in the information above and test the connection</li>
               </ol>
             </div>
           </div>
         </div>
       )}
 
-      {/* 导出配置 */}
+      {/* Export configuration */}
       {activeTab === 'export' && (
         <div className="section">
-          <h2>📤 导出设置</h2>
+          <h2>📤 Export Settings</h2>
 
           <div className="form-group">
             <label htmlFor="default-format">{EXPORT_CONFIG_HELP.defaultFormat.label}</label>
@@ -364,20 +364,20 @@ export default function Options() {
           </div>
 
           <div className="card">
-            <div className="card-header">文件名模板变量</div>
+            <div className="card-header">File name template variables</div>
             <div className="card-body">
               <ul>
-                <li><code>{'{{title}}'}</code> - 对话标题</li>
-                <li><code>{'{{date}}'}</code> - 日期 (YYYY-MM-DD)</li>
-                <li><code>{'{{time}}'}</code> - 时间 (HH-MM-SS)</li>
-                <li><code>{'{{timestamp}}'}</code> - 时间戳</li>
+                <li><code>{'{{title}}'}</code> - Conversation title</li>
+                <li><code>{'{{date}}'}</code> - Date (YYYY-MM-DD)</li>
+                <li><code>{'{{time}}'}</code> - Time (HH-MM-SS)</li>
+                <li><code>{'{{timestamp}}'}</code> - Timestamp</li>
               </ul>
             </div>
           </div>
         </div>
       )}
 
-      {/* 保存按钮 */}
+      {/* Save buttons */}
       <div className="section">
         <div className="button-group">
           <button
@@ -385,21 +385,21 @@ export default function Options() {
             onClick={saveConfig}
             disabled={saving}
           >
-            {saving ? <span className="loading"></span> : '保存配置'}
+            {saving ? <span className="loading"></span> : 'Save settings'}
           </button>
           <button
             className="button secondary"
             onClick={loadConfig}
             disabled={saving}
           >
-            重新加载
+            Reload
           </button>
           <button
             className="button danger"
             onClick={resetConfig}
             disabled={saving}
           >
-            重置配置
+            Reset settings
           </button>
         </div>
       </div>
@@ -410,3 +410,4 @@ export default function Options() {
     </div>
   );
 }
+

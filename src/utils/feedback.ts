@@ -35,7 +35,7 @@ export class FeedbackManager {
   }
 
   /**
-   * 显示反馈消息
+   * Display a feedback message
    */
   show(options: FeedbackOptions): string {
     const id = this.generateId();
@@ -52,7 +52,7 @@ export class FeedbackManager {
     this.messages.push(message);
     this.notifyListeners(message);
 
-    // 自动移除消息
+    // Automatically remove the message
     if (message.duration && message.duration > 0) {
       setTimeout(() => {
         this.remove(id);
@@ -63,35 +63,35 @@ export class FeedbackManager {
   }
 
   /**
-   * 显示成功消息
+   * Display a success message
    */
   success(title: string, message?: string, actions?: FeedbackAction[]): string {
     return this.show({ type: 'success', title, message, actions });
   }
 
   /**
-   * 显示错误消息
+   * Display an error message
    */
   error(title: string, message?: string, actions?: FeedbackAction[]): string {
     return this.show({ type: 'error', title, message, actions });
   }
 
   /**
-   * 显示警告消息
+   * Display a warning message
    */
   warning(title: string, message?: string, actions?: FeedbackAction[]): string {
     return this.show({ type: 'warning', title, message, actions });
   }
 
   /**
-   * 显示信息消息
+   * Display an info message
    */
   info(title: string, message?: string, actions?: FeedbackAction[]): string {
     return this.show({ type: 'info', title, message, actions });
   }
 
   /**
-   * 移除指定消息
+   * Remove a specific message
    */
   remove(id: string): void {
     const index = this.messages.findIndex(msg => msg.id === id);
@@ -103,7 +103,7 @@ export class FeedbackManager {
   }
 
   /**
-   * 清除所有消息
+   * Clear all messages
    */
   clear(): void {
     const messages = [...this.messages];
@@ -112,14 +112,14 @@ export class FeedbackManager {
   }
 
   /**
-   * 获取当前消息
+   * Retrieve current messages
    */
   getMessages(): FeedbackMessage[] {
     return [...this.messages];
   }
 
   /**
-   * 添加消息监听器
+   * Add a message listener
    */
   addListener(listener: (message: FeedbackMessage) => void): () => void {
     this.listeners.add(listener);
@@ -127,21 +127,21 @@ export class FeedbackManager {
   }
 
   /**
-   * 移除消息监听器
+   * Remove a message listener
    */
   removeListener(listener: (message: FeedbackMessage) => void): void {
     this.listeners.delete(listener);
   }
 
   /**
-   * 创建导出成功的反馈
+   * Create export success feedback
    */
   showExportSuccess(target: string, format: string, details?: any): string {
     const actions: FeedbackAction[] = [];
 
     if (details?.pageUrl) {
       actions.push({
-        label: '查看页面',
+        label: 'View page',
         action: () => window.open(details.pageUrl, '_blank'),
         primary: true,
       });
@@ -149,65 +149,65 @@ export class FeedbackManager {
 
     if (details?.filename) {
       actions.push({
-        label: '打开文件',
+        label: 'Open file',
         action: () => {
-          // 尝试打开下载的文件（浏览器限制）
-          this.info('文件已保存到下载文件夹', `文件名: ${details.filename}`);
+          // Attempt to open the downloaded file (browser limitations apply)
+          this.info('File saved to your downloads folder', `File name: ${details.filename}`);
         },
       });
     }
 
     return this.success(
-      '导出成功',
-      `已成功将对话导出到 ${target} (${format})`,
+      'Export successful',
+      `Conversation exported to ${target} (${format})`,
       actions
     );
   }
 
   /**
-   * 创建导出失败的反馈
+   * Create export failure feedback
    */
   showExportError(error: string, suggestions?: string[]): string {
     const actions: FeedbackAction[] = [];
 
     if (suggestions && suggestions.length > 0) {
       actions.push({
-        label: '查看帮助',
+        label: 'View help',
         action: () => {
           this.info(
-            '故障排除',
-            `建议解决方案:\n${suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n')}`
+            'Troubleshooting',
+            `Suggested solutions:\n${suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n')}`
           );
         },
       });
     }
 
     actions.push({
-      label: '重试',
+      label: 'Try again',
       action: () => {
-        // 触发重试逻辑（需要在调用处实现）
-        this.info('请重新尝试导出');
+        // Trigger retry logic (needs to be implemented by the caller)
+        this.info('Please try exporting again.');
       },
       primary: true,
     });
 
     return this.error(
-      '导出失败',
+      'Export failed',
       error,
       actions
     );
   }
 
   /**
-   * 创建配置验证反馈
+   * Create configuration validation feedback
    */
   showConfigValidation(errors: string[]): string {
     return this.error(
-      '配置验证失败',
-      errors.length > 0 ? `发现以下问题:\n${errors.map((e, i) => `${i + 1}. ${e}`).join('\n')}` : undefined,
+      'Configuration validation failed',
+      errors.length > 0 ? `The following issues were found:\n${errors.map((e, i) => `${i + 1}. ${e}`).join('\n')}` : undefined,
       [
         {
-          label: '打开设置',
+          label: 'Open settings',
           action: () => {
             if (typeof chrome !== 'undefined' && chrome.runtime) {
               chrome.runtime.openOptionsPage();
@@ -220,29 +220,29 @@ export class FeedbackManager {
   }
 
   /**
-   * 创建连接测试反馈
+   * Create connection test feedback
    */
   showConnectionTest(success: boolean, details?: string): string {
     if (success) {
       return this.success(
-        '连接测试成功',
-        details || '已成功连接到Notion API'
+        'Connection test succeeded',
+        details || 'Successfully connected to the Notion API'
       );
     } else {
       return this.error(
-        '连接测试失败',
-        details || '无法连接到Notion API，请检查配置'
+        'Connection test failed',
+        details || 'Unable to connect to the Notion API. Please check your configuration'
       );
     }
   }
 
   /**
-   * 创建进度反馈
+   * Create progress feedback
    */
   showProgress(stage: string, progress: number, message?: string): string {
     return this.info(
       stage,
-      message || `进度: ${Math.round(progress * 100)}%`
+      message || `Progress: ${Math.round(progress * 100)}%`
     );
   }
 
@@ -276,7 +276,7 @@ export class FeedbackManager {
   }
 
   private notifyRemoval(message: FeedbackMessage): void {
-    // 通知监听器消息已被移除
+    // Notify listeners that a message was removed
     this.listeners.forEach(listener => {
       try {
         listener({ ...message, type: 'removed' as any });
@@ -287,10 +287,10 @@ export class FeedbackManager {
   }
 }
 
-// 导出单例实例
+// Export singleton instance
 export const feedbackManager = FeedbackManager.getInstance();
 
-// 便捷函数
+// Convenience helpers
 export const showSuccess = (title: string, message?: string, actions?: FeedbackAction[]) =>
   feedbackManager.success(title, message, actions);
 

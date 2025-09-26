@@ -4,10 +4,12 @@ import { configStorage } from '../../src/config/storage';
 import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
 import './App.css';
 
+type ExportStatus = { type: 'success' | 'error'; message: string };
+
 function App() {
   const [isActiveTab, setIsActiveTab] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [exportStatus, setExportStatus] = useState<string | null>(null);
+  const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
   const [exportOptions, setExportOptions] = useState<ExportOptions>({
     format: 'markdown',
     target: 'local',
@@ -44,28 +46,28 @@ function App() {
   const handleExport = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-    if (!tab.id) return;
+    if (!tab?.id) return;
 
     setExporting(true);
     setExportStatus(null);
 
     try {
-      // 向 content script 发送消息，包含导出选项
+      // Send export options to the content script
       const response = await chrome.tabs.sendMessage(tab.id, {
         type: 'EXPORT_FROM_POPUP',
-        options: exportOptions
+        options: exportOptions,
       });
 
       if (response?.success) {
-        const targetLabel = EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label || exportOptions.target;
-        const formatLabel = EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label || exportOptions.format;
-        setExportStatus(`已导出到 ${targetLabel} (${formatLabel})`);
+        const targetLabel = EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label ?? exportOptions.target;
+        const formatLabel = EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label ?? exportOptions.format;
+        setExportStatus({ type: 'success', message: `Exported to ${targetLabel} (${formatLabel})` });
       } else {
-        setExportStatus('导出失败');
+        setExportStatus({ type: 'error', message: 'Export failed' });
       }
     } catch (error) {
       console.error('Error exporting:', error);
-      setExportStatus('导出失败');
+      setExportStatus({ type: 'error', message: 'Export failed' });
     } finally {
       setExporting(false);
     }
@@ -75,7 +77,7 @@ function App() {
     chrome.runtime.openOptionsPage();
   };
 
-  const updateExportOption = (key: keyof ExportOptions, value: any) => {
+  const updateExportOption = <K extends keyof ExportOptions>(key: K, value: ExportOptions[K]) => {
     setExportOptions(prev => ({ ...prev, [key]: value }));
   };
 
@@ -85,23 +87,23 @@ function App() {
     <div className="app">
       <div className="header">
         <h1>Chat2Note</h1>
-        <p className="subtitle">将ChatGPT对话导出为多种格式</p>
+        <p className="subtitle">Export ChatGPT conversations in multiple formats</p>
       </div>
 
       <div className="content">
         {!isActiveTab ? (
           <div className="error">
-            <p>请导航到ChatGPT页面以导出对话</p>
+            <p>Please open ChatGPT to export a conversation.</p>
           </div>
         ) : (
           <div className="export-section">
-            {/* 导出选项 */}
+            {/* Export options */}
             <div className="export-options">
               <div className="option-group">
-                <label>导出目标:</label>
+                <label>Export destination:</label>
                 <select
                   value={exportOptions.target}
-                  onChange={(e) => updateExportOption('target', e.target.value)}
+                  onChange={(e) => updateExportOption('target', e.target.value as ExportOptions['target'])}
                   disabled={exporting}
                 >
                   {EXPORT_TARGETS.map(target => (
@@ -113,10 +115,10 @@ function App() {
               </div>
 
               <div className="option-group">
-                <label>文件格式:</label>
+                <label>File format:</label>
                 <select
                   value={exportOptions.format}
-                  onChange={(e) => updateExportOption('format', e.target.value)}
+                  onChange={(e) => updateExportOption('format', e.target.value as ExportOptions['format'])}
                   disabled={exporting}
                 >
                   {EXPORT_FORMATS.map(format => (
@@ -131,11 +133,11 @@ function App() {
                 className="advanced-toggle"
                 onClick={() => setShowAdvanced(!showAdvanced)}
               >
-                {showAdvanced ? '隐藏' : '显示'}高级选项
+                {showAdvanced ? 'Hide advanced options' : 'Show advanced options'}
               </button>
             </div>
 
-            {/* 高级选项 */}
+            {/* Advanced options */}
             {showAdvanced && (
               <div className="advanced-options">
                 <div className="checkbox-group">
@@ -146,12 +148,12 @@ function App() {
                     onChange={(e) => updateExportOption('includeMetadata', e.target.checked)}
                     disabled={exporting}
                   />
-                  <label htmlFor="include-metadata">包含元数据</label>
+                  <label htmlFor="include-metadata">Include metadata</label>
                 </div>
               </div>
             )}
 
-            {/* 导出按钮 */}
+            {/* Export button */}
             <button
               onClick={handleExport}
               className="export-button"
@@ -160,60 +162,60 @@ function App() {
               {exporting ? (
                 <>
                   <span className="loading"></span>
-                  导出中...
+                  Exporting...
                 </>
               ) : (
                 <>
-                  导出当前对话
+                  Export current conversation
                   {isNotionAvailable && ' 📝'}
                 </>
               )}
             </button>
 
-            {/* 状态提示 */}
+            {/* Status indicator */}
             {exportStatus && (
-              <div className={`status ${exportStatus.includes('成功') ? 'success' : 'error'}`}>
-                {exportStatus}
+              <div className={`status ${exportStatus.type}`}>
+                {exportStatus.message}
               </div>
             )}
 
-            {/* Notion配置提示 */}
+            {/* Notion configuration hint */}
             {isNotionAvailable && (
               <div className="notion-hint">
-                <p>💡 需要先在设置中配置Notion集成</p>
+                <p>💡 Configure the Notion integration in Settings first.</p>
                 <button onClick={openOptions} className="settings-button">
-                  打开设置
+                  Open settings
                 </button>
               </div>
             )}
           </div>
         )}
 
-        {/* 使用说明 */}
+        {/* How-to guide */}
         <div className="info">
-          <h3>使用说明:</h3>
+          <h3>How to use</h3>
           <ol>
-            <li>在浏览器中打开ChatGPT</li>
-            <li>选择导出目标和格式</li>
-            <li>点击导出按钮</li>
-            <li>对话将被导出为所选格式</li>
+            <li>Open ChatGPT in your browser.</li>
+            <li>Choose the export destination and format.</li>
+            <li>Click the export button.</li>
+            <li>The conversation is exported in the selected format.</li>
           </ol>
 
           <div className="feature-list">
-            <h4>支持的功能:</h4>
+            <h4>Available features</h4>
             <ul>
-              <li>📁 本地文件下载</li>
-              <li>📝 Notion数据库集成</li>
-              <li>📋 复制到剪贴板</li>
-              <li>📄 Markdown/JSON/TXT格式</li>
+              <li>📁 Download to local files</li>
+              <li>📝 Notion database integration</li>
+              <li>📋 Copy to clipboard</li>
+              <li>📄 Markdown / JSON / TXT formats</li>
             </ul>
           </div>
         </div>
 
-        {/* 设置按钮 */}
+        {/* Settings button */}
         <div className="settings-section">
           <button onClick={openOptions} className="settings-button">
-            ⚙️ 打开设置
+            ⚙️ Open settings
           </button>
         </div>
       </div>

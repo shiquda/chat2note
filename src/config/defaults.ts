@@ -18,7 +18,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 export const EXPORT_TARGETS = [
   {
     type: 'local' as const,
-    label: '本地文件',
+    label: 'Local file',
     icon: '📁',
   },
   {
@@ -28,7 +28,7 @@ export const EXPORT_TARGETS = [
   },
   {
     type: 'clipboard' as const,
-    label: '剪贴板',
+    label: 'Clipboard',
     icon: '📋',
   },
 ];
@@ -48,7 +48,7 @@ export const EXPORT_FORMATS = [
   },
   {
     type: 'txt' as const,
-    label: '纯文本',
+    label: 'Plain text',
     extension: 'txt',
     mimeType: 'text/plain',
   },
@@ -57,32 +57,32 @@ export const EXPORT_FORMATS = [
 export const NOTION_CONFIG_HELP = {
   apiToken: {
     label: 'Notion API Token',
-    description: '在Notion integrations页面获取的Internal Integration Token',
-    placeholder: '输入你的API Token',
+    description: 'Internal Integration Token from the Notion Integrations page',
+    placeholder: 'Enter your API token',
   },
   databaseId: {
     label: 'Notion Database ID',
-    description: '目标数据库的ID，格式：xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+    description: 'ID of the target database, format: xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
     placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
   },
 };
 
 export const EXPORT_CONFIG_HELP = {
   defaultFormat: {
-    label: '默认导出格式',
-    description: '选择默认的导出文件格式',
+    label: 'Default export format',
+    description: 'Choose the default file format for exports',
   },
   defaultTarget: {
-    label: '默认导出目标',
-    description: '选择默认的导出目标位置',
+    label: 'Default export destination',
+    description: 'Choose the default export destination',
   },
   includeMetadata: {
-    label: '包含元数据',
-    description: '在导出文件中包含来源URL和导出时间等信息',
+    label: 'Include metadata',
+    description: 'Include source URL and export timestamps in exported files',
   },
   fileNameTemplate: {
-    label: '文件名模板',
-    description: '支持变量：{{title}}, {{date}}, {{time}}, {{timestamp}}',
+    label: 'File name template',
+    description: 'Supports variables: {{title}}, {{date}}, {{time}}, {{timestamp}}',
     placeholder: '{{title}}_{{date}}',
   },
 };

@@ -7,18 +7,18 @@ export default defineBackground(() => {
   const runtimeId = browser?.runtime?.id ?? chrome.runtime.id;
   console.log('Chat2Note background script loaded', { id: runtimeId });
 
-  // 初始化配置存储
+  // Initialize configuration storage
   configStorage.init().catch(console.error);
 
-  // 创建右键菜单
+  // Create the context menus
   createContextMenus();
 
-  // 监听右键菜单点击事件
+  // Listen for context menu clicks
   chrome.contextMenus.onClicked.addListener((info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined) => {
     handleContextMenuClick(info, tab);
   });
 
-  // 监听来自 content script 的消息
+  // Listen for messages from the content script
   chrome.runtime.onMessage.addListener(async (message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
     if (message.type === 'EXPORT_CONVERSATION') {
       const result = await handleExportConversation(message.data, message.options);
@@ -34,7 +34,7 @@ export default defineBackground(() => {
     options?: ExportOptions
   ) {
     try {
-      // 获取默认导出选项或使用传入的选项
+      // Use provided export options or fall back to defaults
       let exportOptions: ExportOptions;
       if (options) {
         exportOptions = options;
@@ -42,7 +42,7 @@ export default defineBackground(() => {
         exportOptions = await exportService.getDefaultExportOptions();
       }
 
-      // 使用导出服务进行导出
+      // Export the conversation
       const result = await exportService.exportConversation(conversation, exportOptions);
 
       if (result.success) {
@@ -61,36 +61,36 @@ export default defineBackground(() => {
     }
   }
 
-  // 创建右键菜单
+  // Create context menu entries
   function createContextMenus() {
     chrome.contextMenus.create({
       id: 'chat2note-export',
-      title: '保存ChatGPT对话',
+      title: 'Save ChatGPT conversation',
       contexts: ['page'],
       documentUrlPatterns: ['*://chat.openai.com/*', '*://chatgpt.com/*']
     });
   }
 
-  // 处理右键菜单点击事件
+  // Handle context menu clicks
   async function handleContextMenuClick(info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined) {
     if (info.menuItemId === 'chat2note-export') {
       try {
-        // 检查是否在ChatGPT页面上
+        // Ensure we are on a ChatGPT page
         if (!tab || !tab.url || (!tab.url.includes('chat.openai.com') && !tab.url.includes('chatgpt.com'))) {
-          console.error('不在ChatGPT页面上');
+          console.error('Not on a ChatGPT page');
           return;
         }
 
-        // 向content script发送消息，要求导出对话
+        // Ask the content script to export the conversation
         const response = await chrome.tabs.sendMessage(tab.id!, { type: 'EXPORT_FROM_CONTEXT_MENU' });
 
         if (response && response.success) {
-          console.log('右键菜单导出成功');
+          console.log('Context menu export succeeded');
         } else {
-          console.error('右键菜单导出失败');
+          console.error('Context menu export failed');
         }
       } catch (error) {
-        console.error('处理右键菜单点击时出错:', error);
+        console.error('Error handling context menu click:', error);
       }
     }
   }
