@@ -57,8 +57,8 @@ export const EXPORT_FORMATS = [
 export const NOTION_CONFIG_HELP = {
   apiToken: {
     label: 'Notion API Token',
-    description: '在Notion integrations页面获取，格式：secret_xxxxxxxxxxxx',
-    placeholder: 'secret_xxxxxxxxxxxx',
+    description: '在Notion integrations页面获取的Internal Integration Token',
+    placeholder: '输入你的API Token',
   },
   databaseId: {
     label: 'Notion Database ID',

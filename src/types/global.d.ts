@@ -1,10 +1,11 @@
-// 扩展全局 chrome 和 browser 类型
-declare const chrome: typeof import('chrome');
-declare const browser: typeof import('browser');
+export {}
 
-// 扩展 Window 接口以包含 browser 对象
+type ChromeApi = typeof chrome;
+
 declare global {
+  var browser: ChromeApi | undefined;
+
   interface Window {
-    browser?: typeof browser;
+    browser?: ChromeApi;
   }
 }

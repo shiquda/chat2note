@@ -1,6 +1,7 @@
 import CryptoJS from 'crypto-js';
 
 const ENCRYPTION_KEY = 'chat2note_secure_key_2024';
+const TOKEN_STORAGE_KEY = 'chat2note_encrypted_token';
 
 export class CryptoUtils {
   /**
@@ -43,16 +44,12 @@ export class CryptoUtils {
       throw new Error('Token cannot be empty');
     }
 
-    // 验证token格式
-    if (!token.startsWith('secret_')) {
-      throw new Error('Invalid token format');
-    }
-
     const encrypted = this.encrypt(token);
 
     try {
-      await chrome.storage.local.set({
-        'chat2note_encrypted_token': encrypted
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      await storage.storage.local.set({
+        [TOKEN_STORAGE_KEY]: encrypted
       });
     } catch (error) {
       console.error('Error storing encrypted token:', error);
@@ -65,8 +62,9 @@ export class CryptoUtils {
    */
   static async getApiToken(): Promise<string | null> {
     try {
-      const result = await chrome.storage.local.get('chat2note_encrypted_token');
-      const encrypted = result['chat2note_encrypted_token'];
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      const result = await storage.storage.local.get(TOKEN_STORAGE_KEY);
+      const encrypted = result[TOKEN_STORAGE_KEY];
 
       if (!encrypted) {
         return null;
@@ -84,7 +82,8 @@ export class CryptoUtils {
    */
   static async clearApiToken(): Promise<void> {
     try {
-      await chrome.storage.local.remove('chat2note_encrypted_token');
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      await storage.storage.local.remove(TOKEN_STORAGE_KEY);
     } catch (error) {
       console.error('Error clearing API token:', error);
       throw new Error('Failed to clear token');
@@ -95,7 +94,7 @@ export class CryptoUtils {
    * 验证token格式
    */
   static validateTokenFormat(token: string): boolean {
-    return token.startsWith('secret_') && token.length > 20;
+    return token.length > 10;
   }
 
   /**

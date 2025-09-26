@@ -114,8 +114,6 @@ export class ErrorHandler {
 
     if (!config.apiToken) {
       errors.push('API Token不能为空');
-    } else if (!config.apiToken.startsWith('secret_')) {
-      errors.push('API Token格式不正确，应以"secret_"开头');
     }
 
     if (!config.databaseId) {

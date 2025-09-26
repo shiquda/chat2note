@@ -1,8 +1,58 @@
-import { Client } from '@notionhq/client';
 import { ChatConversation } from '../types/chat';
 import { NotionExportResult } from '../types/export';
 import { configStorage } from '../config/storage';
 import { CryptoUtils } from '../utils/crypto';
+
+// 自定义 Notion 客户端，使用浏览器 fetch API
+class NotionClient {
+  private apiToken: string;
+
+  constructor(apiToken: string) {
+    this.apiToken = apiToken;
+  }
+
+  async request(endpoint: string, options: any = {}) {
+    const url = `https://api.notion.com/v1/${endpoint}`;
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        'Authorization': `Bearer ${this.apiToken}`,
+        'Content-Type': 'application/json',
+        'Notion-Version': '2022-06-28',
+        ...options.headers,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(`Notion API error: ${response.status} ${error}`);
+    }
+
+    return response.json();
+  }
+
+  users() {
+    return {
+      me: () => this.request('users/me'),
+    };
+  }
+
+  pages() {
+    return {
+      create: (data: any) => this.request('pages', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }),
+    };
+  }
+
+  databases() {
+    return {
+      retrieve: (databaseId: string) => this.request(`databases/${databaseId}`),
+    };
+  }
+}
 
 export interface NotionPageProperties {
   title: string;
@@ -18,28 +68,79 @@ export interface NotionServiceConfig {
 }
 
 export class NotionService {
-  private client: Client | null = null;
+  private client: NotionClient | null = null;
   private config: NotionServiceConfig | null = null;
+  private databaseProperties: Record<string, { type: string }> | null = null;
 
   constructor() {
     // 构造函数
   }
 
+  private async ensureDatabaseSchema(force = false): Promise<void> {
+    if (!this.client || !this.config) {
+      throw new Error('Notion service not initialized');
+    }
+
+    if (!force && this.databaseProperties) {
+      return;
+    }
+
+    try {
+      const database = await this.client.databases().retrieve(this.config.databaseId);
+      this.databaseProperties = (database as any)?.properties ?? {};
+    } catch (error) {
+      console.error('Failed to load Notion database schema:', error);
+      this.databaseProperties = {};
+    }
+  }
+
+  private getTitlePropertyName(): string {
+    if (!this.databaseProperties) {
+      return 'title';
+    }
+
+    const entry = Object.entries(this.databaseProperties).find(([, schema]) => schema?.type === 'title');
+    if (entry) {
+      return entry[0];
+    }
+
+    console.warn('Notion database title property not found, defaulting to "title"');
+    return 'title';
+  }
+
+  private getPropertyKey(preferredName: string, expectedType: string): string | undefined {
+    if (!this.databaseProperties) {
+      return undefined;
+    }
+
+    const preferred = this.databaseProperties[preferredName];
+    if (preferred?.type === expectedType) {
+      return preferredName;
+    }
+
+    const matches = Object.entries(this.databaseProperties).filter(([, schema]) => schema?.type === expectedType);
+    if (matches.length === 1) {
+      return matches[0][0];
+    }
+
+    return undefined;
+  }
   /**
    * 初始化Notion服务
    */
   async initialize(config: NotionServiceConfig): Promise<void> {
     try {
       this.config = config;
-      this.client = new Client({
-        auth: config.apiToken,
-      });
+      this.client = new NotionClient(config.apiToken);
 
       // 测试连接
       await this.testConnection();
+
+      await this.ensureDatabaseSchema(true);
     } catch (error) {
       console.error('Failed to initialize Notion service:', error);
-      throw new Error('Failed to initialize Notion service');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      throw new Error(`Failed to initialize Notion service: ${errorMessage}`);
     }
   }
 
@@ -52,12 +153,13 @@ export class NotionService {
     }
 
     try {
-      const response = await this.client.users.me({});
+      const response = await this.client.users().me();
       console.log('Notion connection test successful:', response);
       return true;
     } catch (error) {
       console.error('Notion connection test failed:', error);
-      throw new Error('Failed to connect to Notion API');
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      throw new Error(`Failed to connect to Notion API: ${errorMessage}`);
     }
   }
 
@@ -308,35 +410,58 @@ export class NotionService {
     }
 
     try {
-      const page = await this.client.pages.create({
+      await this.ensureDatabaseSchema();
+
+      const titlePropertyName = this.getTitlePropertyName();
+      const pagePropertiesPayload: Record<string, any> = {
+        [titlePropertyName]: {
+          type: 'title',
+          title: [{ type: 'text', text: { content: properties.title } }],
+        },
+      };
+
+      if (properties.url) {
+        const urlPropertyName = this.getPropertyKey('URL', 'url');
+        if (urlPropertyName) {
+          pagePropertiesPayload[urlPropertyName] = {
+            type: 'url',
+            url: properties.url,
+          };
+        } else {
+          console.warn('URL property not found in Notion database schema, skipping URL field.');
+        }
+      }
+
+      if (properties.exportedAt) {
+        const datePropertyName = this.getPropertyKey('Exported At', 'date');
+        if (datePropertyName) {
+          pagePropertiesPayload[datePropertyName] = {
+            type: 'date',
+            date: { start: properties.exportedAt },
+          };
+        } else {
+          console.warn('Date property not found in Notion database schema, skipping exported timestamp field.');
+        }
+      }
+
+      if (properties.messageType) {
+        const selectPropertyName = this.getPropertyKey('Type', 'select');
+        if (selectPropertyName) {
+          pagePropertiesPayload[selectPropertyName] = {
+            type: 'select',
+            select: { name: properties.messageType },
+          };
+        } else {
+          console.warn('Select property not found in Notion database schema, skipping message type field.');
+        }
+      }
+
+      const page = await this.client.pages().create({
         parent: {
           type: 'database_id',
           database_id: this.config.databaseId,
         },
-        properties: {
-          title: {
-            type: 'title',
-            title: [{ type: 'text', text: { content: properties.title } }],
-          },
-          ...(properties.url && {
-            URL: {
-              type: 'url',
-              url: properties.url,
-            },
-          }),
-          ...(properties.exportedAt && {
-            'Exported At': {
-              type: 'date',
-              date: { start: properties.exportedAt },
-            },
-          }),
-          ...(properties.messageType && {
-            Type: {
-              type: 'select',
-              select: { name: properties.messageType },
-            },
-          }),
-        },
+        properties: pagePropertiesPayload,
         children: content,
       });
 
@@ -356,9 +481,7 @@ export class NotionService {
     }
 
     try {
-      const database = await this.client.databases.retrieve({
-        database_id: this.config.databaseId,
-      });
+      const database = await this.client.databases().retrieve(this.config.databaseId);
       console.log('Database access verified:', database.id);
       return true;
     } catch (error) {
@@ -398,3 +521,4 @@ export class NotionService {
 
 // 导出单例实例
 export const notionService = new NotionService();
+

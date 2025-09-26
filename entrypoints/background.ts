@@ -4,7 +4,8 @@ import { exportService } from '../src/services/export';
 import { configStorage } from '../src/config/storage';
 
 export default defineBackground(() => {
-  console.log('Chat2Note background script loaded', { id: browser.runtime.id });
+  const runtimeId = browser?.runtime?.id ?? chrome.runtime.id;
+  console.log('Chat2Note background script loaded', { id: runtimeId });
 
   // 初始化配置存储
   configStorage.init().catch(console.error);

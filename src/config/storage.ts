@@ -21,7 +21,8 @@ class ConfigStorage {
 
   async getConfig(): Promise<AppConfig | null> {
     try {
-      const result = await chrome.storage.sync.get(STORAGE_KEY);
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      const result = await storage.storage.sync.get(STORAGE_KEY);
       const stored = result[STORAGE_KEY];
 
       if (!stored) return null;
@@ -36,7 +37,8 @@ class ConfigStorage {
 
   async saveConfig(config: AppConfig): Promise<void> {
     try {
-      await chrome.storage.sync.set({
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      await storage.storage.sync.set({
         [STORAGE_KEY]: config
       });
     } catch (error) {
@@ -64,8 +66,6 @@ class ConfigStorage {
     if (config.notion.enabled) {
       if (!config.notion.apiToken) {
         errors.push('Notion API Token is required when Notion integration is enabled');
-      } else if (!config.notion.apiToken.startsWith('secret_')) {
-        errors.push('Notion API Token must start with "secret_"');
       }
 
       if (!config.notion.databaseId) {
@@ -104,7 +104,8 @@ class ConfigStorage {
 
   async getEncryptedToken(): Promise<string | null> {
     try {
-      const result = await chrome.storage.local.get(ENCRYPTION_KEY);
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      const result = await storage.storage.local.get(ENCRYPTION_KEY);
       return result[ENCRYPTION_KEY] || null;
     } catch (error) {
       console.error('Error getting encrypted token:', error);
@@ -114,7 +115,8 @@ class ConfigStorage {
 
   async saveEncryptedToken(token: string): Promise<void> {
     try {
-      await chrome.storage.local.set({
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      await storage.storage.local.set({
         [ENCRYPTION_KEY]: token
       });
     } catch (error) {
@@ -125,7 +127,8 @@ class ConfigStorage {
 
   async clearEncryptedToken(): Promise<void> {
     try {
-      await chrome.storage.local.remove(ENCRYPTION_KEY);
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      await storage.storage.local.remove(ENCRYPTION_KEY);
     } catch (error) {
       console.error('Error clearing encrypted token:', error);
       throw error;
