@@ -22,8 +22,8 @@ function App() {
 
   const checkActiveTab = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const isChatGPT = tab.url?.includes('chat.openai.com') || tab.url?.includes('chatgpt.com');
-    setIsActiveTab(isChatGPT);
+    const isChatGPT = tab.url && (tab.url.includes('chat.openai.com') || tab.url.includes('chatgpt.com'));
+    setIsActiveTab(!!isChatGPT);
   };
 
   const loadDefaultOptions = async () => {

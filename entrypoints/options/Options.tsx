@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { AppConfig } from '../../src/types/config';
 import { configStorage } from '../../src/config/storage';
 import { CryptoUtils } from '../../src/utils/crypto';
-import { notionService } from '../../src/services/notion';
+import { NotionService } from '../../src/services/notion';
 import { DEFAULT_CONFIG, NOTION_CONFIG_HELP, EXPORT_CONFIG_HELP, EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
 
 export default function Options() {
@@ -90,7 +90,7 @@ export default function Options() {
         return;
       }
 
-      const service = new (notionService as any)();
+      const service = new NotionService();
       await service.initialize({
         apiToken: config.notion.apiToken,
         databaseId: config.notion.databaseId,
@@ -114,7 +114,7 @@ export default function Options() {
 
   const checkConnection = async () => {
     try {
-      const service = await notionService.createFromStorage();
+      const service = await NotionService.createFromStorage();
       if (service) {
         const isConnected = await service.testConnection();
         setConnectionStatus(isConnected ? 'connected' : 'disconnected');

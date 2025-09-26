@@ -52,7 +52,7 @@ export class NotionService {
     }
 
     try {
-      const response = await this.client.users.me();
+      const response = await this.client.users.me({});
       console.log('Notion connection test successful:', response);
       return true;
     } catch (error) {
@@ -87,7 +87,7 @@ export class NotionService {
       // 创建Notion页面
       const page = await this.createPage(pageProperties, pageContent);
 
-      const pageUrl = page.url || `https://www.notion.so/${page.id.replace(/-/g, '')}`;
+      const pageUrl = `https://www.notion.so/${page.id.replace(/-/g, '')}`;
 
       return {
         success: true,

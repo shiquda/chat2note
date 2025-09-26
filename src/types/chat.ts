@@ -12,9 +12,3 @@ export interface ChatConversation {
   url: string;
   extractedAt: number;
 }
-
-export interface ExportOptions {
-  format: 'markdown' | 'json' | 'txt';
-  includeTimestamp: boolean;
-  includeTitle: boolean;
-}

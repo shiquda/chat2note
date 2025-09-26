@@ -40,7 +40,7 @@ export default defineContentScript({
     document.body.appendChild(exportButton);
 
     // 监听来自 popup 的消息
-    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    chrome.runtime.onMessage.addListener((message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
       if (message.type === 'EXPORT_FROM_POPUP') {
         const conversation = ChatGPTParser.extractConversation();
         if (conversation) {

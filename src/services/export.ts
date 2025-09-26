@@ -1,6 +1,6 @@
 import { ChatConversation } from '../types/chat';
 import { ExportOptions, ExportResult, LocalExportResult, ClipboardExportResult } from '../types/export';
-import { notionService } from './notion';
+import { NotionService } from './notion';
 import { configStorage } from '../config/storage';
 
 export class ExportService {
@@ -75,7 +75,7 @@ export class ExportService {
       }
 
       // 创建Notion服务实例
-      const notion = await notionService.createFromStorage();
+      const notion = await NotionService.createFromStorage();
       if (!notion) {
         throw new Error('Failed to initialize Notion service');
       }
@@ -270,7 +270,7 @@ export class ExportService {
             filename: filename,
             saveAs: false,
           },
-          (downloadId) => {
+          (downloadId: number) => {
             if (chrome.runtime.lastError) {
               reject(new Error(chrome.runtime.lastError.message));
             } else {

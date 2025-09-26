@@ -1,4 +1,5 @@
-import { ChatConversation, ExportOptions } from '../src/types/chat';
+import { ChatConversation } from '../src/types/chat';
+import { ExportOptions } from '../src/types/export';
 import { exportService } from '../src/services/export';
 import { configStorage } from '../src/config/storage';
 
@@ -12,12 +13,12 @@ export default defineBackground(() => {
   createContextMenus();
 
   // 监听右键菜单点击事件
-  chrome.contextMenus.onClicked.addListener((info, tab) => {
+  chrome.contextMenus.onClicked.addListener((info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined) => {
     handleContextMenuClick(info, tab);
   });
 
   // 监听来自 content script 的消息
-  chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
+  chrome.runtime.onMessage.addListener(async (message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
     if (message.type === 'EXPORT_CONVERSATION') {
       const result = await handleExportConversation(message.data, message.options);
       sendResponse({ success: result.success, result });
@@ -70,11 +71,11 @@ export default defineBackground(() => {
   }
 
   // 处理右键菜单点击事件
-  async function handleContextMenuClick(info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab) {
+  async function handleContextMenuClick(info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined) {
     if (info.menuItemId === 'chat2note-export') {
       try {
         // 检查是否在ChatGPT页面上
-        if (!tab.url || (!tab.url.includes('chat.openai.com') && !tab.url.includes('chatgpt.com'))) {
+        if (!tab || !tab.url || (!tab.url.includes('chat.openai.com') && !tab.url.includes('chatgpt.com'))) {
           console.error('不在ChatGPT页面上');
           return;
         }
