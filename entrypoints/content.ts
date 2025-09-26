@@ -45,6 +45,20 @@ export default defineContentScript({
         const conversation = ChatGPTParser.extractConversation();
         if (conversation) {
           console.log('Extracted conversation from popup:', conversation);
+          // 发送到 background script 进行处理，包含导出选项
+          chrome.runtime.sendMessage({
+            type: 'EXPORT_CONVERSATION',
+            data: conversation,
+            options: message.options
+          });
+          sendResponse({ success: true });
+        } else {
+          sendResponse({ success: false, error: 'No conversation found' });
+        }
+      } else if (message.type === 'EXPORT_FROM_CONTEXT_MENU') {
+        const conversation = ChatGPTParser.extractConversation();
+        if (conversation) {
+          console.log('Extracted conversation from context menu:', conversation);
           // 发送到 background script 进行处理
           chrome.runtime.sendMessage({
             type: 'EXPORT_CONVERSATION',

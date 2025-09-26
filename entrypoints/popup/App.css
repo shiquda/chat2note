@@ -47,10 +47,98 @@ body {
 }
 
 .export-section {
-  text-align: center;
   margin-bottom: 24px;
 }
 
+/* 导出选项样式 */
+.export-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.option-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option-group label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.option-group select {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+  background: white;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.option-group select:focus {
+  outline: none;
+  border-color: #10b981;
+}
+
+.option-group select:disabled {
+  background: #f3f4f6;
+  cursor: not-allowed;
+}
+
+.advanced-toggle {
+  background: none;
+  border: none;
+  color: #10b981;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 4px 0;
+  align-self: flex-start;
+}
+
+.advanced-toggle:hover {
+  color: #059669;
+}
+
+/* 高级选项样式 */
+.advanced-options {
+  margin-bottom: 16px;
+  padding: 12px;
+  background: #f0fdf4;
+  border-radius: 6px;
+  border: 1px solid #bbf7d0;
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox-group input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.checkbox-group label {
+  font-size: 14px;
+  color: #374151;
+  cursor: pointer;
+}
+
+/* 导出按钮样式 */
 .export-button {
   background: #10b981;
   color: white;
@@ -63,6 +151,10 @@ body {
   transition: all 0.2s;
   width: 100%;
   margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .export-button:hover {
@@ -73,6 +165,80 @@ body {
 
 .export-button:active {
   transform: translateY(0);
+}
+
+.export-button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 状态提示样式 */
+.status {
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.status.success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #16a34a;
+}
+
+.status.error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+/* Notion提示样式 */
+.notion-hint {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 12px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.notion-hint p {
+  margin: 0 0 8px 0;
+  color: #92400e;
+  font-size: 14px;
+}
+
+.notion-hint .settings-button {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.notion-hint .settings-button:hover {
+  background: #d97706;
+}
+
+/* 加载动画 */
+.loading {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff40;
+  border-top: 2px solid #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
 .success {
@@ -89,6 +255,7 @@ body {
   border-radius: 6px;
   padding: 16px;
   border: 1px solid #e2e8f0;
+  margin-bottom: 16px;
 }
 
 .info h3 {
@@ -111,4 +278,54 @@ body {
 
 .info li:last-child {
   margin-bottom: 0;
+}
+
+.feature-list {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.feature-list h4 {
+  margin: 0 0 8px 0;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.feature-list ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.feature-list li {
+  margin-bottom: 4px;
+}
+
+.feature-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* 设置区域样式 */
+.settings-section {
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.settings-button {
+  background: #6b7280;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.settings-button:hover {
+  background: #4b5563;
 }

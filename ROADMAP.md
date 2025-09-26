@@ -14,7 +14,7 @@
 
    * 技术栈：
 
-     * **WXT 框架**（基于 Vite，现代化开发体验）。
+     * **WXT 框架**（基   于 Vite，现代化开发体验）。
      * **Manifest V3**（Chrome / Chromium）。
      * Firefox 采用 **WebExtension API**（与MV3兼容度高）。
      * 前端 UI：**React + TailwindCSS**（简化 UI 开发）。
