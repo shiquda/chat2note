@@ -3,6 +3,7 @@ import { AppConfig } from '../../src/types/config';
 import { configStorage } from '../../src/config/storage';
 import { CryptoUtils } from '../../src/utils/crypto';
 import { NotionService } from '../../src/services/notion';
+import { notificationBoard } from '../../src/services/notification-board';
 import { DEFAULT_CONFIG, NOTION_CONFIG_HELP, EXPORT_CONFIG_HELP, EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
 
 export default function Options() {
@@ -11,7 +12,6 @@ export default function Options() {
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [activeTab, setActiveTab] = useState<'notion' | 'export'>('notion');
-  const [alerts, setAlerts] = useState<Array<{ type: 'success' | 'error' | 'info'; message: string; id: number }>>([]);
   const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'disconnected'>('unknown');
 
   useEffect(() => {
@@ -31,31 +31,30 @@ export default function Options() {
         await checkConnection();
       }
     } catch (error) {
-      showAlert('error', 'Failed to load settings');
+      notificationBoard.error('Failed to load settings');
     } finally {
       setLoading(false);
     }
   };
 
   const saveConfig = async () => {
+    const savingNotice = notificationBoard.progress('Saving settings...');
     try {
       setSaving(true);
 
-      // Validate configuration
       const validation = await configStorage.validateConfig(config);
       if (!validation.isValid) {
-        showAlert('error', `Configuration validation failed: ${validation.errors.join(', ')}`);
+        const message = 'Configuration validation failed: ' + validation.errors.join(', ');
+        savingNotice.error(message, { dismissible: true });
         return;
       }
 
-      // Store the API token when Notion export is enabled
       if (config.notion.enabled && config.notion.apiToken) {
         await CryptoUtils.storeApiToken(config.notion.apiToken);
       } else {
         await CryptoUtils.clearApiToken();
       }
 
-      // Save configuration without keeping the plain API token
       const configToSave = {
         ...config,
         notion: {
@@ -65,30 +64,30 @@ export default function Options() {
       };
 
       await configStorage.saveConfig(configToSave);
-      showAlert('success', 'Settings saved successfully');
+      savingNotice.success('Settings saved successfully');
 
-      // Check connection status
       if (config.notion.enabled) {
         await checkConnection();
       } else {
         setConnectionStatus('disconnected');
       }
     } catch (error) {
-      showAlert('error', `Failed to save settings: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      savingNotice.error('Failed to save settings: ' + message, { dismissible: true });
     } finally {
       setSaving(false);
     }
   };
 
   const testConnection = async () => {
+    if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
+      notificationBoard.error('Please complete the Notion configuration first');
+      return;
+    }
+
+    const testingNotice = notificationBoard.progress('Testing Notion connection...');
     try {
       setTesting(true);
-      showAlert('info', 'Testing connection...');
-
-      if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
-        showAlert('error', 'Please complete the Notion configuration first');
-        return;
-      }
 
       const service = new NotionService();
       await service.initialize({
@@ -99,14 +98,15 @@ export default function Options() {
       const isConnected = await service.testConnection();
       if (isConnected) {
         setConnectionStatus('connected');
-        showAlert('success', 'Notion connection test succeeded');
+        testingNotice.success('Notion connection test succeeded');
       } else {
         setConnectionStatus('disconnected');
-        showAlert('error', 'Notion connection test failed');
+        testingNotice.error('Notion connection test failed', { dismissible: true });
       }
     } catch (error) {
       setConnectionStatus('disconnected');
-      showAlert('error', `Connection test failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      testingNotice.error('Connection test failed: ' + message, { dismissible: true });
     } finally {
       setTesting(false);
     }
@@ -127,27 +127,22 @@ export default function Options() {
   };
 
   const resetConfig = async () => {
-    try {
-      if (confirm('Are you sure you want to reset all settings? This cannot be undone.')) {
-        await configStorage.resetConfig();
-        await CryptoUtils.clearApiToken();
-        setConfig(DEFAULT_CONFIG);
-        setConnectionStatus('disconnected');
-        showAlert('success', 'Settings have been reset');
-      }
-    } catch (error) {
-      showAlert('error', 'Failed to reset settings');
+    const confirmed = confirm('Are you sure you want to reset all settings? This cannot be undone.');
+    if (!confirmed) {
+      return;
     }
-  };
 
-  const showAlert = (type: 'success' | 'error' | 'info', message: string) => {
-    const id = Date.now();
-    setAlerts(prev => [...prev, { type, message, id }]);
-
-    // Remove automatically after 5 seconds
-    setTimeout(() => {
-      setAlerts(prev => prev.filter(alert => alert.id !== id));
-    }, 5000);
+    const resetNotice = notificationBoard.progress('Resetting settings...');
+    try {
+      await configStorage.resetConfig();
+      await CryptoUtils.clearApiToken();
+      setConfig(DEFAULT_CONFIG);
+      setConnectionStatus('disconnected');
+      resetNotice.success('Settings have been reset');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      resetNotice.error('Failed to reset settings: ' + message, { dismissible: true });
+    }
   };
 
   const updateConfig = (updates: Partial<AppConfig>) => {
@@ -185,17 +180,6 @@ export default function Options() {
         <h1>Chat2Note Settings</h1>
         <p>Configure how ChatGPT conversations are exported</p>
       </header>
-
-      {/* Alerts */}
-      {alerts.length > 0 && (
-        <div>
-          {alerts.map(alert => (
-            <div key={alert.id} className={`alert ${alert.type}`}>
-              {alert.message}
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Tabs */}
       <div className="tabs">

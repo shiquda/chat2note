@@ -2,14 +2,12 @@ import { useState, useEffect } from 'react';
 import { ExportOptions } from '../../src/types/export';
 import { configStorage } from '../../src/config/storage';
 import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
+import { notificationBoard } from '../../src/services/notification-board';
 import './App.css';
-
-type ExportStatus = { type: 'success' | 'error'; message: string };
 
 function App() {
   const [isActiveTab, setIsActiveTab] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
   const [exportOptions, setExportOptions] = useState<ExportOptions>({
     format: 'markdown',
     target: 'local',
@@ -46,13 +44,15 @@ function App() {
   const handleExport = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-    if (!tab?.id) return;
+    if (!tab?.id) {
+      notificationBoard.error('Unable to find the active tab for export');
+      return;
+    }
 
     setExporting(true);
-    setExportStatus(null);
+    const progressNotice = notificationBoard.progress('Exporting conversation...');
 
     try {
-      // Send export options to the content script
       const response = await chrome.tabs.sendMessage(tab.id, {
         type: 'EXPORT_FROM_POPUP',
         options: exportOptions,
@@ -61,13 +61,16 @@ function App() {
       if (response?.success) {
         const targetLabel = EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label ?? exportOptions.target;
         const formatLabel = EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label ?? exportOptions.format;
-        setExportStatus({ type: 'success', message: `Exported to ${targetLabel} (${formatLabel})` });
+        const message = response.result?.message ?? ('Exported to ' + targetLabel + ' (' + formatLabel + ')');
+        progressNotice.success(message);
       } else {
-        setExportStatus({ type: 'error', message: 'Export failed' });
+        const errorMessage = response?.result?.error ?? 'Export failed';
+        progressNotice.error(errorMessage, { dismissible: true });
       }
     } catch (error) {
       console.error('Error exporting:', error);
-      setExportStatus({ type: 'error', message: 'Export failed' });
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      progressNotice.error('Export failed: ' + message, { dismissible: true });
     } finally {
       setExporting(false);
     }
@@ -173,13 +176,6 @@ function App() {
                 </>
               )}
             </button>
-
-            {/* Status indicator */}
-            {exportStatus && (
-              <div className={`status ${exportStatus.type}`}>
-                {exportStatus.message}
-              </div>
-            )}
 
             {/* Notion configuration hint */}
             {isNotionAvailable && (

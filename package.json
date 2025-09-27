@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "dev": "wxt",
+    "dev:persist": "wxt --mode development",
     "dev:firefox": "wxt -b firefox",
+    "dev:firefox:persist": "wxt -b firefox --mode development",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",

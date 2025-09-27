@@ -11,7 +11,10 @@ node_modules
 .output
 stats.html
 stats-*.json
-.wxt
+# WXT 构建输出和临时文件 (保留 .wxt 目录结构，但排除其中的数据文件)
+.wxt/types/
+.wxt/chrome-data/
+.wxt/firefox-profile/
 web-ext.config.ts
 
 # Editor directories and files

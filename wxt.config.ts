@@ -1,4 +1,5 @@
 import { defineConfig } from "wxt";
+import { resolve } from "node:path";
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -32,10 +33,16 @@ export default defineConfig({
       },
     },
   }),
-    webExt: {
+  // 开发环境数据持久化配置
+  webExt: {
     binaries: {
       firefox: "D:/Program Files/Zen Browser/zen.exe",
     },
     firefoxProfile: "C:/Users/shiquda/AppData/Roaming/zen/Profiles/uuis7xox.Default (release)",
+    // Chrome 数据持久化配置
+    chromiumProfile: resolve(".wxt/chrome-data"),
+    keepProfileChanges: true,
+    // Firefox 数据持久化配置 (如果需要独立的开发环境配置文件)
+    // firefoxProfile: resolve(".wxt/firefox-profile"),
   },
 });

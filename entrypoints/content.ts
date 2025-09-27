@@ -1,4 +1,5 @@
 import { ParserRegistry } from '../src/content-scripts/parsers/registry';
+import { notificationBoard } from '../src/services/notification-board';
 
 export default defineContentScript({
   matches: ['*://chat.openai.com/*', '*://chatgpt.com/*', '*://chat.deepseek.com/*'],
@@ -41,23 +42,39 @@ export default defineContentScript({
       exportButton.style.background = '#10b981';
     });
 
-    exportButton.addEventListener('click', () => {
+    exportButton.addEventListener('click', async () => {
       const parser = ParserRegistry.getCurrentParser();
-      if (parser) {
-        const conversation = parser.extractConversation();
-        if (conversation) {
-          console.log(`[${siteName}] Extracted conversation:`, conversation);
-          // 发送到 background script 进行处理
-          chrome.runtime.sendMessage({
-            type: 'EXPORT_CONVERSATION',
-            data: conversation,
-            site: siteName
-          });
+      if (!parser) {
+        notificationBoard.error('No parser available for ' + siteName);
+        return;
+      }
+
+      const conversation = parser.extractConversation();
+      if (!conversation) {
+        notificationBoard.error('No conversation found on this ' + siteName + ' page');
+        return;
+      }
+
+      console.log('[' + siteName + '] Extracted conversation:', conversation);
+      const progressNotice = notificationBoard.progress('Exporting conversation from ' + siteName + '...');
+
+      try {
+        const response = await chrome.runtime.sendMessage({
+          type: 'EXPORT_CONVERSATION',
+          data: conversation,
+          site: siteName
+        });
+
+        if (response?.success) {
+          const message = response.result?.message ?? 'Conversation exported successfully';
+          progressNotice.success(message);
         } else {
-          alert(`No conversation found on this ${siteName} page`);
+          const errorMessage = response?.result?.error ?? 'Export failed';
+          progressNotice.error(errorMessage, { dismissible: true });
         }
-      } else {
-        alert(`No parser available for ${siteName}`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unknown error';
+        progressNotice.error('Export failed: ' + message, { dismissible: true });
       }
     });
 
@@ -65,46 +82,49 @@ export default defineContentScript({
 
     // 监听来自 popup 的消息
     chrome.runtime.onMessage.addListener((message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
+      const handleRequest = async (options?: any) => {
+        const parser = ParserRegistry.getCurrentParser();
+        if (!parser) {
+          const errorMessage = 'No parser available for ' + siteName;
+          notificationBoard.error(errorMessage);
+          sendResponse({ success: false, error: errorMessage });
+          return;
+        }
+
+        const conversation = parser.extractConversation();
+        if (!conversation) {
+          const errorMessage = 'No conversation found on ' + siteName + ' page';
+          notificationBoard.error(errorMessage);
+          sendResponse({ success: false, error: errorMessage });
+          return;
+        }
+
+        try {
+          const response = await chrome.runtime.sendMessage({
+            type: 'EXPORT_CONVERSATION',
+            data: conversation,
+            options,
+            site: siteName
+          });
+          sendResponse(response);
+        } catch (error) {
+          const messageText = error instanceof Error ? error.message : 'Unknown error';
+          notificationBoard.error('Export failed: ' + messageText);
+          sendResponse({ success: false, error: messageText });
+        }
+      };
+
       if (message.type === 'EXPORT_FROM_POPUP') {
-        const parser = ParserRegistry.getCurrentParser();
-        if (parser) {
-          const conversation = parser.extractConversation();
-          if (conversation) {
-            console.log(`[${siteName}] Extracted conversation from popup:`, conversation);
-            // 发送到 background script 进行处理，包含导出选项
-            chrome.runtime.sendMessage({
-              type: 'EXPORT_CONVERSATION',
-              data: conversation,
-              options: message.options,
-              site: siteName
-            });
-            sendResponse({ success: true });
-          } else {
-            sendResponse({ success: false, error: `No conversation found on ${siteName} page` });
-          }
-        } else {
-          sendResponse({ success: false, error: `No parser available for ${siteName}` });
-        }
-      } else if (message.type === 'EXPORT_FROM_CONTEXT_MENU') {
-        const parser = ParserRegistry.getCurrentParser();
-        if (parser) {
-          const conversation = parser.extractConversation();
-          if (conversation) {
-            console.log(`[${siteName}] Extracted conversation from context menu:`, conversation);
-            // 发送到 background script 进行处理
-            chrome.runtime.sendMessage({
-              type: 'EXPORT_CONVERSATION',
-              data: conversation,
-              site: siteName
-            });
-            sendResponse({ success: true });
-          } else {
-            sendResponse({ success: false, error: `No conversation found on ${siteName} page` });
-          }
-        } else {
-          sendResponse({ success: false, error: `No parser available for ${siteName}` });
-        }
+        handleRequest(message.options);
+        return true;
       }
+
+      if (message.type === 'EXPORT_FROM_CONTEXT_MENU') {
+        handleRequest();
+        return true;
+      }
+
+      return false;
     });
 
     console.log(`Chat2Note: Initialized for ${siteName} with export button`);

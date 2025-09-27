@@ -19,14 +19,20 @@ export default defineBackground(() => {
   });
 
   // Listen for messages from the content script
-  chrome.runtime.onMessage.addListener(async (message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
-    if (message.type === 'EXPORT_CONVERSATION') {
-      const result = await handleExportConversation(message.data, message.options);
-      sendResponse({ success: result.success, result });
-    } else if (message.type === 'EXPORT_FROM_POPUP') {
-      const result = await handleExportConversation(message.data, message.options);
-      sendResponse({ success: result.success, result });
+  chrome.runtime.onMessage.addListener((message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
+    if (message.type === 'EXPORT_CONVERSATION' || message.type === 'EXPORT_FROM_POPUP') {
+      (async () => {
+        try {
+          const result = await handleExportConversation(message.data, message.options);
+          sendResponse({ success: result.success, result });
+        } catch (error) {
+          const messageText = error instanceof Error ? error.message : 'Unknown error occurred';
+          sendResponse({ success: false, result: { success: false, error: messageText } });
+        }
+      })();
+      return true;
     }
+    return false;
   });
 
   async function handleExportConversation(
