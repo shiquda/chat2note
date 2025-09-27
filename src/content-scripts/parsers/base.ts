@@ -12,7 +12,7 @@ export abstract class BaseParser implements IChatParser {
     this.config = config;
   }
 
-  abstract extractConversation(): ChatConversation | null;
+  abstract extractConversation(): ChatConversation | null | Promise<ChatConversation | null>;
   abstract getSiteName(): string;
 
   /**

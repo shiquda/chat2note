@@ -49,7 +49,7 @@ export default defineContentScript({
         return;
       }
 
-      const conversation = parser.extractConversation();
+      const conversation = await parser.extractConversation();
       if (!conversation) {
         notificationBoard.error('No conversation found on this ' + siteName + ' page');
         return;
@@ -91,7 +91,7 @@ export default defineContentScript({
           return;
         }
 
-        const conversation = parser.extractConversation();
+        const conversation = await parser.extractConversation();
         if (!conversation) {
           const errorMessage = 'No conversation found on ' + siteName + ' page';
           notificationBoard.error(errorMessage);

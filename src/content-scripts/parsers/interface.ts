@@ -9,7 +9,7 @@ export interface IChatParser {
    * 从当前页面提取对话
    * @returns ChatConversation 对话对象，如果无法提取则返回null
    */
-  extractConversation(): ChatConversation | null;
+  extractConversation(): ChatConversation | null | Promise<ChatConversation | null>;
 
   /**
    * 检查当前页面是否是此解析器支持的网站
