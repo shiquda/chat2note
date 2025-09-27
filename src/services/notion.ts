@@ -2,6 +2,7 @@ import { ChatConversation } from '../types/chat';
 import { NotionExportResult } from '../types/export';
 import { configStorage } from '../config/storage';
 import { CryptoUtils } from '../utils/crypto';
+import { markdownToBlocks } from '@tryfabric/martian';
 
 // 自定义 Notion 客户端，使用浏览器 fetch API
 class NotionClient {
@@ -250,6 +251,43 @@ export class NotionService {
     conversation: ChatConversation,
     format: 'markdown' | 'plain'
   ): Array<any> {
+    if (format === 'markdown') {
+      // 使用martian库处理完整的markdown内容
+      return this.prepareMarkdownContent(conversation);
+    } else {
+      // 纯文本格式保持原有逻辑
+      return this.preparePlainContent(conversation);
+    }
+  }
+
+  /**
+   * 准备Markdown格式的内容（使用martian库）
+   */
+  private prepareMarkdownContent(conversation: ChatConversation): Array<any> {
+    // 构建完整的markdown文档
+    let markdownContent = `# ${conversation.title}\n\n`;
+
+    // 添加元数据
+    markdownContent += `## Conversation Details\n\n`;
+    markdownContent += `**Source:** [${conversation.url}](${conversation.url})\n\n`;
+    markdownContent += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
+    markdownContent += `---\n\n`;
+
+    // 添加对话内容
+    conversation.messages.forEach((message) => {
+      const role = message.role === 'user' ? 'User' : 'Assistant';
+      markdownContent += `## ${role}\n\n`;
+      markdownContent += `${message.content}\n\n`;
+    });
+
+    // 使用martian库将完整的markdown转换为Notion blocks
+    return this.parseMarkdownToBlocks(markdownContent);
+  }
+
+  /**
+   * 准备纯文本格式的内容
+   */
+  private preparePlainContent(conversation: ChatConversation): Array<any> {
     const content: Array<any> = [];
 
     // 添加标题
@@ -312,90 +350,38 @@ export class NotionService {
         },
       });
 
-      // 添加消息内容
-      if (format === 'markdown') {
-        // 尝试将markdown内容转换为Notion blocks
-        const markdownBlocks = this.parseMarkdownToBlocks(message.content);
-        content.push(...markdownBlocks);
-      } else {
-        // 纯文本
-        content.push({
-          object: 'block',
-          type: 'paragraph',
-          paragraph: {
-            rich_text: [{ type: 'text', text: { content: message.content } }],
-          },
-        });
-      }
+      // 添加消息内容（纯文本）
+      content.push({
+        object: 'block',
+        type: 'paragraph',
+        paragraph: {
+          rich_text: [{ type: 'text', text: { content: message.content } }],
+        },
+      });
     });
 
     return content;
   }
 
   /**
-   * 简单的markdown到Notion blocks转换
+   * 使用martian库将markdown转换为Notion blocks
    */
   private parseMarkdownToBlocks(markdown: string): Array<any> {
-    const blocks: Array<any> = [];
-    const lines = markdown.split('\n');
-
-    for (const line of lines) {
-      const trimmedLine = line.trim();
-
-      if (trimmedLine === '') {
-        // 空行
-        continue;
-      } else if (trimmedLine.startsWith('```')) {
-        // 代码块 - 简化处理
-        const codeContent = trimmedLine.replace(/```[\w]*\n?/, '').replace(/```$/, '');
-        blocks.push({
-          object: 'block',
-          type: 'code',
-          code: {
-            language: 'plain text',
-            rich_text: [{ type: 'text', text: { content: codeContent } }],
-          },
-        });
-      } else if (trimmedLine.startsWith('# ')) {
-        // 标题1
-        blocks.push({
-          object: 'block',
-          type: 'heading_1',
-          heading_1: {
-            rich_text: [{ type: 'text', text: { content: trimmedLine.substring(2) } }],
-          },
-        });
-      } else if (trimmedLine.startsWith('## ')) {
-        // 标题2
-        blocks.push({
-          object: 'block',
-          type: 'heading_2',
-          heading_2: {
-            rich_text: [{ type: 'text', text: { content: trimmedLine.substring(3) } }],
-          },
-        });
-      } else if (trimmedLine.startsWith('### ')) {
-        // 标题3
-        blocks.push({
-          object: 'block',
-          type: 'heading_3',
-          heading_3: {
-            rich_text: [{ type: 'text', text: { content: trimmedLine.substring(4) } }],
-          },
-        });
-      } else {
-        // 普通段落
-        blocks.push({
-          object: 'block',
-          type: 'paragraph',
-          paragraph: {
-            rich_text: [{ type: 'text', text: { content: line } }],
-          },
-        });
-      }
+    try {
+      // 使用martian库进行专业的markdown到Notion blocks转换
+      const blocks = markdownToBlocks(markdown);
+      return blocks;
+    } catch (error) {
+      console.error('Failed to convert markdown to Notion blocks:', error);
+      // 如果martian转换失败，提供一个基本的fallback
+      return [{
+        object: 'block',
+        type: 'paragraph',
+        paragraph: {
+          rich_text: [{ type: 'text', text: { content: markdown } }],
+        },
+      }];
     }
-
-    return blocks;
   }
 
   /**

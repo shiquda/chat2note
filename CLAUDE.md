@@ -14,7 +14,7 @@ Chat2Note is a privacy-first browser extension that extracts ChatGPT conversatio
 - **Build**: Vite (built into WXT)
 - **Package Manager**: pnpm
 - **Key Dependencies**:
-  - `@notionhq/client` - Notion API integration
+  - `@tryfabric/martian` - Markdown to Notion blocks conversion
   - `crypto-js` - Token encryption for secure storage
 
 ## Development Commands
