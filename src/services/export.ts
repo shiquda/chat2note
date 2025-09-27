@@ -236,7 +236,15 @@ export class ExportService {
       .replace(/\s+/g, '_')
       .slice(0, 50);
 
-    return `${cleanTitle}_${dateStr}_${timeStr}.${format}`;
+    // 将格式映射为文件扩展名
+    const extensionMap: Record<string, string> = {
+      'markdown': 'md',
+      'json': 'json',
+      'txt': 'txt'
+    };
+    const extension = extensionMap[format] || format;
+
+    return `${cleanTitle}_${dateStr}_${timeStr}.${extension}`;
   }
 
   /**
