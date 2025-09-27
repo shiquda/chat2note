@@ -104,31 +104,41 @@ export class DeepSeekParser extends BaseParser {
    */
   private extractMessagesFromContainers(containers: NodeListOf<Element>): ChatMessage[] {
     const messages: ChatMessage[] = [];
+    const seen = new Set<Element>();
 
-    containers.forEach((container, index) => {
+    containers.forEach((container, containerIndex) => {
       try {
-        // DeepSeek特有：通过CSS类名检测消息角色
-        const role = this.detectDeepSeekMessageRole(container);
-        if (!role) {
-          return;
-        }
+        const messageElements: Element[] = container.matches('.ds-message')
+          ? [container]
+          : Array.from(container.querySelectorAll('.ds-message'));
 
-        // DeepSeek特有：提取消息内容
-        const content = this.extractDeepSeekMessageContent(container);
-        if (!content.trim()) {
-          return;
-        }
+        messageElements.forEach((messageElement, messageIndex) => {
+          if (seen.has(messageElement)) {
+            return;
+          }
+          seen.add(messageElement);
 
-        messages.push({
-          id: `msg_${index}_${Date.now()}`,
-          content: content.trim(),
-          role,
-          timestamp: Date.now()
+          const role = this.detectDeepSeekMessageRole(messageElement);
+          if (!role) {
+            return;
+          }
+
+          const content = this.extractDeepSeekMessageContent(messageElement);
+          if (!content.trim()) {
+            return;
+          }
+
+          messages.push({
+            id: `msg_${containerIndex}_${messageIndex}_${Date.now()}`,
+            content: content.trim(),
+            role,
+            timestamp: Date.now()
+          });
+
+          console.log(`[DeepSeek] Extracted ${role} message ${messages.length - 1}, length: ${content.length}`);
         });
-
-        console.log(`[DeepSeek] Extracted ${role} message ${index}, length: ${content.length}`);
       } catch (error) {
-        console.warn(`[DeepSeek] Error processing container ${index}:`, error);
+        console.warn('[DeepSeek] Error processing container group:', error);
       }
     });
 
@@ -139,37 +149,51 @@ export class DeepSeekParser extends BaseParser {
    * 检测DeepSeek消息的角色
    */
   private detectDeepSeekMessageRole(container: Element): 'user' | 'assistant' | null {
-    // 检查用户消息的特征
-    if (
-      container.querySelector('[class*="user"]') ||
-      container.querySelector('[data-role="user"]') ||
-      container.textContent?.includes('Human:') ||
-      (container.querySelector('[class*="avatar"]') &&
-       container.querySelector('[class*="avatar"]')?.getAttribute('src')?.includes('user'))
-    ) {
-      return 'user';
+    const baseRole = super.detectMessageRole(container);
+    if (baseRole) {
+      return baseRole;
     }
 
-    // 检查助手消息的特征
-    if (
-      container.querySelector('[class*="assistant"]') ||
-      container.querySelector('[data-role="assistant"]') ||
-      container.querySelector('[class*="ai"]') ||
-      container.textContent?.includes('Assistant:') ||
-      container.querySelector('[class*="bot"]')
-    ) {
+    if (container.classList.contains('ds-message')) {
+      const hasMarkdown = container.querySelector('.ds-markdown');
+      if (hasMarkdown) {
+        return 'assistant';
+      }
+
+      const plainTextContent = container.textContent?.trim();
+      if (plainTextContent) {
+        return 'user';
+      }
+    } else if (container.querySelector('.ds-markdown')) {
+      // Wrapper element that contains an assistant message
       return 'assistant';
     }
 
-    // 基于位置的启发式判断：交替模式
-    const parent = container.parentElement;
-    if (parent) {
-      const siblings = Array.from(parent.children);
-      const currentIndex = siblings.indexOf(container);
-      const isEven = currentIndex % 2 === 0;
+    const groupedRole = this.inferRoleFromGrouping(container);
+    if (groupedRole) {
+      return groupedRole;
+    }
 
-      // 假设第一个消息是用户，交替进行
-      return isEven ? 'user' : 'assistant';
+    return null;
+  }
+
+  private inferRoleFromGrouping(container: Element): 'user' | 'assistant' | null {
+    let ancestor: Element | null = container.parentElement;
+
+    while (ancestor) {
+      const messageGroups = Array.from(ancestor.children).filter(child =>
+        child instanceof Element && child.querySelector('.ds-message')
+      );
+
+      if (messageGroups.length >= 2) {
+        const targetGroup = messageGroups.find(group => group.contains(container));
+        if (targetGroup) {
+          const index = messageGroups.indexOf(targetGroup);
+          return index % 2 === 0 ? 'user' : 'assistant';
+        }
+      }
+
+      ancestor = ancestor.parentElement;
     }
 
     return null;
@@ -178,26 +202,50 @@ export class DeepSeekParser extends BaseParser {
   /**
    * 提取DeepSeek消息内容
    */
+
   private extractDeepSeekMessageContent(container: Element): string {
-    // 尝试多种内容选择器
+    // 优先尝试能包含整个消息的多个容器
     const contentSelectors = [
+      '[class*="markdown"]',
+      '[class*="message-body"]',
       '[class*="content"]',
       '[class*="text"]',
-      'p',
-      'div[class*="message-body"]',
-      '[class*="markdown"]',
       '[class*="prose"]',
+      'article',
+      'p',
       'span:not([class*="button"]):not([class*="icon"])'
     ];
 
+    let bestContent = '';
+
     for (const selector of contentSelectors) {
+      if (selector === 'p') {
+        const paragraphs = Array.from(container.querySelectorAll('p'));
+        const paragraphText = paragraphs
+          .map(el => this.extractTextContent(el).trim())
+          .filter(text => text.length > 0)
+          .join('\n\n');
+        if (paragraphText && paragraphText.length > bestContent.length) {
+          bestContent = paragraphText;
+        }
+      }
+
       const element = container.querySelector(selector);
-      if (element && element.textContent?.trim()) {
-        return this.extractTextContent(element);
+      if (!element || !element.textContent?.trim()) {
+        continue;
+      }
+
+      const textContent = this.extractTextContent(element).trim();
+      if (textContent.length > bestContent.length) {
+        bestContent = textContent;
       }
     }
 
-    // 如果没有找到特定选择器，尝试从容器中提取文本
+    if (bestContent) {
+      return bestContent;
+    }
+
+    // 如果没有能够采用的特定选择器，尝试从整个容器提取
     return this.extractTextContent(container);
   }
 
