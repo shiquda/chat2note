@@ -74,7 +74,9 @@ function App() {
   };
 
   const openOptions = () => {
-    chrome.runtime.openOptionsPage();
+    // 获取扩展的URL并在新标签页中打开options页面
+    const optionsUrl = chrome.runtime.getURL('options.html');
+    chrome.tabs.create({ url: optionsUrl });
   };
 
   const updateExportOption = <K extends keyof ExportOptions>(key: K, value: ExportOptions[K]) => {

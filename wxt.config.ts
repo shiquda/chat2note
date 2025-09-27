@@ -12,6 +12,7 @@ export default defineConfig({
       "contextMenus",
       "storage",
       "clipboardWrite",
+      "tabs",
       "https://api.notion.com/*",
     ],
     host_permissions: [
@@ -19,7 +20,6 @@ export default defineConfig({
       "*://chatgpt.com/*",
       "https://api.notion.com/*",
     ],
-    options_page: "options.html",
     options_ui: {
       page: "options.html",
       open_in_tab: true,
@@ -31,6 +31,13 @@ export default defineConfig({
       },
     },
   }),
+  transformManifest(manifest) {
+    // 确保options_ui包含open_in_tab属性
+    if (manifest.options_ui) {
+      manifest.options_ui.open_in_tab = true;
+    }
+    return manifest;
+  },
   webExt: {
     binaries: {
       firefox: "D:/Program Files/Zen Browser/zen.exe",
