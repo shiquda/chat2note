@@ -32,6 +32,19 @@ export default defineBackground(() => {
       })();
       return true;
     }
+
+    if (message.type === 'GET_DEFAULT_EXPORT_OPTIONS') {
+      (async () => {
+        try {
+          const options = await exportService.getDefaultExportOptions();
+          sendResponse({ success: true, result: options });
+        } catch (error) {
+          const messageText = error instanceof Error ? error.message : 'Unknown error occurred';
+          sendResponse({ success: false, result: { success: false, error: messageText } });
+        }
+      })();
+      return true;
+    }
     return false;
   });
 
