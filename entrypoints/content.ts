@@ -67,7 +67,10 @@ export default defineContentScript({
 
         if (response?.success) {
           const message = response.result?.message ?? 'Conversation exported successfully';
-          progressNotice.success(message);
+          const linkOptions = response.result?.pageUrl
+            ? { link: { label: 'View in Notion', href: response.result.pageUrl } }
+            : undefined;
+          progressNotice.success(message, linkOptions);
         } else {
           const errorMessage = response?.result?.error ?? 'Export failed';
           progressNotice.error(errorMessage, { dismissible: true });

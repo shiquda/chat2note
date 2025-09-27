@@ -12,6 +12,7 @@ export interface ExportResult {
   message?: string;
   error?: string;
   data?: any;
+  pageUrl?: string;
 }
 
 export interface NotionExportResult extends ExportResult {

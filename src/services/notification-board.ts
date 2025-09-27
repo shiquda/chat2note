@@ -3,11 +3,18 @@ const STYLE_ID = 'chat2note-notification-styles';
 
 type NotificationKind = 'info' | 'success' | 'error' | 'progress';
 
+interface NotificationLinkOptions {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
 export interface NotificationOptions {
   title?: string;
   /** Duration in ms before auto dismissal. Use null to disable auto close. */
   duration?: number | null;
   dismissible?: boolean;
+  link?: NotificationLinkOptions;
 }
 
 interface VisualConfig {
@@ -116,6 +123,18 @@ const styleContent = [
   '  font-size: 13px;',
   '  line-height: 1.45;',
   '  color: rgba(229, 231, 235, 0.92);',
+  '}',
+  '',
+  '.chat2note-notification-message a {',
+  '  color: #38bdf8;',
+  '  text-decoration: underline;',
+  '  font-weight: 500;',
+  '  transition: color 0.2s ease;',
+  '}',
+  '',
+  '.chat2note-notification-message a:hover,',
+  '.chat2note-notification-message a:focus {',
+  '  color: #0ea5e9;',
   '}',
   '',
   '.chat2note-notification-close {',
@@ -231,7 +250,7 @@ export class NotificationHandle {
   update(kind: NotificationKind, message: string, options?: NotificationOptions) {
     this.currentKind = kind;
     this.applyVisualState(kind);
-    this.message.textContent = message;
+    this.renderMessage(message, options?.link);
 
     if (options?.title) {
       this.title.textContent = options.title;
@@ -246,6 +265,24 @@ export class NotificationHandle {
 
     const dismissible = options?.dismissible ?? kind !== 'progress';
     this.closeButton.style.display = dismissible ? 'block' : 'none';
+  }
+
+  private renderMessage(message: string, link?: NotificationLinkOptions) {
+    const nodes: ChildNode[] = [document.createTextNode(message)];
+
+    if (link) {
+      const anchor = document.createElement('a');
+      anchor.textContent = link.label;
+      anchor.href = link.href;
+      const openInNewTab = link.external !== false;
+      anchor.target = openInNewTab ? '_blank' : '_self';
+      anchor.rel = 'noopener noreferrer';
+
+      nodes.push(document.createTextNode(' '));
+      nodes.push(anchor);
+    }
+
+    this.message.replaceChildren(...nodes);
   }
 
   success(message: string, options?: NotificationOptions) {
