@@ -1,7 +1,21 @@
 import CryptoJS from 'crypto-js';
 
-const ENCRYPTION_KEY = 'chat2note_secure_key_2024';
 const TOKEN_STORAGE_KEY = 'chat2note_encrypted_token';
+
+/**
+ * 生成或获取加密密钥
+ * 使用扩展ID作为盐值，确保每个扩展实例有唯一的密钥
+ */
+function getEncryptionKey(): string {
+  try {
+    // 尝试从扩展manifest中获取ID作为盐值
+    const extensionId = globalThis.chrome?.runtime?.id || globalThis.browser?.runtime?.id || 'chat2note';
+    return `chat2note_secure_key_${extensionId}_2024`;
+  } catch (error) {
+    // 如果无法获取扩展ID，使用默认密钥
+    return 'chat2note_secure_key_2024';
+  }
+}
 
 export class CryptoUtils {
   /**
@@ -9,7 +23,8 @@ export class CryptoUtils {
    */
   static encrypt(text: string): string {
     try {
-      const encrypted = CryptoJS.AES.encrypt(text, ENCRYPTION_KEY).toString();
+      const key = getEncryptionKey();
+      const encrypted = CryptoJS.AES.encrypt(text, key).toString();
       return encrypted;
     } catch (error) {
       console.error('Encryption error:', error);
@@ -22,7 +37,8 @@ export class CryptoUtils {
    */
   static decrypt(encryptedText: string): string {
     try {
-      const bytes = CryptoJS.AES.decrypt(encryptedText, ENCRYPTION_KEY);
+      const key = getEncryptionKey();
+      const bytes = CryptoJS.AES.decrypt(encryptedText, key);
       const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 
       if (!decrypted) {

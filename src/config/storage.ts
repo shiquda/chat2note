@@ -2,7 +2,6 @@ import { AppConfig, ConfigValidationResult } from '../types/config';
 import { DEFAULT_CONFIG } from './defaults';
 
 const STORAGE_KEY = 'chat2note_config';
-const ENCRYPTION_KEY = 'chat2note_encryption_key';
 
 class ConfigStorage {
   private isInitialized = false;
@@ -102,39 +101,7 @@ class ConfigStorage {
     return !!(config.notion.apiToken && config.notion.databaseId);
   }
 
-  async getEncryptedToken(): Promise<string | null> {
-    try {
-      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
-      const result = await storage.storage.local.get(ENCRYPTION_KEY);
-      return result[ENCRYPTION_KEY] || null;
-    } catch (error) {
-      console.error('Error getting encrypted token:', error);
-      return null;
-    }
-  }
-
-  async saveEncryptedToken(token: string): Promise<void> {
-    try {
-      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
-      await storage.storage.local.set({
-        [ENCRYPTION_KEY]: token
-      });
-    } catch (error) {
-      console.error('Error saving encrypted token:', error);
-      throw error;
-    }
-  }
-
-  async clearEncryptedToken(): Promise<void> {
-    try {
-      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
-      await storage.storage.local.remove(ENCRYPTION_KEY);
-    } catch (error) {
-      console.error('Error clearing encrypted token:', error);
-      throw error;
-    }
-  }
-
+  
   private migrateConfig(stored: any): AppConfig {
     // 如果存储的配置是旧版本，进行迁移
     if (!stored.version) {
