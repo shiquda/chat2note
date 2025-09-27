@@ -4,6 +4,21 @@ import { configStorage } from '../config/storage';
 import { CryptoUtils } from '../utils/crypto';
 import { markdownToBlocks } from '@tryfabric/martian';
 
+/**
+ * 转换LaTeX公式格式
+ * 将 LaTeX 公式语法转换为更通用的格式
+ * - \[...\] -> $$...$$ (块级公式)
+ * - \(...\) -> $...$ (行内公式)
+ */
+export function convertMathFormula(input: string): string {
+  if (!input) return input
+
+  let result = input
+  result = result.replaceAll('\\[', '$$$$').replaceAll('\\]', '$$$$')
+  result = result.replaceAll('\\(', '$$').replaceAll('\\)', '$$')
+  return result
+}
+
 // 自定义 Notion 客户端，使用浏览器 fetch API
 class NotionClient {
   private apiToken: string;
@@ -277,7 +292,9 @@ export class NotionService {
     conversation.messages.forEach((message) => {
       const role = message.role === 'user' ? 'User' : 'Assistant';
       markdownContent += `## ${role}\n\n`;
-      markdownContent += `${message.content}\n\n`;
+      // 转换LaTeX公式格式
+      const processedContent = convertMathFormula(message.content);
+      markdownContent += `${processedContent}\n\n`;
     });
 
     // 使用martian库将完整的markdown转换为Notion blocks
@@ -350,12 +367,13 @@ export class NotionService {
         },
       });
 
-      // 添加消息内容（纯文本）
+      // 添加消息内容（纯文本），转换LaTeX公式格式
+      const processedContent = convertMathFormula(message.content);
       content.push({
         object: 'block',
         type: 'paragraph',
         paragraph: {
-          rich_text: [{ type: 'text', text: { content: message.content } }],
+          rich_text: [{ type: 'text', text: { content: processedContent } }],
         },
       });
     });

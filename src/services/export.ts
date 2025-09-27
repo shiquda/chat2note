@@ -3,6 +3,21 @@ import { ExportOptions, ExportResult, LocalExportResult, ClipboardExportResult }
 import { NotionService } from './notion';
 import { configStorage } from '../config/storage';
 
+/**
+ * 转换LaTeX公式格式
+ * 将 LaTeX 公式语法转换为更通用的格式
+ * - \[...\] -> $$...$$ (块级公式)
+ * - \(...\) -> $...$ (行内公式)
+ */
+function convertMathFormula(input: string): string {
+  if (!input) return input
+
+  let result = input
+  result = result.replaceAll('\\[', '$$$$').replaceAll('\\]', '$$$$')
+  result = result.replaceAll('\\(', '$$').replaceAll('\\)', '$$')
+  return result
+}
+
 export class ExportService {
   /**
    * 导出对话（根据选项自动选择导出方式）
@@ -176,7 +191,9 @@ export class ExportService {
     conversation.messages.forEach((message) => {
       const role = message.role === 'user' ? 'User' : 'Assistant';
       markdown += `## ${role}\n\n`;
-      markdown += `${message.content}\n\n`;
+      // 转换LaTeX公式格式
+      const processedContent = convertMathFormula(message.content);
+      markdown += `${processedContent}\n\n`;
     });
 
     return markdown;
@@ -216,7 +233,9 @@ export class ExportService {
     conversation.messages.forEach((message) => {
       const role = message.role === 'user' ? 'User' : 'Assistant';
       text += `${role}:\n`;
-      text += message.content + '\n\n';
+      // 转换LaTeX公式格式
+      const processedContent = convertMathFormula(message.content);
+      text += processedContent + '\n\n';
     });
 
     return text;
