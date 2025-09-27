@@ -62,7 +62,11 @@ function App() {
         const targetLabel = EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label ?? exportOptions.target;
         const formatLabel = EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label ?? exportOptions.format;
         const message = response.result?.message ?? ('Exported to ' + targetLabel + ' (' + formatLabel + ')');
-        progressNotice.success(message);
+        const linkOptions = response.result?.pageUrl
+          ? { link: { label: 'View in Notion', href: response.result.pageUrl } }
+          : undefined;
+        setExporting(false);
+        progressNotice.success(message, linkOptions);
       } else {
         const errorMessage = response?.result?.error ?? 'Export failed';
         progressNotice.error(errorMessage, { dismissible: true });
