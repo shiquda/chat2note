@@ -77,24 +77,13 @@ export class DeepSeekParser extends BaseParser {
 
   async extractConversation(): Promise<ChatConversation | null> {
     try {
-      console.log('[DeepSeek] Starting to extract conversation...');
-      console.log('[DeepSeek] Current URL:', window.location.href);
-      console.log('[DeepSeek] Current hostname:', window.location.hostname);
-
       // 使用API方式获取数据
-      console.log('[DeepSeek] Using API-only approach...');
       const apiConversation = await this.extractConversationFromAPI();
       if (apiConversation) {
-        console.log('[DeepSeek] ✓ Successfully extracted conversation via API');
-        console.log('[DeepSeek] API conversation details:', {
-          title: apiConversation.title,
-          messagesCount: apiConversation.messages.length,
-          url: apiConversation.url
-        });
         return apiConversation;
       }
 
-      console.error('[DeepSeek] ✗ API method failed');
+      console.error('[DeepSeek] API method failed');
       console.error('[DeepSeek] Please check:');
       console.error('[DeepSeek] 1. Are you on a conversation page (not chat list)?');
       console.error('[DeepSeek] 2. Are you logged in to DeepSeek?');
@@ -102,7 +91,7 @@ export class DeepSeekParser extends BaseParser {
 
       return null;
     } catch (error) {
-      console.error('[DeepSeek] ✗ Critical error in extractConversation:', error);
+      console.error('[DeepSeek] Critical error in extractConversation:', error);
       return null;
     }
   }
@@ -112,32 +101,26 @@ export class DeepSeekParser extends BaseParser {
    */
   private async extractConversationFromAPI(): Promise<ChatConversation | null> {
     try {
-      console.log('[DeepSeek] === API Extraction Started ===');
-
       // 从URL提取session_id
       const sessionId = this.extractSessionId();
-      console.log('[DeepSeek] Session ID extraction:', sessionId ? `✓ Found: ${sessionId}` : '✗ Not found');
 
       if (!sessionId) {
-        console.error('[DeepSeek] ✗ No session ID found in URL');
+        console.error('[DeepSeek] No session ID found in URL');
         console.error('[DeepSeek] Expected URL format: https://chat.deepseek.com/a/chat/s/{SESSION_ID}');
-        console.error('[DeepSeek] Current URL:', window.location.href);
         return null;
       }
 
       // 获取authorization token
       const authToken = await this.getAuthToken();
-      console.log('[DeepSeek] Auth token extraction:', authToken ? '✓ Found' : '✗ Not found');
 
       if (!authToken) {
-        console.error('[DeepSeek] ✗ No auth token found');
+        console.error('[DeepSeek] No auth token found');
         console.error('[DeepSeek] Make sure you are logged in to DeepSeek');
         return null;
       }
 
       // 调用API获取对话数据
       const apiUrl = `https://chat.deepseek.com/api/v0/chat/history_messages?chat_session_id=${sessionId}`;
-      console.log('[DeepSeek] API URL:', apiUrl);
 
       const response = await fetch(apiUrl, {
         headers: {
@@ -150,28 +133,27 @@ export class DeepSeekParser extends BaseParser {
         }
       });
 
-      console.log('[DeepSeek] API response status:', response.status, response.statusText);
-
       if (!response.ok) {
-        console.error('[DeepSeek] ✗ API request failed:');
+        console.error('[DeepSeek] API request failed:');
         console.error('[DeepSeek] Status:', response.status, response.statusText);
-        try {
-          const errorText = await response.text();
-          console.error('[DeepSeek] Error response:', errorText);
-        } catch (e) {
-          console.error('[DeepSeek] Could not read error response');
-        }
         return null;
       }
 
       const data: DeepSeekAPIResponse = await response.json();
-      console.log('[DeepSeek] API response code:', data.code, 'Biz code:', data.data?.biz_code);
 
-      if (data.code !== 0 || data.data.biz_code !== 0) {
-        console.error('[DeepSeek] ✗ API returned error codes:');
-        console.error('[DeepSeek] Code:', data.code);
-        console.error('[DeepSeek] Biz Code:', data.data.biz_code);
+      if (data.code !== 0) {
+        console.error('[DeepSeek] API returned error code:', data.code);
         console.error('[DeepSeek] Message:', data.msg);
+        return null;
+      }
+
+      if (!data.data || !data.data.biz_data) {
+        console.error('[DeepSeek] API response missing data structure');
+        return null;
+      }
+
+      if (data.data.biz_code !== 0) {
+        console.error('[DeepSeek] API returned biz error code:', data.data.biz_code);
         console.error('[DeepSeek] Biz Message:', data.data.biz_msg);
         return null;
       }
@@ -232,57 +214,78 @@ export class DeepSeekParser extends BaseParser {
    */
   private async getAuthToken(): Promise<string | null> {
     try {
-      console.log('[DeepSeek] === Token Extraction Started ===');
-
       // 尝试从localStorage获取
-      const tokenKeys = ['deepseek_token', 'auth_token', 'access_token'];
+      const tokenKeys = [
+        'deepseek_token',
+        'auth_token',
+        'access_token',
+        'token',
+        'jwt_token',
+        'bearer_token',
+        'session_token',
+        'user_token',
+        'userToken',
+        'ds_token',
+        'deepseek_auth_token',
+        'deepseek_access_token',
+        'deepseek_session_token'
+      ];
       let foundToken = null;
 
       for (const key of tokenKeys) {
         const token = localStorage.getItem(key);
         if (token) {
-          console.log(`[DeepSeek] ✓ Found token in localStorage: ${key}`);
           foundToken = token;
           break;
-        } else {
-          console.log(`[DeepSeek] ✗ No token found in localStorage: ${key}`);
         }
       }
 
       if (foundToken) {
-        console.log('[DeepSeek] ✓ Using localStorage token (first 10 chars):', foundToken.substring(0, 10) + '...');
+        // 检查token是否是JSON格式
+        if (foundToken.startsWith('{') && foundToken.includes('"value"')) {
+          try {
+            const tokenObj = JSON.parse(foundToken);
+            if (tokenObj.value) {
+              return tokenObj.value;
+            }
+          } catch (e) {
+            // JSON解析失败，继续使用原始token
+          }
+        }
+
         return foundToken;
       }
 
       // 尝试从cookie获取
-      console.log('[DeepSeek] Checking cookies...');
       const cookies = document.cookie.split(';');
-      console.log('[DeepSeek] Found cookies count:', cookies.length);
 
       for (const cookie of cookies) {
         const trimmedCookie = cookie.trim();
-        console.log('[DeepSeek] Checking cookie:', trimmedCookie.substring(0, 50) + '...');
 
-        if (trimmedCookie.startsWith('auth_token=') || trimmedCookie.startsWith('deepseek_token=')) {
-          const tokenValue = trimmedCookie.split('=')[1]?.trim();
-          if (tokenValue) {
-            console.log('[DeepSeek] ✓ Found token in cookie (first 10 chars):', tokenValue.substring(0, 10) + '...');
-            return tokenValue;
+        // 检查更多可能的token cookie名
+        const tokenCookiePatterns = [
+          'auth_token=',
+          'deepseek_token=',
+          'token=',
+          'session_token=',
+          'access_token=',
+          'ds_token=',
+          'jwt_token='
+        ];
+
+        for (const pattern of tokenCookiePatterns) {
+          if (trimmedCookie.startsWith(pattern)) {
+            const tokenValue = trimmedCookie.split('=')[1]?.trim();
+            if (tokenValue) {
+              return tokenValue;
+            }
           }
         }
       }
 
-      console.error('[DeepSeek] ✗ No auth token found in localStorage or cookies');
-      console.error('[DeepSeek] Available localStorage keys:', Object.keys(localStorage));
-      console.error('[DeepSeek] Available cookies:', cookies.length);
-
-      // 尝试从页面中的请求头提取（需要访问页面的网络请求）
-      // 这里可以通过监听网络请求来获取token
-      // 由于浏览器扩展的安全限制，这可能需要background script的帮助
-
       return null;
     } catch (error) {
-      console.error('[DeepSeek] ✗ Failed to get auth token:', error);
+      console.error('[DeepSeek] Failed to get auth token:', error);
       return null;
     }
   }
