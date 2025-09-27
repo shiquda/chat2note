@@ -65,30 +65,10 @@ export class DeepSeekParser extends BaseParser {
       '[class*="title"]',
       '[class*="heading"]'
     ],
-    messageContainerSelectors: [
-      '[class*="message"]',
-      '[class*="conversation"]',
-      'div[role="presentation"]',
-      'div[class*="chat"]'
-    ],
-    userMessageSelectors: [
-      '[data-role="user"]',
-      '[class*="user"]',
-      '[data-message-author-role="user"]'
-    ],
-    assistantMessageSelectors: [
-      '[data-role="assistant"]',
-      '[class*="assistant"]',
-      '[data-message-author-role="assistant"]',
-      '[class*="ai"]'
-    ],
-    contentSelectors: [
-      '[class*="content"]',
-      '[class*="text"]',
-      'p',
-      'div[class*="markdown"]',
-      '[class*="prose"]'
-    ]
+    messageContainerSelectors: [], // API-only parser, no DOM selection needed
+    userMessageSelectors: [],      // API-only parser, no DOM selection needed
+    assistantMessageSelectors: [], // API-only parser, no DOM selection needed
+    contentSelectors: []          // API-only parser, no DOM selection needed
   };
 
   constructor() {
@@ -98,59 +78,68 @@ export class DeepSeekParser extends BaseParser {
   async extractConversation(): Promise<ChatConversation | null> {
     try {
       console.log('[DeepSeek] Starting to extract conversation...');
+      console.log('[DeepSeek] Current URL:', window.location.href);
+      console.log('[DeepSeek] Current hostname:', window.location.hostname);
 
-      // 首先尝试API方式获取数据
+      // 使用API方式获取数据
+      console.log('[DeepSeek] Using API-only approach...');
       const apiConversation = await this.extractConversationFromAPI();
       if (apiConversation) {
-        console.log('[DeepSeek] Successfully extracted conversation via API');
+        console.log('[DeepSeek] ✓ Successfully extracted conversation via API');
+        console.log('[DeepSeek] API conversation details:', {
+          title: apiConversation.title,
+          messagesCount: apiConversation.messages.length,
+          url: apiConversation.url
+        });
         return apiConversation;
       }
 
-      console.log('[DeepSeek] API method failed, falling back to DOM parsing...');
+      console.error('[DeepSeek] ✗ API method failed');
+      console.error('[DeepSeek] Please check:');
+      console.error('[DeepSeek] 1. Are you on a conversation page (not chat list)?');
+      console.error('[DeepSeek] 2. Are you logged in to DeepSeek?');
+      console.error('[DeepSeek] 3. Check browser console for specific error details');
 
-      // 如果API方式失败，回退到DOM解析
-      const messages = this.extractDeepSeekMessages();
-      console.log(`[DeepSeek] Extracted ${messages.length} messages via DOM`);
-
-      if (messages.length === 0) {
-        console.log('[DeepSeek] No messages found');
-        return null;
-      }
-
-      const conversation = this.createConversation(messages);
-      console.log('[DeepSeek] Successfully extracted conversation via DOM:', {
-        title: conversation.title,
-        messagesCount: messages.length
-      });
-
-      return conversation;
+      return null;
     } catch (error) {
-      console.error('[DeepSeek] Error extracting conversation:', error);
+      console.error('[DeepSeek] ✗ Critical error in extractConversation:', error);
       return null;
     }
   }
 
   /**
-   * 通过API获取对话数据（主要方法）
+   * 通过API获取对话数据（唯一方法）
    */
   private async extractConversationFromAPI(): Promise<ChatConversation | null> {
     try {
+      console.log('[DeepSeek] === API Extraction Started ===');
+
       // 从URL提取session_id
       const sessionId = this.extractSessionId();
+      console.log('[DeepSeek] Session ID extraction:', sessionId ? `✓ Found: ${sessionId}` : '✗ Not found');
+
       if (!sessionId) {
-        console.log('[DeepSeek] No session ID found in URL');
+        console.error('[DeepSeek] ✗ No session ID found in URL');
+        console.error('[DeepSeek] Expected URL format: https://chat.deepseek.com/a/chat/s/{SESSION_ID}');
+        console.error('[DeepSeek] Current URL:', window.location.href);
         return null;
       }
 
       // 获取authorization token
       const authToken = await this.getAuthToken();
+      console.log('[DeepSeek] Auth token extraction:', authToken ? '✓ Found' : '✗ Not found');
+
       if (!authToken) {
-        console.log('[DeepSeek] No auth token found');
+        console.error('[DeepSeek] ✗ No auth token found');
+        console.error('[DeepSeek] Make sure you are logged in to DeepSeek');
         return null;
       }
 
       // 调用API获取对话数据
-      const response = await fetch(`https://chat.deepseek.com/api/v0/chat/history_messages?chat_session_id=${sessionId}`, {
+      const apiUrl = `https://chat.deepseek.com/api/v0/chat/history_messages?chat_session_id=${sessionId}`;
+      console.log('[DeepSeek] API URL:', apiUrl);
+
+      const response = await fetch(apiUrl, {
         headers: {
           'authorization': `Bearer ${authToken}`,
           'content-type': 'application/json',
@@ -161,15 +150,29 @@ export class DeepSeekParser extends BaseParser {
         }
       });
 
+      console.log('[DeepSeek] API response status:', response.status, response.statusText);
+
       if (!response.ok) {
-        console.error('[DeepSeek] API request failed:', response.status, response.statusText);
+        console.error('[DeepSeek] ✗ API request failed:');
+        console.error('[DeepSeek] Status:', response.status, response.statusText);
+        try {
+          const errorText = await response.text();
+          console.error('[DeepSeek] Error response:', errorText);
+        } catch (e) {
+          console.error('[DeepSeek] Could not read error response');
+        }
         return null;
       }
 
       const data: DeepSeekAPIResponse = await response.json();
+      console.log('[DeepSeek] API response code:', data.code, 'Biz code:', data.data?.biz_code);
 
       if (data.code !== 0 || data.data.biz_code !== 0) {
-        console.error('[DeepSeek] API returned error:', data.code, data.data.biz_code);
+        console.error('[DeepSeek] ✗ API returned error codes:');
+        console.error('[DeepSeek] Code:', data.code);
+        console.error('[DeepSeek] Biz Code:', data.data.biz_code);
+        console.error('[DeepSeek] Message:', data.msg);
+        console.error('[DeepSeek] Biz Message:', data.data.biz_msg);
         return null;
       }
 
@@ -229,25 +232,49 @@ export class DeepSeekParser extends BaseParser {
    */
   private async getAuthToken(): Promise<string | null> {
     try {
-      // 尝试从localStorage获取
-      const token = localStorage.getItem('deepseek_token') ||
-                   localStorage.getItem('auth_token') ||
-                   localStorage.getItem('access_token');
+      console.log('[DeepSeek] === Token Extraction Started ===');
 
-      if (token) {
-        return token;
+      // 尝试从localStorage获取
+      const tokenKeys = ['deepseek_token', 'auth_token', 'access_token'];
+      let foundToken = null;
+
+      for (const key of tokenKeys) {
+        const token = localStorage.getItem(key);
+        if (token) {
+          console.log(`[DeepSeek] ✓ Found token in localStorage: ${key}`);
+          foundToken = token;
+          break;
+        } else {
+          console.log(`[DeepSeek] ✗ No token found in localStorage: ${key}`);
+        }
+      }
+
+      if (foundToken) {
+        console.log('[DeepSeek] ✓ Using localStorage token (first 10 chars):', foundToken.substring(0, 10) + '...');
+        return foundToken;
       }
 
       // 尝试从cookie获取
+      console.log('[DeepSeek] Checking cookies...');
       const cookies = document.cookie.split(';');
-      const authCookie = cookies.find(cookie =>
-        cookie.trim().startsWith('auth_token=') ||
-        cookie.trim().startsWith('deepseek_token=')
-      );
+      console.log('[DeepSeek] Found cookies count:', cookies.length);
 
-      if (authCookie) {
-        return authCookie.split('=')[1]?.trim();
+      for (const cookie of cookies) {
+        const trimmedCookie = cookie.trim();
+        console.log('[DeepSeek] Checking cookie:', trimmedCookie.substring(0, 50) + '...');
+
+        if (trimmedCookie.startsWith('auth_token=') || trimmedCookie.startsWith('deepseek_token=')) {
+          const tokenValue = trimmedCookie.split('=')[1]?.trim();
+          if (tokenValue) {
+            console.log('[DeepSeek] ✓ Found token in cookie (first 10 chars):', tokenValue.substring(0, 10) + '...');
+            return tokenValue;
+          }
+        }
       }
+
+      console.error('[DeepSeek] ✗ No auth token found in localStorage or cookies');
+      console.error('[DeepSeek] Available localStorage keys:', Object.keys(localStorage));
+      console.error('[DeepSeek] Available cookies:', cookies.length);
 
       // 尝试从页面中的请求头提取（需要访问页面的网络请求）
       // 这里可以通过监听网络请求来获取token
@@ -255,192 +282,12 @@ export class DeepSeekParser extends BaseParser {
 
       return null;
     } catch (error) {
-      console.error('[DeepSeek] Failed to get auth token:', error);
+      console.error('[DeepSeek] ✗ Failed to get auth token:', error);
       return null;
     }
   }
 
-  /**
-   * 专门为DeepSeek设计的消息提取逻辑
-   */
-  private extractDeepSeekMessages(): ChatMessage[] {
-    const messages: ChatMessage[] = [];
-
-    // 尝试多种DeepSeek可能的消息容器选择器
-    const containerSelectors = [
-      // DeepSeek可能的消息容器结构
-      '[class*="message"]',
-      '[class*="chat"] > div',
-      'div[role="presentation"]',
-      '[class*="conversation"] > div'
-    ];
-
-    for (const selector of containerSelectors) {
-      const containers = document.querySelectorAll(selector);
-      console.log(`[DeepSeek] Trying selector "${selector}": found ${containers.length} containers`);
-
-      if (containers.length > 0) {
-        const extractedMessages = this.extractMessagesFromContainers(containers);
-        if (extractedMessages.length > 0) {
-          messages.push(...extractedMessages);
-          break;
-        }
-      }
-    }
-
-    return messages;
-  }
-
-  /**
-   * 从容器中提取消息（重写基类方法以适配DeepSeek）
-   */
-  private extractMessagesFromContainers(containers: NodeListOf<Element>): ChatMessage[] {
-    const messages: ChatMessage[] = [];
-    const seen = new Set<Element>();
-
-    containers.forEach((container, containerIndex) => {
-      try {
-        const messageElements: Element[] = container.matches('.ds-message')
-          ? [container]
-          : Array.from(container.querySelectorAll('.ds-message'));
-
-        messageElements.forEach((messageElement, messageIndex) => {
-          if (seen.has(messageElement)) {
-            return;
-          }
-          seen.add(messageElement);
-
-          const role = this.detectDeepSeekMessageRole(messageElement);
-          if (!role) {
-            return;
-          }
-
-          const content = this.extractDeepSeekMessageContent(messageElement);
-          if (!content.trim()) {
-            return;
-          }
-
-          messages.push({
-            id: `msg_${containerIndex}_${messageIndex}_${Date.now()}`,
-            content: content.trim(),
-            role,
-            timestamp: Date.now()
-          });
-
-          console.log(`[DeepSeek] Extracted ${role} message ${messages.length - 1}, length: ${content.length}`);
-        });
-      } catch (error) {
-        console.warn('[DeepSeek] Error processing container group:', error);
-      }
-    });
-
-    return messages;
-  }
-
-  /**
-   * 检测DeepSeek消息的角色
-   */
-  private detectDeepSeekMessageRole(container: Element): 'user' | 'assistant' | null {
-    const baseRole = super.detectMessageRole(container);
-    if (baseRole) {
-      return baseRole;
-    }
-
-    if (container.classList.contains('ds-message')) {
-      const hasMarkdown = container.querySelector('.ds-markdown');
-      if (hasMarkdown) {
-        return 'assistant';
-      }
-
-      const plainTextContent = container.textContent?.trim();
-      if (plainTextContent) {
-        return 'user';
-      }
-    } else if (container.querySelector('.ds-markdown')) {
-      // Wrapper element that contains an assistant message
-      return 'assistant';
-    }
-
-    const groupedRole = this.inferRoleFromGrouping(container);
-    if (groupedRole) {
-      return groupedRole;
-    }
-
-    return null;
-  }
-
-  private inferRoleFromGrouping(container: Element): 'user' | 'assistant' | null {
-    let ancestor: Element | null = container.parentElement;
-
-    while (ancestor) {
-      const messageGroups = Array.from(ancestor.children).filter(child =>
-        child instanceof Element && child.querySelector('.ds-message')
-      );
-
-      if (messageGroups.length >= 2) {
-        const targetGroup = messageGroups.find(group => group.contains(container));
-        if (targetGroup) {
-          const index = messageGroups.indexOf(targetGroup);
-          return index % 2 === 0 ? 'user' : 'assistant';
-        }
-      }
-
-      ancestor = ancestor.parentElement;
-    }
-
-    return null;
-  }
-
-  /**
-   * 提取DeepSeek消息内容
-   */
-
-  private extractDeepSeekMessageContent(container: Element): string {
-    // 优先尝试能包含整个消息的多个容器
-    const contentSelectors = [
-      '[class*="markdown"]',
-      '[class*="message-body"]',
-      '[class*="content"]',
-      '[class*="text"]',
-      '[class*="prose"]',
-      'article',
-      'p',
-      'span:not([class*="button"]):not([class*="icon"])'
-    ];
-
-    let bestContent = '';
-
-    for (const selector of contentSelectors) {
-      if (selector === 'p') {
-        const paragraphs = Array.from(container.querySelectorAll('p'));
-        const paragraphText = paragraphs
-          .map(el => this.extractTextContent(el).trim())
-          .filter(text => text.length > 0)
-          .join('\n\n');
-        if (paragraphText && paragraphText.length > bestContent.length) {
-          bestContent = paragraphText;
-        }
-      }
-
-      const element = container.querySelector(selector);
-      if (!element || !element.textContent?.trim()) {
-        continue;
-      }
-
-      const textContent = this.extractTextContent(element).trim();
-      if (textContent.length > bestContent.length) {
-        bestContent = textContent;
-      }
-    }
-
-    if (bestContent) {
-      return bestContent;
-    }
-
-    // 如果没有能够采用的特定选择器，尝试从整个容器提取
-    return this.extractTextContent(container);
-  }
-
+  
   getSiteName(): string {
     return this.config.name;
   }
