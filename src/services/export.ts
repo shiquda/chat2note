@@ -263,16 +263,15 @@ export class ExportService {
     content: string,
     mimeType: string
   ): Promise<void> {
-    // 创建Blob
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
+    // 使用 data URL 而不是 Blob URL，因为在扩展环境中更可靠
+    const dataUrl = `data:${mimeType};charset=utf-8,${encodeURIComponent(content)}`;
 
     try {
       // 使用chrome.downloads API
       await new Promise<void>((resolve, reject) => {
         chrome.downloads.download(
           {
-            url: url,
+            url: dataUrl,
             filename: filename,
             saveAs: false,
           },
@@ -285,9 +284,9 @@ export class ExportService {
           }
         );
       });
-    } finally {
-      // 清理
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (error) {
+      console.error('Failed to download file:', error);
+      throw error;
     }
   }
 
