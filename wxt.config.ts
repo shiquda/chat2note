@@ -18,6 +18,7 @@ export default defineConfig({
     host_permissions: [
       "*://chat.openai.com/*",
       "*://chatgpt.com/*",
+      "*://chat.deepseek.com/*",
       "https://api.notion.com/*",
     ],
     options_ui: {
@@ -31,14 +32,7 @@ export default defineConfig({
       },
     },
   }),
-  transformManifest(manifest) {
-    // 确保options_ui包含open_in_tab属性
-    if (manifest.options_ui) {
-      manifest.options_ui.open_in_tab = true;
-    }
-    return manifest;
-  },
-  webExt: {
+    webExt: {
     binaries: {
       firefox: "D:/Program Files/Zen Browser/zen.exe",
     },
