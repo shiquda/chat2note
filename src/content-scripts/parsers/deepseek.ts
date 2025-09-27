@@ -192,7 +192,8 @@ export class DeepSeekParser extends BaseParser {
         title: chat_session.title,
         messages,
         url: window.location.href,
-        extractedAt: Date.now()
+        extractedAt: Date.now(),
+        platform: this.getSiteName()
       };
 
     } catch (error) {

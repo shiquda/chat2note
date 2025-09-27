@@ -160,7 +160,8 @@ export abstract class BaseParser implements IChatParser {
       title: this.extractTitle(),
       messages,
       url: window.location.href,
-      extractedAt: Date.now()
+      extractedAt: Date.now(),
+      platform: this.getSiteName()
     };
   }
 }

@@ -2,6 +2,7 @@ import { ChatConversation } from '../types/chat';
 import { ExportOptions, ExportResult, LocalExportResult, ClipboardExportResult } from '../types/export';
 import { NotionService } from './notion';
 import { configStorage } from '../config/storage';
+import { resolvePlatformLabel } from '../utils/platform';
 
 /**
  * 转换LaTeX公式格式
@@ -183,7 +184,9 @@ export class ExportService {
     let markdown = `# ${conversation.title}\n\n`;
 
     if (includeMetadata) {
+      const platformLabel = resolvePlatformLabel(conversation);
       markdown += `**Extracted from:** ${conversation.url}\n`;
+      markdown += `**Platform:** ${platformLabel}\n`;
       markdown += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
       markdown += `---\n\n`;
     }
@@ -203,11 +206,12 @@ export class ExportService {
    * 生成JSON格式
    */
   private generateJson(conversation: ChatConversation, includeMetadata: boolean): string {
+    const platformLabel = resolvePlatformLabel(conversation);
     const data = {
       title: conversation.title,
       url: conversation.url,
       extractedAt: conversation.extractedAt,
-      ...(includeMetadata && { exportedAt: new Date().toISOString() }),
+      ...(includeMetadata && { exportedAt: new Date().toISOString(), platform: platformLabel }),
       messages: conversation.messages.map(message => ({
         role: message.role,
         content: message.content,
@@ -225,7 +229,9 @@ export class ExportService {
     text += '='.repeat(conversation.title.length) + '\n\n';
 
     if (includeMetadata) {
+      const platformLabel = resolvePlatformLabel(conversation);
       text += `Source: ${conversation.url}\n`;
+      text += `Platform: ${platformLabel}\n`;
       text += `Exported at: ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
       text += '-'.repeat(50) + '\n\n';
     }
