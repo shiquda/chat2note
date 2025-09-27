@@ -3,6 +3,7 @@ import { NotionExportResult } from '../types/export';
 import { configStorage } from '../config/storage';
 import { CryptoUtils } from '../utils/crypto';
 import { markdownToBlocks } from '@tryfabric/martian';
+import { resolvePlatformLabel, UNKNOWN_PLATFORM_LABEL } from '../utils/platform';
 
 /**
  * 转换LaTeX公式格式
@@ -76,6 +77,7 @@ export interface NotionPageProperties {
   url?: string;
   exportedAt?: string;
   messageType?: string;
+  platform?: string;
 }
 
 export interface NotionServiceConfig {
@@ -234,6 +236,9 @@ export class NotionService {
     conversation: ChatConversation,
     includeMetadata: boolean
   ): NotionPageProperties {
+    const platformLabel = resolvePlatformLabel(conversation);
+    const hasKnownPlatform = platformLabel !== UNKNOWN_PLATFORM_LABEL;
+
     const properties: NotionPageProperties = {
       title: conversation.title,
       content: this.generateConversationSummary(conversation),
@@ -242,7 +247,10 @@ export class NotionService {
     if (includeMetadata) {
       properties.url = conversation.url;
       properties.exportedAt = new Date(conversation.extractedAt).toISOString();
-      properties.messageType = conversation.messages.length > 0 ? 'ChatGPT Conversation' : 'Empty Conversation';
+      properties.platform = platformLabel;
+      properties.messageType = conversation.messages.length > 0
+        ? (hasKnownPlatform ? `${platformLabel} Conversation` : 'Chat Conversation')
+        : 'Empty Conversation';
     }
 
     return properties;
@@ -281,10 +289,12 @@ export class NotionService {
   private prepareMarkdownContent(conversation: ChatConversation): Array<any> {
     // 构建完整的markdown文档
     let markdownContent = `# ${conversation.title}\n\n`;
+    const platformLabel = resolvePlatformLabel(conversation);
 
     // 添加元数据
     markdownContent += `## Conversation Details\n\n`;
     markdownContent += `**Source:** [${conversation.url}](${conversation.url})\n\n`;
+    markdownContent += `**Platform:** ${platformLabel}\n\n`;
     markdownContent += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
     markdownContent += `---\n\n`;
 
@@ -306,6 +316,7 @@ export class NotionService {
    */
   private preparePlainContent(conversation: ChatConversation): Array<any> {
     const content: Array<any> = [];
+    const platformLabel = resolvePlatformLabel(conversation);
 
     // 添加标题
     content.push({
@@ -332,6 +343,17 @@ export class NotionService {
         rich_text: [
           { type: 'text', text: { content: 'Source: ' } },
           { type: 'text', text: { content: conversation.url, link: { url: conversation.url } } },
+        ],
+      },
+    });
+
+    content.push({
+      object: 'block',
+      type: 'paragraph',
+      paragraph: {
+        rich_text: [
+          { type: 'text', text: { content: 'Platform: ' } },
+          { type: 'text', text: { content: platformLabel } },
         ],
       },
     });
@@ -445,6 +467,18 @@ export class NotionService {
           };
         } else {
           console.warn('Date property not found in Notion database schema, skipping exported timestamp field.');
+        }
+      }
+
+      if (properties.platform) {
+        const platformPropertyName = this.getPropertyKey('Platform', 'select');
+        if (platformPropertyName) {
+          pagePropertiesPayload[platformPropertyName] = {
+            type: 'select',
+            select: { name: properties.platform },
+          };
+        } else {
+          console.warn('Platform property not found in Notion database schema, skipping platform field.');
         }
       }
 

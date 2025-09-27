@@ -11,4 +11,5 @@ export interface ChatConversation {
   messages: ChatMessage[];
   url: string;
   extractedAt: number;
+  platform?: string;
 }
