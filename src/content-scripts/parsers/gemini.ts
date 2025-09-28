@@ -41,6 +41,8 @@ export class GeminiParser extends BaseParser {
       '[data-e2e="title"]',
       'header h1',
       'title',
+      '[data-test-id="conversation-title"]',
+      '.conversation-title',
     ],
     messageContainerSelectors: [
       '[data-e2e="message"]',
@@ -48,6 +50,12 @@ export class GeminiParser extends BaseParser {
       'chat-message',
       'cib-message',
       '[data-mdl-component="conversation-message"]',
+      '[data-test-id="message"]',
+      '[data-test-id="conversation-turn"]',
+      'model-response',
+      'user-message',
+      '.message-container',
+      '[role="presentation"] .markdown',
     ],
     userMessageSelectors: [
       '[data-e2e="user-message"]',
@@ -55,6 +63,8 @@ export class GeminiParser extends BaseParser {
       '[data-author-role="user"]',
       '[data-role="user"]',
       '.user-message',
+      '[data-test-id="user-message"]',
+      'user-message .text-content',
     ],
     assistantMessageSelectors: [
       '[data-e2e="model-message"]',
@@ -64,6 +74,8 @@ export class GeminiParser extends BaseParser {
       '[data-role="model"]',
       '.model-response',
       '.assistant-message',
+      '[data-test-id="model-message"]',
+      'model-response .text-content',
     ],
     contentSelectors: [
       '[data-e2e="markdown"]',
@@ -75,6 +87,11 @@ export class GeminiParser extends BaseParser {
       '.markdown',
       '.response-content',
       '.user-text',
+      '[data-test-id="markdown"]',
+      '.text-content',
+      '[data-test-id="response-text"]',
+      'pre',
+      'code',
     ],
   }
 

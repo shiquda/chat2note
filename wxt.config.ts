@@ -21,6 +21,7 @@ export default defineConfig({
       '*://chatgpt.com/*',
       '*://claude.ai/*',
       '*://chat.deepseek.com/*',
+      '*://gemini.google.com/*',
       'https://api.notion.com/*',
     ],
     options_ui: {
