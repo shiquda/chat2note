@@ -1,123 +1,143 @@
-import { AppConfig, ConfigValidationResult } from '../types/config';
-import { DEFAULT_CONFIG } from './defaults';
+import { AppConfig, ConfigValidationResult } from '../types/config'
+import { DEFAULT_CONFIG } from './defaults'
+import {
+  exportConfig as serializeConfig,
+  importConfig as deserializeConfig,
+  migrateConfig,
+} from './serializer'
 
-const STORAGE_KEY = 'chat2note_config';
+const STORAGE_KEY = 'chat2note_config'
 
 class ConfigStorage {
-  private isInitialized = false;
+  private isInitialized = false
 
   async init(): Promise<void> {
-    if (this.isInitialized) return;
+    if (this.isInitialized) return
 
     // 确保配置存在
-    const config = await this.getConfig();
+    const config = await this.getConfig()
     if (!config) {
-      await this.saveConfig(DEFAULT_CONFIG);
+      await this.saveConfig(DEFAULT_CONFIG)
     }
 
-    this.isInitialized = true;
+    this.isInitialized = true
   }
 
   async getConfig(): Promise<AppConfig | null> {
     try {
-      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
-      const result = await storage.storage.sync.get(STORAGE_KEY);
-      const stored = result[STORAGE_KEY];
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      const result = await storage.storage.sync.get(STORAGE_KEY)
+      const stored = result[STORAGE_KEY]
 
-      if (!stored) return null;
+      if (!stored) return null
 
       // 如果是旧版本配置，进行迁移
-      return this.migrateConfig(stored);
+      return migrateConfig(stored)
     } catch (error) {
-      console.error('Error getting config:', error);
-      return null;
+      console.error('Error getting config:', error)
+      return null
     }
   }
 
   async saveConfig(config: AppConfig): Promise<void> {
     try {
-      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome;
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      const configToPersist: AppConfig = {
+        ...config,
+        version: DEFAULT_CONFIG.version,
+      }
       await storage.storage.sync.set({
-        [STORAGE_KEY]: config
-      });
+        [STORAGE_KEY]: configToPersist,
+      })
     } catch (error) {
-      console.error('Error saving config:', error);
-      throw error;
+      console.error('Error saving config:', error)
+      throw error
     }
   }
 
   async updateConfig(updates: Partial<AppConfig>): Promise<AppConfig> {
-    const current = await this.getConfig() || DEFAULT_CONFIG;
-    const updated = { ...current, ...updates };
+    const current = (await this.getConfig()) || DEFAULT_CONFIG
+    const updated = { ...current, ...updates }
 
-    await this.saveConfig(updated);
-    return updated;
+    await this.saveConfig(updated)
+    return updated
   }
 
   async resetConfig(): Promise<void> {
-    await this.saveConfig(DEFAULT_CONFIG);
+    await this.saveConfig(DEFAULT_CONFIG)
   }
 
   async validateConfig(config: AppConfig): Promise<ConfigValidationResult> {
-    const errors: string[] = [];
+    const errors: string[] = []
 
     // 验证Notion配置
     if (config.notion.enabled) {
       if (!config.notion.apiToken) {
-        errors.push('Notion API Token is required when Notion integration is enabled');
+        errors.push('Notion API Token is required when Notion integration is enabled')
       }
 
       if (!config.notion.databaseId) {
-        errors.push('Notion Database ID is required when Notion integration is enabled');
+        errors.push('Notion Database ID is required when Notion integration is enabled')
       } else if (!/^[a-f0-9]{32}$/.test(config.notion.databaseId.replace(/-/g, ''))) {
-        errors.push('Notion Database ID format is invalid');
+        errors.push('Notion Database ID format is invalid')
       }
     }
 
     // 验证导出配置
     if (!['markdown', 'json', 'txt'].includes(config.export.defaultFormat)) {
-      errors.push('Invalid default export format');
+      errors.push('Invalid default export format')
     }
 
     if (!['local', 'notion', 'clipboard'].includes(config.export.defaultTarget)) {
-      errors.push('Invalid default export target');
+      errors.push('Invalid default export target')
     }
 
     // 验证文件名模板
     if (!config.export.fileNameTemplate || config.export.fileNameTemplate.trim() === '') {
-      errors.push('Filename template cannot be empty');
+      errors.push('Filename template cannot be empty')
     }
 
     return {
       isValid: errors.length === 0,
-      errors
-    };
+      errors,
+    }
   }
 
   async isNotionConfigured(): Promise<boolean> {
-    const config = await this.getConfig();
-    if (!config || !config.notion.enabled) return false;
+    const config = await this.getConfig()
+    if (!config || !config.notion.enabled) return false
 
-    return !!(config.notion.apiToken && config.notion.databaseId);
+    return !!(config.notion.apiToken && config.notion.databaseId)
   }
 
-  
-  private migrateConfig(stored: any): AppConfig {
-    // 如果存储的配置是旧版本，进行迁移
-    if (!stored.version) {
-      // 旧版本迁移逻辑
-      return {
-        ...DEFAULT_CONFIG,
-        ...stored,
-        version: DEFAULT_CONFIG.version
-      };
+  async exportConfig(options: { as?: 'blob' | 'string' } = {}): Promise<Blob | string> {
+    const { as = 'blob' } = options
+    const config = (await this.getConfig()) ?? DEFAULT_CONFIG
+    const serialized = serializeConfig(config)
+
+    if (as === 'string') {
+      return serialized
     }
 
-    return stored;
+    return new Blob([serialized], { type: 'application/json' })
+  }
+
+  async importConfig(raw: string | Blob): Promise<AppConfig> {
+    const content = typeof raw === 'string' ? raw : await raw.text()
+    const { config } = deserializeConfig(content)
+
+    const validation = await this.validateConfig(config)
+    if (!validation.isValid) {
+      throw new Error(validation.errors.join(', '))
+    }
+
+    await this.saveConfig(config)
+
+    return config
   }
 }
 
-export const configStorage = new ConfigStorage();
+export const configStorage = new ConfigStorage()
 
 // 初始化配置存储
-configStorage.init().catch(console.error);
+configStorage.init().catch(console.error)

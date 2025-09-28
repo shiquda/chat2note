@@ -1,0 +1,164 @@
+import { AppConfig } from '../types/config'
+import { DEFAULT_CONFIG } from './defaults'
+
+export interface ConfigExportPackage {
+  schemaVersion: number
+  appVersion: string
+  exportedAt: string
+  data: AppConfig
+}
+
+export interface ConfigImportMetadata {
+  schemaVersion: number
+  appVersion: string
+  exportedAt?: string
+}
+
+export interface ConfigImportResult {
+  config: AppConfig
+  metadata: ConfigImportMetadata
+}
+
+export const CURRENT_SCHEMA_VERSION = 1
+
+const allowedFormats: AppConfig['export']['defaultFormat'][] = ['markdown', 'json', 'txt']
+const allowedTargets: AppConfig['export']['defaultTarget'][] = ['local', 'notion', 'clipboard']
+
+function normalizeString(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function normalizeBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback
+}
+
+export function migrateConfig(stored: any): AppConfig {
+  const base: AppConfig = {
+    version: DEFAULT_CONFIG.version,
+    notion: { ...DEFAULT_CONFIG.notion },
+    export: { ...DEFAULT_CONFIG.export },
+  }
+
+  if (!stored || typeof stored !== 'object') {
+    return base
+  }
+
+  const notionSource = stored.notion ?? stored.notionConfig ?? {}
+  const exportSource = stored.export ?? stored.exportConfig ?? {}
+
+  const notionApiToken = normalizeString(
+    notionSource.apiToken ?? stored.notionToken ?? stored.apiToken
+  )
+  const notionDatabaseId = normalizeString(
+    notionSource.databaseId ?? stored.databaseId ?? stored.notionDatabaseId
+  )
+  const notionEnabled = normalizeBoolean(
+    notionSource.enabled ?? stored.notionEnabled,
+    DEFAULT_CONFIG.notion.enabled
+  )
+
+  const formatCandidate = normalizeString(
+    exportSource.defaultFormat ?? stored.defaultExportFormat
+  ).toLowerCase()
+  const targetCandidate = normalizeString(
+    exportSource.defaultTarget ?? stored.defaultExportTarget
+  ).toLowerCase()
+
+  const migratedConfig: AppConfig = {
+    version: DEFAULT_CONFIG.version,
+    notion: {
+      apiToken: notionApiToken === '***encrypted***' ? '' : notionApiToken,
+      databaseId: notionDatabaseId,
+      enabled: notionEnabled,
+    },
+    export: {
+      defaultFormat: allowedFormats.includes(formatCandidate as any)
+        ? (formatCandidate as AppConfig['export']['defaultFormat'])
+        : DEFAULT_CONFIG.export.defaultFormat,
+      defaultTarget: allowedTargets.includes(targetCandidate as any)
+        ? (targetCandidate as AppConfig['export']['defaultTarget'])
+        : DEFAULT_CONFIG.export.defaultTarget,
+      includeMetadata: normalizeBoolean(
+        exportSource.includeMetadata ?? stored.includeMetadata,
+        DEFAULT_CONFIG.export.includeMetadata
+      ),
+      fileNameTemplate:
+        normalizeString(
+          exportSource.fileNameTemplate ?? stored.fileNameTemplate ?? stored.exportFileNameTemplate
+        ) || DEFAULT_CONFIG.export.fileNameTemplate,
+    },
+  }
+
+  if (typeof stored.version === 'string' && stored.version) {
+    migratedConfig.version = DEFAULT_CONFIG.version
+  }
+
+  return {
+    ...base,
+    ...migratedConfig,
+    notion: { ...base.notion, ...migratedConfig.notion },
+    export: { ...base.export, ...migratedConfig.export },
+  }
+}
+
+export function createExportPackage(config: AppConfig): ConfigExportPackage {
+  const migrated = migrateConfig(config)
+
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    appVersion: DEFAULT_CONFIG.version,
+    exportedAt: new Date().toISOString(),
+    data: {
+      ...migrated,
+      version: DEFAULT_CONFIG.version,
+    },
+  }
+}
+
+export function exportConfig(config: AppConfig): string {
+  const payload = createExportPackage(config)
+  return JSON.stringify(payload, null, 2)
+}
+
+export function importConfig(raw: string): ConfigImportResult {
+  let parsed: any
+
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    throw new Error('Invalid configuration file: not valid JSON')
+  }
+
+  if (parsed && typeof parsed === 'object' && 'schemaVersion' in parsed && 'data' in parsed) {
+    const schemaVersion = typeof parsed.schemaVersion === 'number' ? parsed.schemaVersion : NaN
+
+    if (!Number.isFinite(schemaVersion)) {
+      throw new Error('Invalid configuration file: schemaVersion is missing or invalid')
+    }
+
+    if (schemaVersion > CURRENT_SCHEMA_VERSION) {
+      throw new Error(`Unsupported configuration schema version: ${schemaVersion}`)
+    }
+
+    const config = migrateConfig(parsed.data)
+
+    return {
+      config,
+      metadata: {
+        schemaVersion,
+        appVersion: normalizeString(parsed.appVersion) || 'unknown',
+        exportedAt: normalizeString(parsed.exportedAt) || undefined,
+      },
+    }
+  }
+
+  const config = migrateConfig(parsed)
+
+  return {
+    config,
+    metadata: {
+      schemaVersion: 0,
+      appVersion: 'unknown',
+    },
+  }
+}
