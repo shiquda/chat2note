@@ -23,8 +23,21 @@ export default defineBackground(() => {
     if (message.type === 'EXPORT_CONVERSATION' || message.type === 'EXPORT_FROM_POPUP') {
       (async () => {
         try {
-          const result = await handleExportConversation(message.data, message.options);
+          const result = await handleExportConversation(message.data, message.options, sender);
           sendResponse({ success: result.success, result });
+        } catch (error) {
+          const messageText = error instanceof Error ? error.message : 'Unknown error occurred';
+          sendResponse({ success: false, result: { success: false, error: messageText } });
+        }
+      })();
+      return true;
+    }
+
+    if (message.type === 'GET_DEFAULT_EXPORT_OPTIONS') {
+      (async () => {
+        try {
+          const options = await exportService.getDefaultExportOptions();
+          sendResponse({ success: true, result: options });
         } catch (error) {
           const messageText = error instanceof Error ? error.message : 'Unknown error occurred';
           sendResponse({ success: false, result: { success: false, error: messageText } });
@@ -37,7 +50,8 @@ export default defineBackground(() => {
 
   async function handleExportConversation(
     conversation: ChatConversation,
-    options?: ExportOptions
+    options?: ExportOptions,
+    sender?: chrome.runtime.MessageSender
   ) {
     try {
       // Use provided export options or fall back to defaults
@@ -50,6 +64,36 @@ export default defineBackground(() => {
 
       // Export the conversation
       const result = await exportService.exportConversation(conversation, exportOptions);
+
+      // Special handling for clipboard export - needs content script
+      if (result.success && result.data?.requiresContentScript && sender?.tab?.id) {
+        try {
+          // Send the content back to content script for clipboard operations
+          const clipboardResponse = await chrome.tabs.sendMessage(sender.tab.id, {
+            type: 'HANDLE_CLIPBOARD_EXPORT',
+            content: result.data.content
+          });
+
+          if (clipboardResponse?.success) {
+            return {
+              success: true,
+              message: 'Conversation copied to clipboard successfully',
+              contentLength: result.data.contentLength,
+              data: { contentLength: result.data.contentLength }
+            };
+          } else {
+            return {
+              success: false,
+              error: clipboardResponse?.error || 'Failed to copy to clipboard in content script'
+            };
+          }
+        } catch (error) {
+          return {
+            success: false,
+            error: error instanceof Error ? error.message : 'Failed to communicate with content script for clipboard operation'
+          };
+        }
+      }
 
       if (result.success) {
         console.log('Conversation exported successfully:', result);

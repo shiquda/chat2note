@@ -1,8 +1,13 @@
-import { ChatConversation } from '../types/chat';
-import { ExportOptions, ExportResult, LocalExportResult, ClipboardExportResult } from '../types/export';
-import { NotionService } from './notion';
-import { configStorage } from '../config/storage';
-import { resolvePlatformLabel } from '../utils/platform';
+import { ChatConversation } from '../types/chat'
+import {
+  ExportOptions,
+  ExportResult,
+  LocalExportResult,
+  ClipboardExportResult,
+} from '../types/export'
+import { NotionService } from './notion'
+import { configStorage } from '../config/storage'
+import { resolvePlatformLabel } from '../utils/platform'
 
 /**
  * 转换LaTeX公式格式
@@ -30,20 +35,20 @@ export class ExportService {
     try {
       switch (options.target) {
         case 'local':
-          return this.exportToLocalFile(conversation, options);
+          return this.exportToLocalFile(conversation, options)
         case 'notion':
-          return this.exportToNotion(conversation, options);
+          return this.exportToNotion(conversation, options)
         case 'clipboard':
-          return this.exportToClipboard(conversation, options);
+          return this.exportToClipboard(conversation, options)
         default:
-          throw new Error(`Unsupported export target: ${options.target}`);
+          throw new Error(`Unsupported export target: ${options.target}`)
       }
     } catch (error) {
-      console.error('Export failed:', error);
+      console.error('Export failed:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error occurred',
-      };
+      }
     }
   }
 
@@ -55,11 +60,11 @@ export class ExportService {
     options: ExportOptions
   ): Promise<LocalExportResult> {
     try {
-      const content = this.generateContent(conversation, options);
-      const filename = this.generateFilename(conversation, options.format);
-      const mimeType = this.getMimeType(options.format);
+      const content = this.generateContent(conversation, options)
+      const filename = this.generateFilename(conversation, options.format)
+      const mimeType = this.getMimeType(options.format)
 
-      await this.downloadFile(filename, content, mimeType);
+      await this.downloadFile(filename, content, mimeType)
 
       return {
         success: true,
@@ -67,47 +72,46 @@ export class ExportService {
         filename,
         fileSize: content.length,
         data: { filename, contentLength: content.length },
-      };
+      }
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to export to local file',
-      };
+      }
     }
   }
 
   /**
    * 导出到Notion
    */
-  async exportToNotion(
-    conversation: ChatConversation,
-    options: ExportOptions
-  ): Promise<any> {
+  async exportToNotion(conversation: ChatConversation, options: ExportOptions): Promise<any> {
     try {
       // 检查Notion是否已配置
-      const isConfigured = await configStorage.isNotionConfigured();
+      const isConfigured = await configStorage.isNotionConfigured()
       if (!isConfigured) {
-        throw new Error('Notion integration is not configured. Please configure it in the options page.');
+        throw new Error(
+          'Notion integration is not configured. Please configure it in the options page.'
+        )
       }
 
       // 创建Notion服务实例
-      const notion = await NotionService.createFromStorage();
+      const notion = await NotionService.createFromStorage()
       if (!notion) {
-        throw new Error('Failed to initialize Notion service');
+        throw new Error('Failed to initialize Notion service')
       }
 
       // 导出到Notion
       const result = await notion.exportConversation(conversation, {
         includeMetadata: options.includeMetadata,
         format: options.format === 'txt' ? 'plain' : 'markdown',
-      });
+      })
 
-      return result;
+      return result
     } catch (error) {
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Failed to export to Notion',
-      };
+      }
     }
   }
 
@@ -119,61 +123,41 @@ export class ExportService {
     options: ExportOptions
   ): Promise<ClipboardExportResult> {
     try {
-      const content = this.generateContent(conversation, options);
+      const content = this.generateContent(conversation, options)
 
-      // 在浏览器扩展中，优先使用document.execCommand，因为它在右键菜单事件中更可靠
-      const textArea = document.createElement('textarea');
-      textArea.value = content;
-      textArea.style.position = 'fixed';
-      textArea.style.left = '-999999px';
-      textArea.style.top = '-999999px';
-      document.body.appendChild(textArea);
-      textArea.select();
-
-      // 尝试复制
-      const success = document.execCommand('copy');
-      document.body.removeChild(textArea);
-
-      if (!success) {
-        // 如果execCommand失败，尝试使用Clipboard API
-        if (navigator.clipboard) {
-          await navigator.clipboard.writeText(content);
-        } else {
-          throw new Error('Both clipboard methods failed');
-        }
-      }
-
+      // 剪切板操作必须在content script中执行，返回需要处理的内容
       return {
         success: true,
-        message: 'Conversation copied to clipboard successfully',
+        message: 'Clipboard content ready for content script processing',
         contentLength: content.length,
-        data: { contentLength: content.length },
-      };
+        data: {
+          contentLength: content.length,
+          content: content, // 传递内容给content script
+          requiresContentScript: true, // 标记需要content script处理
+        },
+      }
     } catch (error) {
-      console.error('Clipboard export error:', error);
+      console.error('Clipboard export error:', error)
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to copy to clipboard',
-      };
+        error: error instanceof Error ? error.message : 'Failed to prepare clipboard content',
+      }
     }
   }
 
   /**
    * 生成内容（根据格式）
    */
-  private generateContent(
-    conversation: ChatConversation,
-    options: ExportOptions
-  ): string {
+  private generateContent(conversation: ChatConversation, options: ExportOptions): string {
     switch (options.format) {
       case 'markdown':
-        return this.generateMarkdown(conversation, options.includeMetadata ?? true);
+        return this.generateMarkdown(conversation, options.includeMetadata ?? true)
       case 'json':
-        return this.generateJson(conversation, options.includeMetadata ?? true);
+        return this.generateJson(conversation, options.includeMetadata ?? true)
       case 'txt':
-        return this.generatePlainText(conversation, options.includeMetadata ?? true);
+        return this.generatePlainText(conversation, options.includeMetadata ?? true)
       default:
-        throw new Error(`Unsupported format: ${options.format}`);
+        throw new Error(`Unsupported format: ${options.format}`)
     }
   }
 
@@ -181,32 +165,32 @@ export class ExportService {
    * 生成Markdown格式
    */
   private generateMarkdown(conversation: ChatConversation, includeMetadata: boolean): string {
-    let markdown = `# ${conversation.title}\n\n`;
+    let markdown = `# ${conversation.title}\n\n`
 
     if (includeMetadata) {
-      const platformLabel = resolvePlatformLabel(conversation);
-      markdown += `**Extracted from:** ${conversation.url}\n`;
-      markdown += `**Platform:** ${platformLabel}\n`;
-      markdown += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
-      markdown += `---\n\n`;
+      const platformLabel = resolvePlatformLabel(conversation)
+      markdown += `**Extracted from:** ${conversation.url}\n`
+      markdown += `**Platform:** ${platformLabel}\n`
+      markdown += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`
+      markdown += `---\n\n`
     }
 
-    conversation.messages.forEach((message) => {
-      const role = message.role === 'user' ? 'User' : 'Assistant';
-      markdown += `## ${role}\n\n`;
+    conversation.messages.forEach(message => {
+      const role = message.role === 'user' ? 'User' : 'Assistant'
+      markdown += `## ${role}\n\n`
       // 转换LaTeX公式格式
-      const processedContent = convertMathFormula(message.content);
-      markdown += `${processedContent}\n\n`;
-    });
+      const processedContent = convertMathFormula(message.content)
+      markdown += `${processedContent}\n\n`
+    })
 
-    return markdown;
+    return markdown
   }
 
   /**
    * 生成JSON格式
    */
   private generateJson(conversation: ChatConversation, includeMetadata: boolean): string {
-    const platformLabel = resolvePlatformLabel(conversation);
+    const platformLabel = resolvePlatformLabel(conversation)
     const data = {
       title: conversation.title,
       url: conversation.url,
@@ -216,60 +200,60 @@ export class ExportService {
         role: message.role,
         content: message.content,
       })),
-    };
+    }
 
-    return JSON.stringify(data, null, 2);
+    return JSON.stringify(data, null, 2)
   }
 
   /**
    * 生成纯文本格式
    */
   private generatePlainText(conversation: ChatConversation, includeMetadata: boolean): string {
-    let text = `${conversation.title}\n`;
-    text += '='.repeat(conversation.title.length) + '\n\n';
+    let text = `${conversation.title}\n`
+    text += '='.repeat(conversation.title.length) + '\n\n'
 
     if (includeMetadata) {
-      const platformLabel = resolvePlatformLabel(conversation);
-      text += `Source: ${conversation.url}\n`;
-      text += `Platform: ${platformLabel}\n`;
-      text += `Exported at: ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
-      text += '-'.repeat(50) + '\n\n';
+      const platformLabel = resolvePlatformLabel(conversation)
+      text += `Source: ${conversation.url}\n`
+      text += `Platform: ${platformLabel}\n`
+      text += `Exported at: ${new Date(conversation.extractedAt).toLocaleString()}\n\n`
+      text += '-'.repeat(50) + '\n\n'
     }
 
-    conversation.messages.forEach((message) => {
-      const role = message.role === 'user' ? 'User' : 'Assistant';
-      text += `${role}:\n`;
+    conversation.messages.forEach(message => {
+      const role = message.role === 'user' ? 'User' : 'Assistant'
+      text += `${role}:\n`
       // 转换LaTeX公式格式
-      const processedContent = convertMathFormula(message.content);
-      text += processedContent + '\n\n';
-    });
+      const processedContent = convertMathFormula(message.content)
+      text += processedContent + '\n\n'
+    })
 
-    return text;
+    return text
   }
 
   /**
    * 生成文件名
    */
   private generateFilename(conversation: ChatConversation, format: string): string {
-    const timestamp = new Date(conversation.extractedAt);
-    const dateStr = timestamp.toISOString().split('T')[0];
-    const timeStr = timestamp.toTimeString().split(' ')[0].replace(/:/g, '-');
+    const timestamp = new Date(conversation.extractedAt)
+    const dateStr = timestamp.toISOString().split('T')[0]
+    const timeStr = timestamp.toTimeString().split(' ')[0].replace(/:/g, '-')
 
     // 清理标题中的非法字符
     const cleanTitle = conversation.title
       .replace(/[\\/:*?"<>|]/g, '_')
       .replace(/\s+/g, '_')
-      .slice(0, 50);
+      .slice(0, 50)
 
     // 将格式映射为文件扩展名
     const extensionMap: Record<string, string> = {
-      'markdown': 'md',
-      'json': 'json',
-      'txt': 'txt'
-    };
-    const extension = extensionMap[format] || format;
+      markdown: 'md',
+      json: 'json',
+      txt: 'txt',
+    }
+    const extension = extensionMap[format] || format
 
-    return `${cleanTitle}_${dateStr}_${timeStr}.${extension}`;
+    return `${cleanTitle}_${dateStr}_${timeStr}.${extension}`
   }
 
   /**
@@ -278,26 +262,22 @@ export class ExportService {
   private getMimeType(format: string): string {
     switch (format) {
       case 'markdown':
-        return 'text/markdown';
+        return 'text/markdown'
       case 'json':
-        return 'application/json';
+        return 'application/json'
       case 'txt':
-        return 'text/plain';
+        return 'text/plain'
       default:
-        return 'text/plain';
+        return 'text/plain'
     }
   }
 
   /**
    * 下载文件
    */
-  private async downloadFile(
-    filename: string,
-    content: string,
-    mimeType: string
-  ): Promise<void> {
+  private async downloadFile(filename: string, content: string, mimeType: string): Promise<void> {
     // 使用 data URL 而不是 Blob URL，因为在扩展环境中更可靠
-    const dataUrl = `data:${mimeType};charset=utf-8,${encodeURIComponent(content)}`;
+    const dataUrl = `data:${mimeType};charset=utf-8,${encodeURIComponent(content)}`
 
     try {
       // 使用chrome.downloads API
@@ -308,18 +288,18 @@ export class ExportService {
             filename: filename,
             saveAs: false,
           },
-          (downloadId: number) => {
+          (_downloadId: number) => {
             if (chrome.runtime.lastError) {
-              reject(new Error(chrome.runtime.lastError.message));
+              reject(new Error(chrome.runtime.lastError.message))
             } else {
-              resolve();
+              resolve()
             }
           }
-        );
-      });
+        )
+      })
     } catch (error) {
-      console.error('Failed to download file:', error);
-      throw error;
+      console.error('Failed to download file:', error)
+      throw error
     }
   }
 
@@ -327,36 +307,36 @@ export class ExportService {
    * 获取默认导出选项
    */
   async getDefaultExportOptions(): Promise<ExportOptions> {
-    const config = await configStorage.getConfig();
+    const config = await configStorage.getConfig()
     if (!config) {
       return {
         format: 'markdown',
         target: 'local',
         includeMetadata: true,
-      };
+      }
     }
 
     return {
       format: config.export.defaultFormat,
       target: config.export.defaultTarget,
       includeMetadata: config.export.includeMetadata,
-    };
+    }
   }
 
   /**
    * 验证导出选项
    */
   validateExportOptions(options: ExportOptions): boolean {
-    const validFormats = ['markdown', 'json', 'txt'];
-    const validTargets = ['local', 'notion', 'clipboard'];
+    const validFormats = ['markdown', 'json', 'txt']
+    const validTargets = ['local', 'notion', 'clipboard']
 
     return (
       validFormats.includes(options.format) &&
       validTargets.includes(options.target) &&
       typeof options.includeMetadata === 'boolean'
-    );
+    )
   }
 }
 
 // 导出单例实例
-export const exportService = new ExportService();
+export const exportService = new ExportService()
