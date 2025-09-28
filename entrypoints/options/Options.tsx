@@ -1,58 +1,66 @@
-import { useState, useEffect } from 'react';
-import { AppConfig } from '../../src/types/config';
-import { configStorage } from '../../src/config/storage';
-import { CryptoUtils } from '../../src/utils/crypto';
-import { NotionService } from '../../src/services/notion';
-import { notificationBoard } from '../../src/services/notification-board';
-import { DEFAULT_CONFIG, NOTION_CONFIG_HELP, EXPORT_CONFIG_HELP, EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
+import { useState, useEffect } from 'react'
+import { AppConfig } from '../../src/types/config'
+import { configStorage } from '../../src/config/storage'
+import { CryptoUtils } from '../../src/utils/crypto'
+import { NotionService } from '../../src/services/notion'
+import { notificationBoard } from '../../src/services/notification-board'
+import {
+  DEFAULT_CONFIG,
+  NOTION_CONFIG_HELP,
+  EXPORT_CONFIG_HELP,
+  EXPORT_TARGETS,
+  EXPORT_FORMATS,
+} from '../../src/config/defaults'
 
 export default function Options() {
-  const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const [activeTab, setActiveTab] = useState<'notion' | 'export'>('notion');
-  const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'disconnected'>('unknown');
+  const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [testing, setTesting] = useState(false)
+  const [activeTab, setActiveTab] = useState<'notion' | 'export'>('notion')
+  const [connectionStatus, setConnectionStatus] = useState<
+    'unknown' | 'connected' | 'disconnected'
+  >('unknown')
 
   useEffect(() => {
-    loadConfig();
-  }, []);
+    loadConfig()
+  }, [])
 
   const loadConfig = async () => {
     try {
-      setLoading(true);
-      const savedConfig = await configStorage.getConfig();
+      setLoading(true)
+      const savedConfig = await configStorage.getConfig()
       if (savedConfig) {
-        setConfig(savedConfig);
+        setConfig(savedConfig)
       }
 
       // Check connection status
       if (savedConfig?.notion.enabled) {
-        await checkConnection();
+        await checkConnection()
       }
-    } catch (error) {
-      notificationBoard.error('Failed to load settings');
+    } catch {
+      notificationBoard.error('Failed to load settings')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   const saveConfig = async () => {
-    const savingNotice = notificationBoard.progress('Saving settings...');
+    const savingNotice = notificationBoard.progress('Saving settings...')
     try {
-      setSaving(true);
+      setSaving(true)
 
-      const validation = await configStorage.validateConfig(config);
+      const validation = await configStorage.validateConfig(config)
       if (!validation.isValid) {
-        const message = 'Configuration validation failed: ' + validation.errors.join(', ');
-        savingNotice.error(message, { dismissible: true });
-        return;
+        const message = 'Configuration validation failed: ' + validation.errors.join(', ')
+        savingNotice.error(message, { dismissible: true })
+        return
       }
 
       if (config.notion.enabled && config.notion.apiToken) {
-        await CryptoUtils.storeApiToken(config.notion.apiToken);
+        await CryptoUtils.storeApiToken(config.notion.apiToken)
       } else {
-        await CryptoUtils.clearApiToken();
+        await CryptoUtils.clearApiToken()
       }
 
       const configToSave = {
@@ -61,117 +69,120 @@ export default function Options() {
           ...config.notion,
           apiToken: config.notion.enabled ? '***encrypted***' : '',
         },
-      };
+      }
 
-      await configStorage.saveConfig(configToSave);
-      savingNotice.success('Settings saved successfully');
+      await configStorage.saveConfig(configToSave)
+      savingNotice.success('Settings saved successfully')
 
       if (config.notion.enabled) {
-        await checkConnection();
+        await checkConnection()
       } else {
-        setConnectionStatus('disconnected');
+        setConnectionStatus('disconnected')
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      savingNotice.error('Failed to save settings: ' + message, { dismissible: true });
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      savingNotice.error('Failed to save settings: ' + message, { dismissible: true })
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
-  };
+  }
 
   const testConnection = async () => {
     if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
-      notificationBoard.error('Please complete the Notion configuration first');
-      return;
+      notificationBoard.error('Please complete the Notion configuration first')
+      return
     }
 
-    const testingNotice = notificationBoard.progress('Testing Notion connection...');
+    const testingNotice = notificationBoard.progress('Testing Notion connection...')
     try {
-      setTesting(true);
+      setTesting(true)
 
-      const service = new NotionService();
+      const service = new NotionService()
       await service.initialize({
         apiToken: config.notion.apiToken,
         databaseId: config.notion.databaseId,
-      });
+      })
 
-      const isConnected = await service.testConnection();
+      const isConnected = await service.testConnection()
       if (isConnected) {
-        setConnectionStatus('connected');
-        testingNotice.success('Notion connection test succeeded');
+        setConnectionStatus('connected')
+        testingNotice.success('Notion connection test succeeded')
       } else {
-        setConnectionStatus('disconnected');
-        testingNotice.error('Notion connection test failed', { dismissible: true });
+        setConnectionStatus('disconnected')
+        testingNotice.error('Notion connection test failed', { dismissible: true })
       }
     } catch (error) {
-      setConnectionStatus('disconnected');
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      testingNotice.error('Connection test failed: ' + message, { dismissible: true });
+      setConnectionStatus('disconnected')
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      testingNotice.error('Connection test failed: ' + message, { dismissible: true })
     } finally {
-      setTesting(false);
+      setTesting(false)
     }
-  };
+  }
 
   const checkConnection = async () => {
     try {
-      const service = await NotionService.createFromStorage();
+      const service = await NotionService.createFromStorage()
       if (service) {
-        const isConnected = await service.testConnection();
-        setConnectionStatus(isConnected ? 'connected' : 'disconnected');
+        const isConnected = await service.testConnection()
+        setConnectionStatus(isConnected ? 'connected' : 'disconnected')
       } else {
-        setConnectionStatus('disconnected');
+        setConnectionStatus('disconnected')
       }
-    } catch (error) {
-      setConnectionStatus('disconnected');
+    } catch {
+      setConnectionStatus('disconnected')
     }
-  };
+  }
 
   const resetConfig = async () => {
-    const confirmed = confirm('Are you sure you want to reset all settings? This cannot be undone.');
+    const confirmed = confirm('Are you sure you want to reset all settings? This cannot be undone.')
     if (!confirmed) {
-      return;
+      return
     }
 
-    const resetNotice = notificationBoard.progress('Resetting settings...');
+    const resetNotice = notificationBoard.progress('Resetting settings...')
     try {
-      await configStorage.resetConfig();
-      await CryptoUtils.clearApiToken();
-      setConfig(DEFAULT_CONFIG);
-      setConnectionStatus('disconnected');
-      resetNotice.success('Settings have been reset');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      resetNotice.error('Failed to reset settings: ' + message, { dismissible: true });
+      await configStorage.resetConfig()
+      await CryptoUtils.clearApiToken()
+      setConfig(DEFAULT_CONFIG)
+      setConnectionStatus('disconnected')
+      resetNotice.success('Settings have been reset')
+    } catch {
+      const message = 'Unknown error'
+      resetNotice.error('Failed to reset settings: ' + message, { dismissible: true })
     }
-  };
+  }
 
-  const updateConfig = (updates: Partial<AppConfig>) => {
-    setConfig(prev => ({ ...prev, ...updates }));
-  };
+  // const updateConfig = (updates: Partial<AppConfig>) => {
+  //   setConfig(prev => ({ ...prev, ...updates }));
+  // };
 
   const updateNotionConfig = (updates: Partial<AppConfig['notion']>) => {
     setConfig(prev => ({
       ...prev,
       notion: { ...prev.notion, ...updates },
-    }));
-  };
+    }))
+  }
 
   const updateExportConfig = (updates: Partial<AppConfig['export']>) => {
     setConfig(prev => ({
       ...prev,
       export: { ...prev.export, ...updates },
-    }));
-  };
+    }))
+  }
 
   if (loading) {
     return (
       <div className="container">
         <div style={{ textAlign: 'center', padding: '2rem' }}>
-          <div className="loading" style={{ width: '32px', height: '32px', margin: '0 auto' }}></div>
+          <div
+            className="loading"
+            style={{ width: '32px', height: '32px', margin: '0 auto' }}
+          ></div>
           <p>Loading...</p>
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -215,7 +226,7 @@ export default function Options() {
                 type="checkbox"
                 id="notion-enabled"
                 checked={config.notion.enabled}
-                onChange={(e) => updateNotionConfig({ enabled: e.target.checked })}
+                onChange={e => updateNotionConfig({ enabled: e.target.checked })}
               />
               <label htmlFor="notion-enabled">Enable Notion integration</label>
             </div>
@@ -235,7 +246,7 @@ export default function Options() {
                   className="form-control"
                   placeholder={NOTION_CONFIG_HELP.apiToken.placeholder}
                   value={config.notion.apiToken}
-                  onChange={(e) => updateNotionConfig({ apiToken: e.target.value })}
+                  onChange={e => updateNotionConfig({ apiToken: e.target.value })}
                 />
               </div>
 
@@ -248,7 +259,7 @@ export default function Options() {
                   className="form-control"
                   placeholder={NOTION_CONFIG_HELP.databaseId.placeholder}
                   value={config.notion.databaseId}
-                  onChange={(e) => updateNotionConfig({ databaseId: e.target.value })}
+                  onChange={e => updateNotionConfig({ databaseId: e.target.value })}
                 />
               </div>
 
@@ -270,8 +281,19 @@ export default function Options() {
             <div className="card-header">How to configure the Notion integration</div>
             <div className="card-body">
               <ol>
-                <li>Visit <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener noreferrer">Notion Integrations</a></li>
-                <li>Create a new integration and copy the "Internal Integration Token"</li>
+                <li>
+                  Visit{' '}
+                  <a
+                    href="https://www.notion.so/my-integrations"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Notion Integrations
+                  </a>
+                </li>
+                <li>
+                  Create a new integration and copy the &quot;Internal Integration Token&quot;
+                </li>
                 <li>Create a new database in Notion or use an existing one</li>
                 <li>Share the database with your integration</li>
                 <li>Copy the database ID (the 32 characters in the database URL)</li>
@@ -294,7 +316,7 @@ export default function Options() {
               id="default-format"
               className="form-control"
               value={config.export.defaultFormat}
-              onChange={(e) => updateExportConfig({ defaultFormat: e.target.value as any })}
+              onChange={e => updateExportConfig({ defaultFormat: e.target.value as any })}
             >
               {EXPORT_FORMATS.map(format => (
                 <option key={format.type} value={format.type}>
@@ -311,7 +333,7 @@ export default function Options() {
               id="default-target"
               className="form-control"
               value={config.export.defaultTarget}
-              onChange={(e) => updateExportConfig({ defaultTarget: e.target.value as any })}
+              onChange={e => updateExportConfig({ defaultTarget: e.target.value as any })}
             >
               {EXPORT_TARGETS.map(target => (
                 <option key={target.type} value={target.type}>
@@ -327,7 +349,7 @@ export default function Options() {
                 type="checkbox"
                 id="include-metadata"
                 checked={config.export.includeMetadata}
-                onChange={(e) => updateExportConfig({ includeMetadata: e.target.checked })}
+                onChange={e => updateExportConfig({ includeMetadata: e.target.checked })}
               />
               <label htmlFor="include-metadata">{EXPORT_CONFIG_HELP.includeMetadata.label}</label>
             </div>
@@ -343,7 +365,7 @@ export default function Options() {
               className="form-control"
               placeholder={EXPORT_CONFIG_HELP.fileNameTemplate.placeholder}
               value={config.export.fileNameTemplate}
-              onChange={(e) => updateExportConfig({ fileNameTemplate: e.target.value })}
+              onChange={e => updateExportConfig({ fileNameTemplate: e.target.value })}
             />
           </div>
 
@@ -351,10 +373,18 @@ export default function Options() {
             <div className="card-header">File name template variables</div>
             <div className="card-body">
               <ul>
-                <li><code>{'{{title}}'}</code> - Conversation title</li>
-                <li><code>{'{{date}}'}</code> - Date (YYYY-MM-DD)</li>
-                <li><code>{'{{time}}'}</code> - Time (HH-MM-SS)</li>
-                <li><code>{'{{timestamp}}'}</code> - Timestamp</li>
+                <li>
+                  <code>{'{{title}}'}</code> - Conversation title
+                </li>
+                <li>
+                  <code>{'{{date}}'}</code> - Date (YYYY-MM-DD)
+                </li>
+                <li>
+                  <code>{'{{time}}'}</code> - Time (HH-MM-SS)
+                </li>
+                <li>
+                  <code>{'{{timestamp}}'}</code> - Timestamp
+                </li>
               </ul>
             </div>
           </div>
@@ -364,25 +394,13 @@ export default function Options() {
       {/* Save buttons */}
       <div className="section">
         <div className="button-group">
-          <button
-            className="button success"
-            onClick={saveConfig}
-            disabled={saving}
-          >
+          <button className="button success" onClick={saveConfig} disabled={saving}>
             {saving ? <span className="loading"></span> : 'Save settings'}
           </button>
-          <button
-            className="button secondary"
-            onClick={loadConfig}
-            disabled={saving}
-          >
+          <button className="button secondary" onClick={loadConfig} disabled={saving}>
             Reload
           </button>
-          <button
-            className="button danger"
-            onClick={resetConfig}
-            disabled={saving}
-          >
+          <button className="button danger" onClick={resetConfig} disabled={saving}>
             Reset settings
           </button>
         </div>
@@ -392,6 +410,5 @@ export default function Options() {
         <p>Chat2Note v{DEFAULT_CONFIG.version}</p>
       </div>
     </div>
-  );
+  )
 }
-

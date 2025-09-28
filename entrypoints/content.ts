@@ -1,14 +1,14 @@
-import { ParserRegistry } from '../src/content-scripts/parsers/registry';
-import { notificationBoard } from '../src/services/notification-board';
-import { EXPORT_TARGETS } from '../src/config/defaults';
-import { ExportOptions } from '../src/types/export';
-import { ChatConversation } from '../src/types/chat';
+import { ParserRegistry } from '../src/content-scripts/parsers/registry'
+import { notificationBoard } from '../src/services/notification-board'
+import { EXPORT_TARGETS } from '../src/config/defaults'
+import { ExportOptions } from '../src/types/export'
+import { ChatConversation } from '../src/types/chat'
 
-type CleanupHandle = () => void;
+type CleanupHandle = () => void
 
 declare global {
   interface Window {
-    __chat2noteCleanup?: CleanupHandle;
+    __chat2noteCleanup?: CleanupHandle
   }
 }
 
@@ -16,91 +16,91 @@ const FALLBACK_EXPORT_OPTIONS: ExportOptions = {
   format: 'markdown',
   target: 'local',
   includeMetadata: true,
-};
+}
 
-const DEFAULT_STYLE_ID = 'chat2note-export-style';
-const CONTAINER_ID = 'chat2note-export-container';
+const DEFAULT_STYLE_ID = 'chat2note-export-style'
+const CONTAINER_ID = 'chat2note-export-container'
 
 type DefaultOptionsResponse = {
-  success: boolean;
-  result?: Partial<ExportOptions>;
-};
+  success: boolean
+  result?: Partial<ExportOptions>
+}
 
 const fetchDefaultExportOptions = async (): Promise<ExportOptions> => {
   try {
     const response = (await chrome.runtime.sendMessage({
       type: 'GET_DEFAULT_EXPORT_OPTIONS',
-    })) as DefaultOptionsResponse | undefined;
+    })) as DefaultOptionsResponse | undefined
 
     if (response?.success && response.result) {
-      const format = response.result.format ?? FALLBACK_EXPORT_OPTIONS.format;
-      const target = response.result.target ?? FALLBACK_EXPORT_OPTIONS.target;
+      const format = response.result.format ?? FALLBACK_EXPORT_OPTIONS.format
+      const target = response.result.target ?? FALLBACK_EXPORT_OPTIONS.target
       const includeMetadata =
         typeof response.result.includeMetadata === 'boolean'
           ? response.result.includeMetadata
-          : FALLBACK_EXPORT_OPTIONS.includeMetadata;
+          : FALLBACK_EXPORT_OPTIONS.includeMetadata
 
       return {
         format,
         target,
         includeMetadata,
-      };
+      }
     }
   } catch (error) {
-    console.error('Chat2Note: Failed to fetch default export options', error);
+    console.error('Chat2Note: Failed to fetch default export options', error)
   }
 
-  return { ...FALLBACK_EXPORT_OPTIONS };
-};
+  return { ...FALLBACK_EXPORT_OPTIONS }
+}
 
 export default defineContentScript({
   matches: ['*://chat.openai.com/*', '*://chatgpt.com/*', '*://chat.deepseek.com/*'],
   main() {
     void (async () => {
-      console.log('Chat2Note content script loaded');
+      console.log('Chat2Note content script loaded')
 
       // 清理之前注入的节点和事件
-      const previousCleanup = window.__chat2noteCleanup;
+      const previousCleanup = window.__chat2noteCleanup
       if (typeof previousCleanup === 'function') {
         try {
-          previousCleanup();
+          previousCleanup()
         } catch (error) {
-          console.error('Chat2Note: cleanup error from previous instance', error);
+          console.error('Chat2Note: cleanup error from previous instance', error)
         }
       }
 
-      const cleanupCallbacks: CleanupHandle[] = [];
+      const cleanupCallbacks: CleanupHandle[] = []
       const registerCleanup = (callback: CleanupHandle) => {
-        cleanupCallbacks.push(callback);
-      };
+        cleanupCallbacks.push(callback)
+      }
       const cleanup = () => {
         while (cleanupCallbacks.length > 0) {
-          const callback = cleanupCallbacks.pop();
-          if (!callback) continue;
+          const callback = cleanupCallbacks.pop()
+          if (!callback) continue
           try {
-            callback();
+            callback()
           } catch (error) {
-            console.error('Chat2Note: cleanup error', error);
+            console.error('Chat2Note: cleanup error', error)
           }
         }
         if (window.__chat2noteCleanup === cleanup) {
-          delete window.__chat2noteCleanup;
+          delete window.__chat2noteCleanup
         }
-      };
-      window.__chat2noteCleanup = cleanup;
+      }
+      window.__chat2noteCleanup = cleanup
 
       // 检查当前页面是否被支持
       if (!ParserRegistry.isCurrentPageSupported()) {
-        console.log('Chat2Note: Current page is not supported');
-        cleanup();
-        return;
+        console.log('Chat2Note: Current page is not supported')
+        cleanup()
+        return
       }
 
-      const siteName = ParserRegistry.getCurrentSiteName();
-      console.log(`Chat2Note: Detected ${siteName} page`);
+      const siteName = ParserRegistry.getCurrentSiteName()
+      console.log(`Chat2Note: Detected ${siteName} page`)
 
-      const defaultExportOptions = await fetchDefaultExportOptions();
-      let cachedDefaultOptions: ExportOptions = { ...defaultExportOptions };
+      const defaultExportOptions = await fetchDefaultExportOptions()
+      const cachedDefaultOptions: ExportOptions = { ...defaultExportOptions }
 
       const styleContent = `
 #${CONTAINER_ID} {
@@ -226,78 +226,81 @@ export default defineContentScript({
     transition: none;
   }
 }
-      `;
+      `
 
-      const existingStyle = document.getElementById(DEFAULT_STYLE_ID);
+      const existingStyle = document.getElementById(DEFAULT_STYLE_ID)
       if (existingStyle) {
-        existingStyle.remove();
+        existingStyle.remove()
       }
 
-      const styleElement = document.createElement('style');
-      styleElement.id = DEFAULT_STYLE_ID;
-      styleElement.textContent = styleContent;
-      document.head.appendChild(styleElement);
+      const styleElement = document.createElement('style')
+      styleElement.id = DEFAULT_STYLE_ID
+      styleElement.textContent = styleContent
+      document.head.appendChild(styleElement)
       registerCleanup(() => {
         if (styleElement.parentNode) {
-          styleElement.parentNode.removeChild(styleElement);
+          styleElement.parentNode.removeChild(styleElement)
         }
-      });
+      })
 
-      const container = document.createElement('div');
-      container.id = CONTAINER_ID;
-      container.className = 'chat2note-export';
-      container.setAttribute('role', 'region');
-      container.setAttribute('aria-label', `Chat2Note export controls for ${siteName}`);
+      const container = document.createElement('div')
+      container.id = CONTAINER_ID
+      container.className = 'chat2note-export'
+      container.setAttribute('role', 'region')
+      container.setAttribute('aria-label', `Chat2Note export controls for ${siteName}`)
 
-      const mainButton = document.createElement('button');
-      mainButton.type = 'button';
-      mainButton.className = 'chat2note-main-button';
-      mainButton.title = '导出当前对话';
-      mainButton.setAttribute('aria-label', '导出当前对话');
+      const mainButton = document.createElement('button')
+      mainButton.type = 'button'
+      mainButton.className = 'chat2note-main-button'
+      mainButton.title = '导出当前对话'
+      mainButton.setAttribute('aria-label', '导出当前对话')
       const mainButtonIcon = `
 <svg class="chat2note-main-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
   <path d="M12 3v12"></path>
   <path d="M8 11l4 4 4-4"></path>
   <path d="M5 17h14"></path>
-</svg>`;
-      mainButton.innerHTML = `${mainButtonIcon}<span class="chat2note-sr-only">导出当前对话</span>`;
+</svg>`
+      mainButton.innerHTML = `${mainButtonIcon}<span class="chat2note-sr-only">导出当前对话</span>`
 
-      const optionsPanel = document.createElement('div');
-      optionsPanel.className = 'chat2note-options-panel';
-      optionsPanel.setAttribute('role', 'menu');
-      optionsPanel.setAttribute('aria-hidden', 'true');
+      const optionsPanel = document.createElement('div')
+      optionsPanel.className = 'chat2note-options-panel'
+      optionsPanel.setAttribute('role', 'menu')
+      optionsPanel.setAttribute('aria-hidden', 'true')
 
-      let isPanelOpen = false;
+      let isPanelOpen = false
       const openPanel = () => {
-        if (isPanelOpen) return;
-        isPanelOpen = true;
-        container.classList.add('chat2note-open');
-        optionsPanel.setAttribute('aria-hidden', 'false');
-      };
+        if (isPanelOpen) return
+        isPanelOpen = true
+        container.classList.add('chat2note-open')
+        optionsPanel.setAttribute('aria-hidden', 'false')
+      }
       const closePanel = () => {
-        if (!isPanelOpen) return;
-        isPanelOpen = false;
-        container.classList.remove('chat2note-open');
-        optionsPanel.setAttribute('aria-hidden', 'true');
-      };
+        if (!isPanelOpen) return
+        isPanelOpen = false
+        container.classList.remove('chat2note-open')
+        optionsPanel.setAttribute('aria-hidden', 'true')
+      }
 
-      const getConversation = async (): Promise<{ conversation: ChatConversation | null; error?: string }> => {
-        const parser = ParserRegistry.getCurrentParser();
+      const getConversation = async (): Promise<{
+        conversation: ChatConversation | null
+        error?: string
+      }> => {
+        const parser = ParserRegistry.getCurrentParser()
         if (!parser) {
-          const errorMessage = 'No parser available for ' + siteName;
-          notificationBoard.error(errorMessage);
-          return { conversation: null, error: errorMessage };
+          const errorMessage = 'No parser available for ' + siteName
+          notificationBoard.error(errorMessage)
+          return { conversation: null, error: errorMessage }
         }
 
-        const conversation = await parser.extractConversation();
+        const conversation = await parser.extractConversation()
         if (!conversation) {
-          const errorMessage = 'No conversation found on ' + siteName + ' page';
-          notificationBoard.error(errorMessage);
-          return { conversation: null, error: errorMessage };
+          const errorMessage = 'No conversation found on ' + siteName + ' page'
+          notificationBoard.error(errorMessage)
+          return { conversation: null, error: errorMessage }
         }
 
-        return { conversation };
-      };
+        return { conversation }
+      }
 
       const requestExport = async (
         conversation: ChatConversation,
@@ -306,10 +309,10 @@ export default defineContentScript({
         const resolvedOptions: ExportOptions = {
           ...cachedDefaultOptions,
           ...overrides,
-        };
+        }
 
         if (typeof resolvedOptions.includeMetadata !== 'boolean') {
-          resolvedOptions.includeMetadata = cachedDefaultOptions.includeMetadata ?? true;
+          resolvedOptions.includeMetadata = cachedDefaultOptions.includeMetadata ?? true
         }
 
         return chrome.runtime.sendMessage({
@@ -317,131 +320,133 @@ export default defineContentScript({
           data: conversation,
           options: resolvedOptions,
           site: siteName,
-        });
-      };
+        })
+      }
 
       const runExportFlow = async (overrides?: Partial<ExportOptions>) => {
-        const { conversation } = await getConversation();
+        const { conversation } = await getConversation()
         if (!conversation) {
-          return;
+          return
         }
 
-        console.log('[' + siteName + '] Extracted conversation:', conversation);
-        const progressNotice = notificationBoard.progress('Exporting conversation from ' + siteName + '...');
+        console.log('[' + siteName + '] Extracted conversation:', conversation)
+        const progressNotice = notificationBoard.progress(
+          'Exporting conversation from ' + siteName + '...'
+        )
 
         try {
-          const response = await requestExport(conversation, overrides);
+          const response = await requestExport(conversation, overrides)
 
           if (response?.success) {
-            const message = response.result?.message ?? 'Conversation exported successfully';
-            progressNotice.success(message);
+            const message = response.result?.message ?? 'Conversation exported successfully'
+            progressNotice.success(message)
           } else {
-            const errorMessage = response?.result?.error ?? 'Export failed';
-            progressNotice.error(errorMessage, { dismissible: true });
+            const errorMessage = response?.result?.error ?? 'Export failed'
+            progressNotice.error(errorMessage, { dismissible: true })
           }
         } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error';
-          progressNotice.error('Export failed: ' + message, { dismissible: true });
+          const message = error instanceof Error ? error.message : 'Unknown error'
+          progressNotice.error('Export failed: ' + message, { dismissible: true })
         }
-      };
+      }
 
-      EXPORT_TARGETS.forEach((target) => {
-        const optionButton = document.createElement('button');
-        optionButton.type = 'button';
-        optionButton.className = 'chat2note-option-button';
-        optionButton.setAttribute('role', 'menuitem');
-        optionButton.setAttribute('data-target', target.type);
-        optionButton.setAttribute('aria-label', `导出到 ${target.label}`);
+      EXPORT_TARGETS.forEach(target => {
+        const optionButton = document.createElement('button')
+        optionButton.type = 'button'
+        optionButton.className = 'chat2note-option-button'
+        optionButton.setAttribute('role', 'menuitem')
+        optionButton.setAttribute('data-target', target.type)
+        optionButton.setAttribute('aria-label', `导出到 ${target.label}`)
         optionButton.innerHTML = `
           <span class="chat2note-option-icon" aria-hidden="true">${target.icon}</span>
           <span class="chat2note-option-label">${target.label}</span>
-        `;
-        optionButton.addEventListener('click', (event) => {
-          event.preventDefault();
-          closePanel();
-          void runExportFlow({ target: target.type });
-        });
-        optionButton.addEventListener('keydown', (event) => {
+        `
+        optionButton.addEventListener('click', event => {
+          event.preventDefault()
+          closePanel()
+          void runExportFlow({ target: target.type })
+        })
+        optionButton.addEventListener('keydown', event => {
           if (event.key === 'Escape') {
-            event.preventDefault();
-            closePanel();
-            mainButton.focus();
+            event.preventDefault()
+            closePanel()
+            mainButton.focus()
           }
-        });
-        optionsPanel.appendChild(optionButton);
-      });
+        })
+        optionsPanel.appendChild(optionButton)
+      })
 
       const handleMainClick = () => {
-        closePanel();
-        void runExportFlow();
-      };
-      mainButton.addEventListener('click', handleMainClick);
-      registerCleanup(() => mainButton.removeEventListener('click', handleMainClick));
+        closePanel()
+        void runExportFlow()
+      }
+      mainButton.addEventListener('click', handleMainClick)
+      registerCleanup(() => mainButton.removeEventListener('click', handleMainClick))
 
       const handleMainKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'ArrowDown') {
-          event.preventDefault();
-          openPanel();
-          const firstOption = optionsPanel.querySelector<HTMLButtonElement>('button');
-          firstOption?.focus();
+          event.preventDefault()
+          openPanel()
+          const firstOption = optionsPanel.querySelector<HTMLButtonElement>('button')
+          firstOption?.focus()
         } else if (event.key === 'Escape') {
-          event.preventDefault();
-          closePanel();
+          event.preventDefault()
+          closePanel()
         }
-      };
-      mainButton.addEventListener('keydown', handleMainKeyDown);
-      registerCleanup(() => mainButton.removeEventListener('keydown', handleMainKeyDown));
+      }
+      mainButton.addEventListener('keydown', handleMainKeyDown)
+      registerCleanup(() => mainButton.removeEventListener('keydown', handleMainKeyDown))
 
       // 只在主按钮上触发打开，但在整个容器上保持打开状态
-      const handleMainButtonMouseEnter = () => openPanel();
-      const handleContainerMouseLeave = () => closePanel();
-      mainButton.addEventListener('mouseenter', handleMainButtonMouseEnter);
-      container.addEventListener('mouseleave', handleContainerMouseLeave);
+      const handleMainButtonMouseEnter = () => openPanel()
+      const handleContainerMouseLeave = () => closePanel()
+      mainButton.addEventListener('mouseenter', handleMainButtonMouseEnter)
+      container.addEventListener('mouseleave', handleContainerMouseLeave)
       registerCleanup(() => {
-        mainButton.removeEventListener('mouseenter', handleMainButtonMouseEnter);
-        container.removeEventListener('mouseleave', handleContainerMouseLeave);
-      });
+        mainButton.removeEventListener('mouseenter', handleMainButtonMouseEnter)
+        container.removeEventListener('mouseleave', handleContainerMouseLeave)
+      })
 
-      const handleFocusIn = () => openPanel();
+      const handleFocusIn = () => openPanel()
       const handleFocusOut = (event: FocusEvent) => {
-        const nextTarget = event.relatedTarget as Node | null;
+        const nextTarget = event.relatedTarget as Node | null
         if (nextTarget && container.contains(nextTarget)) {
-          return;
+          return
         }
-        closePanel();
-      };
-      container.addEventListener('focusin', handleFocusIn);
-      container.addEventListener('focusout', handleFocusOut);
+        closePanel()
+      }
+      container.addEventListener('focusin', handleFocusIn)
+      container.addEventListener('focusout', handleFocusOut)
       registerCleanup(() => {
-        container.removeEventListener('focusin', handleFocusIn);
-        container.removeEventListener('focusout', handleFocusOut);
-      });
+        container.removeEventListener('focusin', handleFocusIn)
+        container.removeEventListener('focusout', handleFocusOut)
+      })
 
       const outsideClickHandler = (event: MouseEvent) => {
-        const target = event.target as Node | null;
+        const target = event.target as Node | null
         if (!target || !container.contains(target)) {
-          closePanel();
+          closePanel()
         }
-      };
-      document.addEventListener('mousedown', outsideClickHandler, true);
-      registerCleanup(() => document.removeEventListener('mousedown', outsideClickHandler, true));
+      }
+      document.addEventListener('mousedown', outsideClickHandler, true)
+      registerCleanup(() => document.removeEventListener('mousedown', outsideClickHandler, true))
 
       const escHandler = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
-          closePanel();
+          closePanel()
         }
-      };
-      document.addEventListener('keydown', escHandler);
-      registerCleanup(() => document.removeEventListener('keydown', escHandler));
+      }
+      document.addEventListener('keydown', escHandler)
+      registerCleanup(() => document.removeEventListener('keydown', escHandler))
 
-      container.appendChild(mainButton);
-      container.appendChild(optionsPanel);
-      document.body.appendChild(container);
+      container.appendChild(mainButton)
+      container.appendChild(optionsPanel)
+      document.body.appendChild(container)
       registerCleanup(() => {
         if (container.parentNode) {
-          container.parentNode.removeChild(container);
+          container.parentNode.removeChild(container)
         }
-      });
+      })
 
       const messageListener = (
         message: any,
@@ -449,76 +454,76 @@ export default defineContentScript({
         sendResponse: (response: any) => void
       ) => {
         const handleRequest = async (overrides?: Partial<ExportOptions>) => {
-          const { conversation, error } = await getConversation();
+          const { conversation, error } = await getConversation()
           if (!conversation) {
-            sendResponse({ success: false, error: error ?? 'No conversation available' });
-            return;
+            sendResponse({ success: false, error: error ?? 'No conversation available' })
+            return
           }
 
           try {
-            const response = await requestExport(conversation, overrides);
-            sendResponse(response);
+            const response = await requestExport(conversation, overrides)
+            sendResponse(response)
           } catch (err) {
-            const messageText = err instanceof Error ? err.message : 'Unknown error';
-            notificationBoard.error('Export failed: ' + messageText);
-            sendResponse({ success: false, error: messageText });
+            const messageText = err instanceof Error ? err.message : 'Unknown error'
+            notificationBoard.error('Export failed: ' + messageText)
+            sendResponse({ success: false, error: messageText })
           }
-        };
+        }
 
         // 处理剪切板导出 - 在content script中执行实际的剪切板操作
         const handleClipboardExport = async (content: string) => {
           try {
             // 在content script中使用DOM操作复制到剪切板
-            const textArea = document.createElement('textarea');
-            textArea.value = content;
-            textArea.style.position = 'fixed';
-            textArea.style.left = '-999999px';
-            textArea.style.top = '-999999px';
-            document.body.appendChild(textArea);
-            textArea.select();
+            const textArea = document.createElement('textarea')
+            textArea.value = content
+            textArea.style.position = 'fixed'
+            textArea.style.left = '-999999px'
+            textArea.style.top = '-999999px'
+            document.body.appendChild(textArea)
+            textArea.select()
 
             // 尝试复制
-            const success = document.execCommand('copy');
-            document.body.removeChild(textArea);
+            const success = document.execCommand('copy')
+            document.body.removeChild(textArea)
 
             if (success) {
-              sendResponse({ success: true });
+              sendResponse({ success: true })
             } else {
               // 如果execCommand失败，尝试使用Clipboard API
               if (navigator.clipboard) {
-                await navigator.clipboard.writeText(content);
-                sendResponse({ success: true });
+                await navigator.clipboard.writeText(content)
+                sendResponse({ success: true })
               } else {
-                sendResponse({ success: false, error: 'Both clipboard methods failed' });
+                sendResponse({ success: false, error: 'Both clipboard methods failed' })
               }
             }
           } catch (error) {
-            const messageText = error instanceof Error ? error.message : 'Unknown clipboard error';
-            sendResponse({ success: false, error: messageText });
+            const messageText = error instanceof Error ? error.message : 'Unknown clipboard error'
+            sendResponse({ success: false, error: messageText })
           }
-        };
+        }
 
         if (message.type === 'HANDLE_CLIPBOARD_EXPORT') {
-          handleClipboardExport(message.content as string);
-          return true;
+          handleClipboardExport(message.content as string)
+          return true
         }
 
         if (message.type === 'EXPORT_FROM_POPUP') {
-          handleRequest(message.options as Partial<ExportOptions> | undefined);
-          return true;
+          handleRequest(message.options as Partial<ExportOptions> | undefined)
+          return true
         }
 
         if (message.type === 'EXPORT_FROM_CONTEXT_MENU') {
-          handleRequest();
-          return true;
+          handleRequest()
+          return true
         }
 
-        return false;
-      };
-      chrome.runtime.onMessage.addListener(messageListener);
-      registerCleanup(() => chrome.runtime.onMessage.removeListener(messageListener));
+        return false
+      }
+      chrome.runtime.onMessage.addListener(messageListener)
+      registerCleanup(() => chrome.runtime.onMessage.removeListener(messageListener))
 
-      console.log(`Chat2Note: Initialized for ${siteName} with floating export controls`);
-    })();
+      console.log(`Chat2Note: Initialized for ${siteName} with floating export controls`)
+    })()
   },
-});
+})

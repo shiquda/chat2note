@@ -1,25 +1,25 @@
-const BOARD_ID = 'chat2note-notification-board';
-const STYLE_ID = 'chat2note-notification-styles';
+const BOARD_ID = 'chat2note-notification-board'
+const STYLE_ID = 'chat2note-notification-styles'
 
-type NotificationKind = 'info' | 'success' | 'error' | 'progress';
+type NotificationKind = 'info' | 'success' | 'error' | 'progress'
 
 interface NotificationLinkOptions {
-  label: string;
-  href: string;
-  external?: boolean;
+  label: string
+  href: string
+  external?: boolean
 }
 
 export interface NotificationOptions {
-  title?: string;
+  title?: string
   /** Duration in ms before auto dismissal. Use null to disable auto close. */
-  duration?: number | null;
-  dismissible?: boolean;
-  link?: NotificationLinkOptions;
+  duration?: number | null
+  dismissible?: boolean
+  link?: NotificationLinkOptions
 }
 
 interface VisualConfig {
-  icon: string;
-  accent: string;
+  icon: string
+  accent: string
 }
 
 const visualConfig: Record<NotificationKind, VisualConfig> = {
@@ -27,14 +27,14 @@ const visualConfig: Record<NotificationKind, VisualConfig> = {
   success: { icon: '✔', accent: '#22c55e' },
   error: { icon: '✖', accent: '#ef4444' },
   progress: { icon: '…', accent: '#f59e0b' },
-};
+}
 
 const defaultDurations: Record<NotificationKind, number | null> = {
   info: 4200,
   success: 3600,
   error: 5600,
   progress: null,
-};
+}
 
 const styleContent = [
   '.chat2note-notification-board {',
@@ -210,11 +210,11 @@ const styleContent = [
   '    max-width: 92vw;',
   '  }',
   '}',
-].join('\n');
+].join('\n')
 
 export class NotificationHandle {
-  private currentKind: NotificationKind;
-  private removeTimeout: number | null = null;
+  private currentKind: NotificationKind
+  private removeTimeout: number | null = null
 
   constructor(
     private readonly container: HTMLElement,
@@ -227,193 +227,197 @@ export class NotificationHandle {
     private readonly remove: () => void,
     kind: NotificationKind,
     initialMessage: string,
-    options?: NotificationOptions,
+    options?: NotificationOptions
   ) {
-    this.currentKind = kind;
-    this.applyVisualState(kind);
-    this.update(kind, initialMessage, options);
-    this.closeButton.addEventListener('click', () => this.dismiss());
+    this.currentKind = kind
+    this.applyVisualState(kind)
+    this.update(kind, initialMessage, options)
+    this.closeButton.addEventListener('click', () => this.dismiss())
   }
 
   dismiss() {
     if (this.removeTimeout !== null) {
-      window.clearTimeout(this.removeTimeout);
-      this.removeTimeout = null;
+      window.clearTimeout(this.removeTimeout)
+      this.removeTimeout = null
     }
 
     if (!this.container.classList.contains('chat2note-notification-leave')) {
-      this.container.classList.add('chat2note-notification-leave');
-      window.setTimeout(() => this.remove(), 180);
+      this.container.classList.add('chat2note-notification-leave')
+      window.setTimeout(() => this.remove(), 180)
     }
   }
 
   update(kind: NotificationKind, message: string, options?: NotificationOptions) {
-    this.currentKind = kind;
-    this.applyVisualState(kind);
-    this.renderMessage(message, options?.link);
+    this.currentKind = kind
+    this.applyVisualState(kind)
+    this.renderMessage(message, options?.link)
 
     if (options?.title) {
-      this.title.textContent = options.title;
-      this.title.style.display = 'block';
+      this.title.textContent = options.title
+      this.title.style.display = 'block'
     } else {
-      this.title.textContent = '';
-      this.title.style.display = 'none';
+      this.title.textContent = ''
+      this.title.style.display = 'none'
     }
 
-    const duration = options?.duration ?? defaultDurations[kind];
-    this.scheduleRemoval(duration);
+    const duration = options?.duration ?? defaultDurations[kind]
+    this.scheduleRemoval(duration)
 
-    const dismissible = options?.dismissible ?? kind !== 'progress';
-    this.closeButton.style.display = dismissible ? 'block' : 'none';
+    const dismissible = options?.dismissible ?? kind !== 'progress'
+    this.closeButton.style.display = dismissible ? 'block' : 'none'
   }
 
   private renderMessage(message: string, link?: NotificationLinkOptions) {
-    const nodes: ChildNode[] = [document.createTextNode(message)];
+    const nodes: Node[] = [document.createTextNode(message)]
 
     if (link) {
-      const anchor = document.createElement('a');
-      anchor.textContent = link.label;
-      anchor.href = link.href;
-      const openInNewTab = link.external !== false;
-      anchor.target = openInNewTab ? '_blank' : '_self';
-      anchor.rel = 'noopener noreferrer';
+      const anchor = document.createElement('a')
+      anchor.textContent = link.label
+      anchor.href = link.href
+      const openInNewTab = link.external !== false
+      anchor.target = openInNewTab ? '_blank' : '_self'
+      anchor.rel = 'noopener noreferrer'
 
-      nodes.push(document.createTextNode(' '));
-      nodes.push(anchor);
+      nodes.push(document.createTextNode(' '))
+      nodes.push(anchor)
     }
 
-    this.message.replaceChildren(...nodes);
+    this.message.replaceChildren(...nodes)
   }
 
   success(message: string, options?: NotificationOptions) {
-    this.update('success', message, options);
+    this.update('success', message, options)
   }
 
   error(message: string, options?: NotificationOptions) {
-    this.update('error', message, options);
+    this.update('error', message, options)
   }
 
   info(message: string, options?: NotificationOptions) {
-    this.update('info', message, options);
+    this.update('info', message, options)
   }
 
   progress(message: string, options?: NotificationOptions) {
-    const merged = { ...options, duration: options?.duration ?? null };
-    this.update('progress', message, merged);
+    const merged = { ...options, duration: options?.duration ?? null }
+    this.update('progress', message, merged)
   }
 
   private scheduleRemoval(duration: number | null) {
     if (this.removeTimeout !== null) {
-      window.clearTimeout(this.removeTimeout);
-      this.removeTimeout = null;
+      window.clearTimeout(this.removeTimeout)
+      this.removeTimeout = null
     }
 
     if (duration !== null) {
-      this.removeTimeout = window.setTimeout(() => this.dismiss(), duration);
+      this.removeTimeout = window.setTimeout(() => this.dismiss(), duration)
     }
   }
 
   private applyVisualState(kind: NotificationKind) {
-    const config = visualConfig[kind];
+    const config = visualConfig[kind]
 
     this.container.classList.remove(
       'chat2note-notification-info',
       'chat2note-notification-success',
       'chat2note-notification-error',
-      'chat2note-notification-progress',
-    );
-    this.container.classList.add('chat2note-notification-' + kind);
+      'chat2note-notification-progress'
+    )
+    this.container.classList.add('chat2note-notification-' + kind)
 
-    this.accent.style.background = config.accent;
-    this.icon.textContent = config.icon;
+    this.accent.style.background = config.accent
+    this.icon.textContent = config.icon
 
     if (kind === 'progress') {
-      this.icon.style.display = 'none';
-      this.spinner.style.display = 'block';
-      this.closeButton.style.display = 'none';
+      this.icon.style.display = 'none'
+      this.spinner.style.display = 'block'
+      this.closeButton.style.display = 'none'
     } else {
-      this.icon.style.display = 'flex';
-      this.spinner.style.display = 'none';
+      this.icon.style.display = 'flex'
+      this.spinner.style.display = 'none'
     }
   }
 }
 
 function ensureBoard(): HTMLElement | null {
   if (typeof document === 'undefined') {
-    return null;
+    return null
   }
 
-  let board = document.getElementById(BOARD_ID);
+  let board = document.getElementById(BOARD_ID)
   if (!board) {
-    board = document.createElement('div');
-    board.id = BOARD_ID;
-    board.className = 'chat2note-notification-board';
-    document.body.appendChild(board);
+    board = document.createElement('div')
+    board.id = BOARD_ID
+    board.className = 'chat2note-notification-board'
+    document.body.appendChild(board)
   }
 
-  ensureStyles();
-  return board;
+  ensureStyles()
+  return board
 }
 
 function ensureStyles() {
   if (typeof document === 'undefined') {
-    return;
+    return
   }
 
   if (document.getElementById(STYLE_ID)) {
-    return;
+    return
   }
 
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.textContent = styleContent;
-  document.head.appendChild(style);
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = styleContent
+  document.head.appendChild(style)
 }
 
-function createNotificationElement(kind: NotificationKind, message: string, options?: NotificationOptions) {
-  const board = ensureBoard();
+function createNotificationElement(
+  kind: NotificationKind,
+  message: string,
+  options?: NotificationOptions
+) {
+  const board = ensureBoard()
   if (!board) {
-    return null;
+    return null
   }
 
-  const container = document.createElement('div');
-  container.className = 'chat2note-notification';
-  container.classList.add('chat2note-notification-' + kind);
+  const container = document.createElement('div')
+  container.className = 'chat2note-notification'
+  container.classList.add('chat2note-notification-' + kind)
 
-  const accent = document.createElement('div');
-  accent.className = 'chat2note-notification-accent';
+  const accent = document.createElement('div')
+  accent.className = 'chat2note-notification-accent'
 
-  const icon = document.createElement('div');
-  icon.className = 'chat2note-notification-icon';
+  const icon = document.createElement('div')
+  icon.className = 'chat2note-notification-icon'
 
-  const spinner = document.createElement('div');
-  spinner.className = 'chat2note-notification-spinner';
+  const spinner = document.createElement('div')
+  spinner.className = 'chat2note-notification-spinner'
 
-  const content = document.createElement('div');
-  content.className = 'chat2note-notification-content';
+  const content = document.createElement('div')
+  content.className = 'chat2note-notification-content'
 
-  const title = document.createElement('div');
-  title.className = 'chat2note-notification-title';
+  const title = document.createElement('div')
+  title.className = 'chat2note-notification-title'
 
-  const messageElement = document.createElement('div');
-  messageElement.className = 'chat2note-notification-message';
-  messageElement.textContent = message;
+  const messageElement = document.createElement('div')
+  messageElement.className = 'chat2note-notification-message'
+  messageElement.textContent = message
 
-  const close = document.createElement('button');
-  close.className = 'chat2note-notification-close';
-  close.setAttribute('aria-label', 'Dismiss notification');
-  close.textContent = '×';
+  const close = document.createElement('button')
+  close.className = 'chat2note-notification-close'
+  close.setAttribute('aria-label', 'Dismiss notification')
+  close.textContent = '×'
 
-  content.appendChild(title);
-  content.appendChild(messageElement);
+  content.appendChild(title)
+  content.appendChild(messageElement)
 
-  container.appendChild(accent);
-  container.appendChild(icon);
-  container.appendChild(spinner);
-  container.appendChild(content);
-  container.appendChild(close);
+  container.appendChild(accent)
+  container.appendChild(icon)
+  container.appendChild(spinner)
+  container.appendChild(content)
+  container.appendChild(close)
 
-  board.appendChild(container);
+  board.appendChild(container)
 
   const handle = new NotificationHandle(
     container,
@@ -425,19 +429,19 @@ function createNotificationElement(kind: NotificationKind, message: string, opti
     close,
     () => {
       if (container.parentElement === board) {
-        board.removeChild(container);
+        board.removeChild(container)
       }
     },
     kind,
     message,
-    options,
-  );
+    options
+  )
 
-  return handle;
+  return handle
 }
 
 function createNoopHandle(): NotificationHandle {
-  const dummyContainer = document.createElement('div');
+  const dummyContainer = document.createElement('div')
   const noop = new NotificationHandle(
     dummyContainer,
     document.createElement('div'),
@@ -448,42 +452,46 @@ function createNoopHandle(): NotificationHandle {
     document.createElement('button'),
     () => undefined,
     'info',
-    '',
-  );
+    ''
+  )
 
-  noop.dismiss = () => undefined;
-  noop.update = () => undefined;
-  noop.success = () => undefined;
-  noop.error = () => undefined;
-  noop.info = () => undefined;
-  noop.progress = () => undefined;
+  noop.dismiss = () => undefined
+  noop.update = () => undefined
+  noop.success = () => undefined
+  noop.error = () => undefined
+  noop.info = () => undefined
+  noop.progress = () => undefined
 
-  return noop;
+  return noop
 }
 
-function show(kind: NotificationKind, message: string, options?: NotificationOptions): NotificationHandle {
-  const handle = createNotificationElement(kind, message, options);
+function show(
+  kind: NotificationKind,
+  message: string,
+  options?: NotificationOptions
+): NotificationHandle {
+  const handle = createNotificationElement(kind, message, options)
   if (!handle) {
-    return createNoopHandle();
+    return createNoopHandle()
   }
-  return handle;
+  return handle
 }
 
 export const notificationBoard = {
   show,
   info(message: string, options?: NotificationOptions) {
-    return show('info', message, options);
+    return show('info', message, options)
   },
   success(message: string, options?: NotificationOptions) {
-    return show('success', message, options);
+    return show('success', message, options)
   },
   error(message: string, options?: NotificationOptions) {
-    return show('error', message, options);
+    return show('error', message, options)
   },
   progress(message: string, options?: NotificationOptions) {
-    const merged = { ...options, duration: options?.duration ?? null };
-    return show('progress', message, merged);
+    const merged = { ...options, duration: options?.duration ?? null }
+    return show('progress', message, merged)
   },
-};
+}
 
-export type { NotificationKind };
+export type { NotificationKind }
