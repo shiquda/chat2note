@@ -19,6 +19,7 @@ export default defineConfig({
     host_permissions: [
       "*://chat.openai.com/*",
       "*://chatgpt.com/*",
+      "*://claude.ai/*",
       "*://chat.deepseek.com/*",
       "https://api.notion.com/*",
     ],

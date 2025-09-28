@@ -54,7 +54,12 @@ const fetchDefaultExportOptions = async (): Promise<ExportOptions> => {
 }
 
 export default defineContentScript({
-  matches: ['*://chat.openai.com/*', '*://chatgpt.com/*', '*://chat.deepseek.com/*'],
+  matches: [
+    '*://chat.openai.com/*',
+    '*://chatgpt.com/*',
+    '*://claude.ai/*',
+    '*://chat.deepseek.com/*',
+  ],
   main() {
     void (async () => {
       console.log('Chat2Note content script loaded')

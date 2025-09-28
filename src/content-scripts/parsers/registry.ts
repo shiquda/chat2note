@@ -1,6 +1,7 @@
 import { ParserFactory } from './factory';
 import { ChatGPTParser } from './chatgpt';
 import { DeepSeekParser } from './deepseek';
+import { ClaudeParser } from './claude';
 
 /**
  * 解析器注册表
@@ -17,6 +18,11 @@ export class ParserRegistry {
     const chatGPTParser = new ChatGPTParser();
     ParserFactory.registerParser(chatGPTParser);
     console.log('[ParserRegistry] Registered ChatGPT parser');
+
+    // 注册Claude解析器
+    const claudeParser = new ClaudeParser();
+    ParserFactory.registerParser(claudeParser);
+    console.log('[ParserRegistry] Registered Claude parser');
 
     // 注册DeepSeek解析器
     const deepSeekParser = new DeepSeekParser();

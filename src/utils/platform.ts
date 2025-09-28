@@ -3,11 +3,14 @@ import { ChatConversation } from '../types/chat';
 const HOSTNAME_PLATFORM_MAP: Record<string, string> = {
   'chat.openai.com': 'ChatGPT',
   'chatgpt.com': 'ChatGPT',
+  'claude.ai': 'Claude',
+  'www.claude.ai': 'Claude',
   'chat.deepseek.com': 'DeepSeek',
 };
 
 const SECOND_LEVEL_PLATFORM_MAP: Record<string, string> = {
   openai: 'ChatGPT',
+  claude: 'Claude',
   deepseek: 'DeepSeek',
 };
 

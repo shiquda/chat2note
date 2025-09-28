@@ -112,12 +112,19 @@ export default defineBackground(() => {
   }
 
   // Create context menu entries
+  const SUPPORTED_CONTEXT_PATTERNS = [
+    '*://chat.openai.com/*',
+    '*://chatgpt.com/*',
+    '*://claude.ai/*',
+    '*://chat.deepseek.com/*',
+  ];
+
   function createContextMenus() {
     chrome.contextMenus.create({
       id: 'chat2note-export',
-      title: 'Save ChatGPT conversation',
+      title: 'Save chat conversation',
       contexts: ['page'],
-      documentUrlPatterns: ['*://chat.openai.com/*', '*://chatgpt.com/*']
+      documentUrlPatterns: SUPPORTED_CONTEXT_PATTERNS,
     });
   }
 
@@ -125,9 +132,9 @@ export default defineBackground(() => {
   async function handleContextMenuClick(info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined) {
     if (info.menuItemId === 'chat2note-export') {
       try {
-        // Ensure we are on a ChatGPT page
-        if (!tab || !tab.url || (!tab.url.includes('chat.openai.com') && !tab.url.includes('chatgpt.com'))) {
-          console.error('Not on a ChatGPT page');
+        // Ensure we are on a supported chat page
+        if (!tab || !tab.url || !SUPPORTED_CONTEXT_PATTERNS.some(pattern => matchUrlPattern(tab.url!, pattern))) {
+          console.error('Not on a supported chat page');
           return;
         }
 
@@ -145,3 +152,9 @@ export default defineBackground(() => {
     }
   }
 });
+
+function matchUrlPattern(url: string, pattern: string): boolean {
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+  const regex = new RegExp(`^${escaped}$`);
+  return regex.test(url);
+}

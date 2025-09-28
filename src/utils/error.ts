@@ -82,7 +82,7 @@ export class ErrorHandler {
     }
 
     if (report.message.includes('parsing') || report.message.includes('parse')) {
-      return 'Page parsing failed. Please make sure you are on a valid ChatGPT page.';
+      return 'Page parsing failed. Please make sure you are on a supported chat page.';
     }
 
     return 'Export failed. Please try again later.';
