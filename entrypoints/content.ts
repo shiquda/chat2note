@@ -350,11 +350,35 @@ export default defineContentScript({
         }
       }
 
-      // 创建图标映射，因为content script中不能直接使用React组件
-      const iconMap = {
-        local: '📁',
-        notion: '📝',
-        clipboard: '📋',
+      // 创建SVG图标的辅助函数，提供更优雅的解决方案
+      const createIcon = (type: 'local' | 'notion' | 'clipboard') => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+        svg.setAttribute('width', '16')
+        svg.setAttribute('height', '16')
+        svg.setAttribute('viewBox', '0 0 24 24')
+        svg.setAttribute('fill', 'none')
+        svg.setAttribute('stroke', 'currentColor')
+        svg.setAttribute('stroke-width', '2')
+        svg.setAttribute('stroke-linecap', 'round')
+        svg.setAttribute('stroke-linejoin', 'round')
+        svg.classList.add('chat2note-option-icon')
+
+        // 根据类型添加对应的路径
+        const paths = {
+          local:
+            'M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z',
+          notion:
+            'M2 6h2M2 10h2M2 14h2M2 18h2M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6M6 10h12M6 14h8',
+          clipboard:
+            'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2Zm14-12H8v12h10V4Z',
+        }
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        path.setAttribute('d', paths[type])
+        svg.appendChild(path)
+
+        return svg
       }
 
       EXPORT_TARGETS.forEach(target => {
@@ -364,10 +388,19 @@ export default defineContentScript({
         optionButton.setAttribute('role', 'menuitem')
         optionButton.setAttribute('data-target', target.type)
         optionButton.setAttribute('aria-label', `导出到 ${target.label}`)
-        optionButton.innerHTML = `
-          <span class="chat2note-option-icon" aria-hidden="true">${iconMap[target.type]}</span>
-          <span class="chat2note-option-label">${target.label}</span>
-        `
+
+        // 动态创建图标元素，而不是使用innerHTML字符串
+        const iconContainer = document.createElement('span')
+        iconContainer.className = 'chat2note-option-icon'
+        iconContainer.setAttribute('aria-hidden', 'true')
+        iconContainer.appendChild(createIcon(target.type))
+
+        const label = document.createElement('span')
+        label.className = 'chat2note-option-label'
+        label.textContent = target.label
+
+        optionButton.appendChild(iconContainer)
+        optionButton.appendChild(label)
         optionButton.addEventListener('click', event => {
           event.preventDefault()
           closePanel()
