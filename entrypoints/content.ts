@@ -59,6 +59,7 @@ export default defineContentScript({
     '*://chatgpt.com/*',
     '*://claude.ai/*',
     '*://chat.deepseek.com/*',
+    '*://gemini.google.com/*',
   ],
   main() {
     void (async () => {
