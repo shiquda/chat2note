@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import type { ChangeEvent } from 'react'
 import { AppConfig } from '../../src/types/config'
 import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
@@ -24,9 +25,11 @@ export default function Options() {
     'unknown' | 'connected' | 'disconnected'
   >('unknown')
   const [hasRealToken, setHasRealToken] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     loadConfig()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const loadConfig = async () => {
@@ -188,6 +191,90 @@ export default function Options() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
       resetNotice.error('Failed to reset settings: ' + message, { dismissible: true })
+    }
+  }
+
+  const handleExportConfig = async () => {
+    // 询问用户是否包含敏感信息
+    const includeSensitive = confirm(
+      'Do you want to include sensitive information (like Notion API tokens) in the export?\n\n' +
+        '⚠️  WARNING: Including sensitive information means the exported file will contain your API tokens.\n' +
+        '   Only select this if you trust where the file will be stored and who will access it.\n\n' +
+        'Click OK to include sensitive info, or Cancel to export without sensitive info.'
+    )
+
+    const exportingNotice = notificationBoard.progress('Preparing configuration export...')
+
+    try {
+      const serialized = (await configStorage.exportConfig({
+        as: 'string',
+        includeSensitive,
+      })) as string
+
+      const payload = JSON.parse(serialized)
+      const exportedAt: string =
+        typeof payload?.exportedAt === 'string' ? payload.exportedAt : new Date().toISOString()
+      const safeTimestamp = exportedAt.replace(/[:.]/g, '-')
+      const fileName = `chat2note-settings-${safeTimestamp}${includeSensitive ? '-sensitive' : ''}.json`
+
+      const blob = new Blob([serialized], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = fileName
+      anchor.rel = 'noopener'
+      anchor.click()
+
+      window.setTimeout(() => URL.revokeObjectURL(url), 0)
+
+      const sensitiveInfo = includeSensitive
+        ? 'with sensitive information'
+        : 'without sensitive information'
+      exportingNotice.success(`Configuration exported ${sensitiveInfo} as ${fileName}`)
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      exportingNotice.error('Failed to export configuration: ' + message, { dismissible: true })
+    }
+  }
+
+  const triggerImportDialog = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleImportConfig = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+
+    if (!file) {
+      return
+    }
+
+    const confirmed = confirm(
+      'Importing a configuration file will overwrite your current settings. Continue?\n\n' +
+        'Note: If the file contains sensitive information (API tokens), they will be securely encrypted.\n' +
+        'If the file does not contain sensitive information, any existing tokens will be cleared.'
+    )
+    if (!confirmed) {
+      return
+    }
+
+    const importingNotice = notificationBoard.progress('Importing configuration...')
+
+    try {
+      const content = await file.text()
+      const importedConfig = await configStorage.importConfig(content)
+      setConfig(importedConfig)
+
+      if (importedConfig.notion.enabled) {
+        setConnectionStatus('unknown')
+      } else {
+        setConnectionStatus('disconnected')
+      }
+
+      importingNotice.success('Configuration imported successfully')
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      importingNotice.error('Failed to import configuration: ' + message, { dismissible: true })
     }
   }
 
@@ -426,6 +513,29 @@ export default function Options() {
               </ul>
             </div>
           </div>
+
+          <div className="card">
+            <div className="card-header">Configuration import & export</div>
+            <div className="card-body">
+              <ul>
+                <li>
+                  Exported files include schema version, app version, and the export timestamp.
+                </li>
+                <li>Importing a file will replace all current settings after confirmation.</li>
+                <li>
+                  When exporting, you can choose whether to include sensitive information (API
+                  tokens).
+                </li>
+                <li>
+                  For security, sensitive information in imported files is automatically encrypted.
+                </li>
+                <li>
+                  Files containing sensitive information will have &quot;-sensitive&quot; in the
+                  filename.
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       )}
 
@@ -441,6 +551,22 @@ export default function Options() {
           <button className="button danger" onClick={resetConfig} disabled={saving}>
             Reset settings
           </button>
+        </div>
+
+        <div className="button-group" style={{ marginTop: '12px' }}>
+          <button className="button" onClick={handleExportConfig} disabled={saving}>
+            📥 Export config
+          </button>
+          <button className="button" onClick={triggerImportDialog} disabled={saving}>
+            📤 Import config
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            style={{ display: 'none' }}
+            onChange={handleImportConfig}
+          />
         </div>
       </div>
 

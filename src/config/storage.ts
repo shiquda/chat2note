@@ -125,9 +125,30 @@ class ConfigStorage {
     }
   }
 
-  async exportConfig(options: { as?: 'blob' | 'string' } = {}): Promise<Blob | string> {
-    const { as = 'blob' } = options
-    const config = (await this.getConfig()) ?? DEFAULT_CONFIG
+  async exportConfig(
+    options: { as?: 'blob' | 'string'; includeSensitive?: boolean } = {}
+  ): Promise<Blob | string> {
+    const { as = 'blob', includeSensitive = false } = options
+    let config = (await this.getConfig()) ?? DEFAULT_CONFIG
+
+    // 如果用户选择包含敏感信息，需要获取真实的token
+    if (includeSensitive) {
+      try {
+        const realToken = await CryptoUtils.getApiToken()
+        if (realToken && config.notion.enabled) {
+          config = {
+            ...config,
+            notion: {
+              ...config.notion,
+              apiToken: realToken,
+            },
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to get sensitive token for export:', error)
+      }
+    }
+
     const serialized = serializeConfig(config)
 
     if (as === 'string') {
@@ -144,6 +165,24 @@ class ConfigStorage {
     const validation = await this.validateConfig(config)
     if (!validation.isValid) {
       throw new Error(validation.errors.join(', '))
+    }
+
+    // 检查配置中是否包含敏感信息
+    const hasSensitiveToken = config.notion.apiToken && config.notion.apiToken !== '***encrypted***'
+
+    if (hasSensitiveToken && config.notion.enabled) {
+      // 如果导入的配置包含真实的token，需要加密存储
+      try {
+        await CryptoUtils.storeApiToken(config.notion.apiToken)
+        // 清除配置中的明文token，替换为加密占位符
+        config.notion.apiToken = '***encrypted***'
+      } catch (error) {
+        console.warn('Failed to encrypt imported token:', error)
+        // 如果加密失败，保持明文（但这种情况很少见）
+      }
+    } else {
+      // 如果导入的配置没有敏感信息，清除现有的加密token
+      await CryptoUtils.clearApiToken()
     }
 
     await this.saveConfig(config)
