@@ -1,6 +1,7 @@
 import { ParserFactory } from './factory';
 import { ChatGPTParser } from './chatgpt';
 import { DeepSeekParser } from './deepseek';
+import { GeminiParser } from './gemini';
 
 /**
  * 解析器注册表
@@ -22,6 +23,11 @@ export class ParserRegistry {
     const deepSeekParser = new DeepSeekParser();
     ParserFactory.registerParser(deepSeekParser);
     console.log('[ParserRegistry] Registered DeepSeek parser');
+
+    // 注册Gemini解析器
+    const geminiParser = new GeminiParser();
+    ParserFactory.registerParser(geminiParser);
+    console.log('[ParserRegistry] Registered Gemini parser');
 
     console.log(`[ParserRegistry] Total parsers registered: ${ParserFactory.getAllParsers().length}`);
   }
