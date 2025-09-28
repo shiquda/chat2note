@@ -1,5 +1,7 @@
-import { AppConfig } from '../types/config';
-import { APP_VERSION } from '../utils/version';
+import type { LucideIcon } from 'lucide-react'
+import { ClipboardList, FileDown, NotepadText } from 'lucide-react'
+import type { AppConfig } from '../types/config'
+import { APP_VERSION } from '../utils/version'
 
 export const DEFAULT_CONFIG: AppConfig = {
   version: APP_VERSION,
@@ -14,25 +16,33 @@ export const DEFAULT_CONFIG: AppConfig = {
     includeMetadata: true,
     fileNameTemplate: '{{title}}_{{date}}',
   },
-};
+}
+
+export type ExportTargetDefinition = {
+  type: 'local' | 'notion' | 'clipboard'
+  label: string
+  icon: LucideIcon
+}
+
+export type ExportTargetId = ExportTargetDefinition['type']
 
 export const EXPORT_TARGETS = [
   {
-    type: 'local' as const,
+    type: 'local',
     label: 'Local file',
-    icon: '📁',
+    icon: FileDown,
   },
   {
-    type: 'notion' as const,
+    type: 'notion',
     label: 'Notion',
-    icon: '📝',
+    icon: NotepadText,
   },
   {
-    type: 'clipboard' as const,
+    type: 'clipboard',
     label: 'Clipboard',
-    icon: '📋',
+    icon: ClipboardList,
   },
-];
+] satisfies ReadonlyArray<ExportTargetDefinition>
 
 export const EXPORT_FORMATS = [
   {
@@ -53,7 +63,7 @@ export const EXPORT_FORMATS = [
     extension: 'txt',
     mimeType: 'text/plain',
   },
-];
+]
 
 export const NOTION_CONFIG_HELP = {
   apiToken: {
@@ -66,7 +76,7 @@ export const NOTION_CONFIG_HELP = {
     description: 'ID of the target database, format: xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
     placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
   },
-};
+}
 
 export const EXPORT_CONFIG_HELP = {
   defaultFormat: {
@@ -86,4 +96,4 @@ export const EXPORT_CONFIG_HELP = {
     description: 'Supports variables: {{title}}, {{date}}, {{time}}, {{timestamp}}',
     placeholder: '{{title}}_{{date}}',
   },
-};
+}

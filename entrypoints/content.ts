@@ -350,6 +350,13 @@ export default defineContentScript({
         }
       }
 
+      // 创建图标映射，因为content script中不能直接使用React组件
+      const iconMap = {
+        local: '📁',
+        notion: '📝',
+        clipboard: '📋',
+      }
+
       EXPORT_TARGETS.forEach(target => {
         const optionButton = document.createElement('button')
         optionButton.type = 'button'
@@ -358,7 +365,7 @@ export default defineContentScript({
         optionButton.setAttribute('data-target', target.type)
         optionButton.setAttribute('aria-label', `导出到 ${target.label}`)
         optionButton.innerHTML = `
-          <span class="chat2note-option-icon" aria-hidden="true">${target.icon}</span>
+          <span class="chat2note-option-icon" aria-hidden="true">${iconMap[target.type]}</span>
           <span class="chat2note-option-label">${target.label}</span>
         `
         optionButton.addEventListener('click', event => {

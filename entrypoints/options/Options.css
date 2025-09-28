@@ -5,6 +5,17 @@ body {
   color: #f4f4f5;
 }
 
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
 .container {
   max-width: 880px;
   margin: 0 auto;
@@ -25,12 +36,20 @@ body {
   font-size: 2.25rem;
   font-weight: 600;
   letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: center;
 }
 
 .header p {
   margin: 0.75rem 0 0 0;
   color: rgba(229, 231, 235, 0.55);
   font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-content: center;
 }
 
 .section {
@@ -145,6 +164,9 @@ select.form-control {
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   margin-right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .button:hover {
@@ -298,6 +320,9 @@ select.form-control {
   transition: color 0.2s ease, border-color 0.2s ease;
   text-transform: uppercase;
   letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .tab.active {

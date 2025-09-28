@@ -7,6 +7,17 @@ body {
   color: #f4f4f5;
 }
 
+.icon {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
 .app {
   min-height: 500px;
   background: #0f1115;
@@ -231,6 +242,10 @@ body {
   margin: 0 0 10px 0;
   color: rgba(255, 255, 255, 0.72);
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .notion-hint .settings-button {
@@ -242,6 +257,9 @@ body {
   font-size: 12px;
   cursor: pointer;
   transition: background 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .notion-hint .settings-button:hover {
@@ -322,10 +340,16 @@ body {
   padding-left: 20px;
   color: rgba(255, 255, 255, 0.55);
   font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .feature-list li {
-  margin-bottom: 4px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .feature-list li:last-child {
@@ -348,6 +372,9 @@ body {
   font-size: 13px;
   cursor: pointer;
   transition: background 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .settings-button:hover {

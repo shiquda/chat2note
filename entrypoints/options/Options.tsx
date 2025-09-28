@@ -1,5 +1,20 @@
 import { useState, useEffect, useRef } from 'react'
 import type { ChangeEvent } from 'react'
+import {
+  CheckCircle2,
+  FileDown,
+  FileInput,
+  FileOutput,
+  HelpCircle,
+  Loader2,
+  NotebookPen,
+  RefreshCw,
+  Save,
+  Settings,
+  SlidersHorizontal,
+  Undo2,
+  XCircle,
+} from 'lucide-react'
 import { AppConfig } from '../../src/types/config'
 import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
@@ -199,7 +214,7 @@ export default function Options() {
     // 询问用户是否包含敏感信息
     const includeSensitive = confirm(
       'Do you want to include sensitive information (like Notion API tokens) in the export?\n\n' +
-        '⚠️  WARNING: Including sensitive information means the exported file will contain your API tokens.\n' +
+        'WARNING: Including sensitive information means the exported file will contain your API tokens.\n' +
         '   Only select this if you trust where the file will be stored and who will access it.\n\n' +
         'Click OK to include sensitive info, or Cancel to export without sensitive info.'
     )
@@ -314,8 +329,14 @@ export default function Options() {
   return (
     <div className="container">
       <header className="header">
-        <h1>Chat2Note Settings</h1>
-        <p>Configure how ChatGPT conversations are exported</p>
+        <h1>
+          <NotebookPen className="icon" aria-hidden />
+          <span>Chat2Note Settings</span>
+        </h1>
+        <p>
+          <Settings className="icon" aria-hidden />
+          <span>Configure how ChatGPT conversations are exported</span>
+        </p>
       </header>
 
       {/* Tabs */}
@@ -324,13 +345,15 @@ export default function Options() {
           className={`tab ${activeTab === 'notion' ? 'active' : ''}`}
           onClick={() => setActiveTab('notion')}
         >
-          Notion Integration
+          <NotebookPen className="icon" aria-hidden />
+          <span>Notion Integration</span>
         </button>
         <button
           className={`tab ${activeTab === 'export' ? 'active' : ''}`}
           onClick={() => setActiveTab('export')}
         >
-          Export Settings
+          <SlidersHorizontal className="icon" aria-hidden />
+          <span>Export Settings</span>
         </button>
       </div>
 
@@ -338,11 +361,27 @@ export default function Options() {
       {activeTab === 'notion' && (
         <div className="section">
           <h2>
-            📝 Notion Integration Settings
+            <NotebookPen className="icon" aria-hidden />
+            <span>Notion Integration Settings</span>
             <span className={`status ${connectionStatus}`}>
-              {connectionStatus === 'connected' && 'Connected'}
-              {connectionStatus === 'disconnected' && 'Disconnected'}
-              {connectionStatus === 'unknown' && 'Unknown'}
+              {connectionStatus === 'connected' && (
+                <>
+                  <CheckCircle2 className="icon" aria-hidden />
+                  <span>Connected</span>
+                </>
+              )}
+              {connectionStatus === 'disconnected' && (
+                <>
+                  <XCircle className="icon" aria-hidden />
+                  <span>Disconnected</span>
+                </>
+              )}
+              {connectionStatus === 'unknown' && (
+                <>
+                  <HelpCircle className="icon" aria-hidden />
+                  <span>Unknown</span>
+                </>
+              )}
             </span>
           </h2>
 
@@ -396,7 +435,17 @@ export default function Options() {
                     onClick={testConnection}
                     disabled={testing || !config.notion.apiToken || !config.notion.databaseId}
                   >
-                    {testing ? <span className="loading"></span> : 'Test connection'}
+                    {testing ? (
+                      <>
+                        <Loader2 className="icon spin" aria-hidden />
+                        <span>Testing...</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="icon" aria-hidden />
+                        <span>Test connection</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -433,7 +482,10 @@ export default function Options() {
       {/* Export configuration */}
       {activeTab === 'export' && (
         <div className="section">
-          <h2>📤 Export Settings</h2>
+          <h2>
+            <FileDown className="icon" aria-hidden />
+            <span>Export Settings</span>
+          </h2>
 
           <div className="form-group">
             <label htmlFor="default-format">{EXPORT_CONFIG_HELP.defaultFormat.label}</label>
@@ -463,7 +515,7 @@ export default function Options() {
             >
               {EXPORT_TARGETS.map(target => (
                 <option key={target.type} value={target.type}>
-                  {target.icon} {target.label}
+                  {target.label}
                 </option>
               ))}
             </select>
@@ -544,22 +596,36 @@ export default function Options() {
       <div className="section">
         <div className="button-group">
           <button className="button success" onClick={saveConfig} disabled={saving}>
-            {saving ? <span className="loading"></span> : 'Save settings'}
+            {saving ? (
+              <>
+                <Loader2 className="icon spin" aria-hidden />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <Save className="icon" aria-hidden />
+                <span>Save settings</span>
+              </>
+            )}
           </button>
           <button className="button secondary" onClick={loadConfig} disabled={saving}>
-            Reload
+            <RefreshCw className="icon" aria-hidden />
+            <span>Reload</span>
           </button>
           <button className="button danger" onClick={resetConfig} disabled={saving}>
-            Reset settings
+            <Undo2 className="icon" aria-hidden />
+            <span>Reset settings</span>
           </button>
         </div>
 
         <div className="button-group" style={{ marginTop: '12px' }}>
           <button className="button" onClick={handleExportConfig} disabled={saving}>
-            📥 Export config
+            <FileOutput className="icon" aria-hidden />
+            <span>Export config</span>
           </button>
           <button className="button" onClick={triggerImportDialog} disabled={saving}>
-            📤 Import config
+            <FileInput className="icon" aria-hidden />
+            <span>Import config</span>
           </button>
           <input
             ref={fileInputRef}

@@ -1,96 +1,110 @@
-import { useState, useEffect } from 'react';
-import { ExportOptions } from '../../src/types/export';
-import { configStorage } from '../../src/config/storage';
-import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
-import { notificationBoard } from '../../src/services/notification-board';
-import './App.css';
+import { useState, useEffect } from 'react'
+import {
+  ClipboardList,
+  FileDown,
+  FileText,
+  Info,
+  Loader2,
+  NotepadText,
+  Settings,
+  Share,
+} from 'lucide-react'
+import { ExportOptions } from '../../src/types/export'
+import { configStorage } from '../../src/config/storage'
+import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults'
+import { notificationBoard } from '../../src/services/notification-board'
+import './App.css'
 
 function App() {
-  const [isActiveTab, setIsActiveTab] = useState(false);
-  const [exporting, setExporting] = useState(false);
+  const [isActiveTab, setIsActiveTab] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [exportOptions, setExportOptions] = useState<ExportOptions>({
     format: 'markdown',
     target: 'local',
     includeMetadata: true,
-  });
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  })
+  const [showAdvanced, setShowAdvanced] = useState(false)
 
   useEffect(() => {
-    checkActiveTab();
-    loadDefaultOptions();
-  }, []);
+    checkActiveTab()
+    loadDefaultOptions()
+  }, [])
 
   const checkActiveTab = async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const isChatGPT = tab.url && (tab.url.includes('chat.openai.com') || tab.url.includes('chatgpt.com'));
-    setIsActiveTab(!!isChatGPT);
-  };
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+    const isChatGPT =
+      tab.url && (tab.url.includes('chat.openai.com') || tab.url.includes('chatgpt.com'))
+    setIsActiveTab(!!isChatGPT)
+  }
 
   const loadDefaultOptions = async () => {
     try {
-      const config = await configStorage.getConfig();
+      const config = await configStorage.getConfig()
       if (config) {
         setExportOptions({
           format: config.export.defaultFormat,
           target: config.export.defaultTarget,
           includeMetadata: config.export.includeMetadata,
-        });
+        })
       }
     } catch (error) {
-      console.error('Error loading default options:', error);
+      console.error('Error loading default options:', error)
     }
-  };
+  }
 
   const handleExport = async () => {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
 
     if (!tab?.id) {
-      notificationBoard.error('Unable to find the active tab for export');
-      return;
+      notificationBoard.error('Unable to find the active tab for export')
+      return
     }
 
-    setExporting(true);
-    const progressNotice = notificationBoard.progress('Exporting conversation...');
+    setExporting(true)
+    const progressNotice = notificationBoard.progress('Exporting conversation...')
 
     try {
       const response = await chrome.tabs.sendMessage(tab.id, {
         type: 'EXPORT_FROM_POPUP',
         options: exportOptions,
-      });
+      })
 
       if (response?.success) {
-        const targetLabel = EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label ?? exportOptions.target;
-        const formatLabel = EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label ?? exportOptions.format;
-        const message = response.result?.message ?? ('Exported to ' + targetLabel + ' (' + formatLabel + ')');
+        const targetLabel =
+          EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label ?? exportOptions.target
+        const formatLabel =
+          EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label ?? exportOptions.format
+        const message =
+          response.result?.message ?? 'Exported to ' + targetLabel + ' (' + formatLabel + ')'
         const linkOptions = response.result?.pageUrl
           ? { link: { label: 'View in Notion', href: response.result.pageUrl } }
-          : undefined;
-        setExporting(false);
-        progressNotice.success(message, linkOptions);
+          : undefined
+        setExporting(false)
+        progressNotice.success(message, linkOptions)
       } else {
-        const errorMessage = response?.result?.error ?? 'Export failed';
-        progressNotice.error(errorMessage, { dismissible: true });
+        const errorMessage = response?.result?.error ?? 'Export failed'
+        progressNotice.error(errorMessage, { dismissible: true })
       }
     } catch (error) {
-      console.error('Error exporting:', error);
-      const message = error instanceof Error ? error.message : 'Unknown error';
-      progressNotice.error('Export failed: ' + message, { dismissible: true });
+      console.error('Error exporting:', error)
+      const message = error instanceof Error ? error.message : 'Unknown error'
+      progressNotice.error('Export failed: ' + message, { dismissible: true })
     } finally {
-      setExporting(false);
+      setExporting(false)
     }
-  };
+  }
 
   const openOptions = () => {
     // 获取扩展的URL并在新标签页中打开options页面
-    const optionsUrl = chrome.runtime.getURL('options.html');
-    chrome.tabs.create({ url: optionsUrl });
-  };
+    const optionsUrl = chrome.runtime.getURL('options.html')
+    chrome.tabs.create({ url: optionsUrl })
+  }
 
   const updateExportOption = <K extends keyof ExportOptions>(key: K, value: ExportOptions[K]) => {
-    setExportOptions(prev => ({ ...prev, [key]: value }));
-  };
+    setExportOptions(prev => ({ ...prev, [key]: value }))
+  }
 
-  const isNotionAvailable = exportOptions.target === 'notion';
+  const isNotionAvailable = exportOptions.target === 'notion'
 
   return (
     <div className="app">
@@ -112,12 +126,14 @@ function App() {
                 <label>Export destination:</label>
                 <select
                   value={exportOptions.target}
-                  onChange={(e) => updateExportOption('target', e.target.value as ExportOptions['target'])}
+                  onChange={e =>
+                    updateExportOption('target', e.target.value as ExportOptions['target'])
+                  }
                   disabled={exporting}
                 >
                   {EXPORT_TARGETS.map(target => (
                     <option key={target.type} value={target.type}>
-                      {target.icon} {target.label}
+                      {target.label}
                     </option>
                   ))}
                 </select>
@@ -127,7 +143,9 @@ function App() {
                 <label>File format:</label>
                 <select
                   value={exportOptions.format}
-                  onChange={(e) => updateExportOption('format', e.target.value as ExportOptions['format'])}
+                  onChange={e =>
+                    updateExportOption('format', e.target.value as ExportOptions['format'])
+                  }
                   disabled={exporting}
                 >
                   {EXPORT_FORMATS.map(format => (
@@ -138,10 +156,7 @@ function App() {
                 </select>
               </div>
 
-              <button
-                className="advanced-toggle"
-                onClick={() => setShowAdvanced(!showAdvanced)}
-              >
+              <button className="advanced-toggle" onClick={() => setShowAdvanced(!showAdvanced)}>
                 {showAdvanced ? 'Hide advanced options' : 'Show advanced options'}
               </button>
             </div>
@@ -154,7 +169,7 @@ function App() {
                     type="checkbox"
                     id="include-metadata"
                     checked={exportOptions.includeMetadata}
-                    onChange={(e) => updateExportOption('includeMetadata', e.target.checked)}
+                    onChange={e => updateExportOption('includeMetadata', e.target.checked)}
                     disabled={exporting}
                   />
                   <label htmlFor="include-metadata">Include metadata</label>
@@ -163,20 +178,19 @@ function App() {
             )}
 
             {/* Export button */}
-            <button
-              onClick={handleExport}
-              className="export-button"
-              disabled={exporting}
-            >
+            <button onClick={handleExport} className="export-button" disabled={exporting}>
               {exporting ? (
                 <>
-                  <span className="loading"></span>
-                  Exporting...
+                  <Loader2 className="icon spin" aria-hidden />
+                  <span>Exporting...</span>
                 </>
               ) : (
                 <>
-                  Export current conversation
-                  {isNotionAvailable && ' 📝'}
+                  <Share className="icon" aria-hidden />
+                  <span>Export current conversation</span>
+                  {isNotionAvailable && (
+                    <NotepadText className="icon" aria-hidden aria-label="Notion" />
+                  )}
                 </>
               )}
             </button>
@@ -184,9 +198,13 @@ function App() {
             {/* Notion configuration hint */}
             {isNotionAvailable && (
               <div className="notion-hint">
-                <p>💡 Configure the Notion integration in Settings first.</p>
+                <p>
+                  <Info className="icon" aria-hidden />
+                  <span>Configure the Notion integration in Settings first.</span>
+                </p>
                 <button onClick={openOptions} className="settings-button">
-                  Open settings
+                  <Settings className="icon" aria-hidden />
+                  <span>Open settings</span>
                 </button>
               </div>
             )}
@@ -206,10 +224,22 @@ function App() {
           <div className="feature-list">
             <h4>Available features</h4>
             <ul>
-              <li>📁 Download to local files</li>
-              <li>📝 Notion database integration</li>
-              <li>📋 Copy to clipboard</li>
-              <li>📄 Markdown / JSON / TXT formats</li>
+              <li>
+                <FileDown className="icon" aria-hidden />
+                <span>Download to local files</span>
+              </li>
+              <li>
+                <NotepadText className="icon" aria-hidden />
+                <span>Notion database integration</span>
+              </li>
+              <li>
+                <ClipboardList className="icon" aria-hidden />
+                <span>Copy to clipboard</span>
+              </li>
+              <li>
+                <FileText className="icon" aria-hidden />
+                <span>Markdown / JSON / TXT formats</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -217,12 +247,13 @@ function App() {
         {/* Settings button */}
         <div className="settings-section">
           <button onClick={openOptions} className="settings-button">
-            ⚙️ Open settings
+            <Settings className="icon" aria-hidden />
+            <span>Open settings</span>
           </button>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
