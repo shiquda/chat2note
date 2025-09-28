@@ -120,39 +120,22 @@ export class ExportService {
     try {
       const content = this.generateContent(conversation, options);
 
-      // 在浏览器扩展中，优先使用document.execCommand，因为它在右键菜单事件中更可靠
-      const textArea = document.createElement('textarea');
-      textArea.value = content;
-      textArea.style.position = 'fixed';
-      textArea.style.left = '-999999px';
-      textArea.style.top = '-999999px';
-      document.body.appendChild(textArea);
-      textArea.select();
-
-      // 尝试复制
-      const success = document.execCommand('copy');
-      document.body.removeChild(textArea);
-
-      if (!success) {
-        // 如果execCommand失败，尝试使用Clipboard API
-        if (navigator.clipboard) {
-          await navigator.clipboard.writeText(content);
-        } else {
-          throw new Error('Both clipboard methods failed');
-        }
-      }
-
+      // 剪切板操作必须在content script中执行，返回需要处理的内容
       return {
         success: true,
-        message: 'Conversation copied to clipboard successfully',
+        message: 'Clipboard content ready for content script processing',
         contentLength: content.length,
-        data: { contentLength: content.length },
+        data: {
+          contentLength: content.length,
+          content: content, // 传递内容给content script
+          requiresContentScript: true // 标记需要content script处理
+        },
       };
     } catch (error) {
       console.error('Clipboard export error:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to copy to clipboard',
+        error: error instanceof Error ? error.message : 'Failed to prepare clipboard content',
       };
     }
   }

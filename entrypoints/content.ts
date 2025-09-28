@@ -392,13 +392,14 @@ export default defineContentScript({
       mainButton.addEventListener('keydown', handleMainKeyDown);
       registerCleanup(() => mainButton.removeEventListener('keydown', handleMainKeyDown));
 
-      const handleMouseEnter = () => openPanel();
-      const handleMouseLeave = () => closePanel();
-      container.addEventListener('mouseenter', handleMouseEnter);
-      container.addEventListener('mouseleave', handleMouseLeave);
+      // 只在主按钮上触发打开，但在整个容器上保持打开状态
+      const handleMainButtonMouseEnter = () => openPanel();
+      const handleContainerMouseLeave = () => closePanel();
+      mainButton.addEventListener('mouseenter', handleMainButtonMouseEnter);
+      container.addEventListener('mouseleave', handleContainerMouseLeave);
       registerCleanup(() => {
-        container.removeEventListener('mouseenter', handleMouseEnter);
-        container.removeEventListener('mouseleave', handleMouseLeave);
+        mainButton.removeEventListener('mouseenter', handleMainButtonMouseEnter);
+        container.removeEventListener('mouseleave', handleContainerMouseLeave);
       });
 
       const handleFocusIn = () => openPanel();
@@ -463,6 +464,44 @@ export default defineContentScript({
             sendResponse({ success: false, error: messageText });
           }
         };
+
+        // 处理剪切板导出 - 在content script中执行实际的剪切板操作
+        const handleClipboardExport = async (content: string) => {
+          try {
+            // 在content script中使用DOM操作复制到剪切板
+            const textArea = document.createElement('textarea');
+            textArea.value = content;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-999999px';
+            textArea.style.top = '-999999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            // 尝试复制
+            const success = document.execCommand('copy');
+            document.body.removeChild(textArea);
+
+            if (success) {
+              sendResponse({ success: true });
+            } else {
+              // 如果execCommand失败，尝试使用Clipboard API
+              if (navigator.clipboard) {
+                await navigator.clipboard.writeText(content);
+                sendResponse({ success: true });
+              } else {
+                sendResponse({ success: false, error: 'Both clipboard methods failed' });
+              }
+            }
+          } catch (error) {
+            const messageText = error instanceof Error ? error.message : 'Unknown clipboard error';
+            sendResponse({ success: false, error: messageText });
+          }
+        };
+
+        if (message.type === 'HANDLE_CLIPBOARD_EXPORT') {
+          handleClipboardExport(message.content as string);
+          return true;
+        }
 
         if (message.type === 'EXPORT_FROM_POPUP') {
           handleRequest(message.options as Partial<ExportOptions> | undefined);
