@@ -15,6 +15,8 @@ import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults'
 import { notificationBoard } from '../../src/services/notification-board'
 import './App.css'
 
+const SUPPORTED_HOST_SNIPPETS = ['chat.openai.com', 'chatgpt.com', 'claude.ai', 'chat.deepseek.com']
+
 function App() {
   const [isActiveTab, setIsActiveTab] = useState(false)
   const [exporting, setExporting] = useState(false)
@@ -32,9 +34,9 @@ function App() {
 
   const checkActiveTab = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
-    const isChatGPT =
-      tab.url && (tab.url.includes('chat.openai.com') || tab.url.includes('chatgpt.com'))
-    setIsActiveTab(!!isChatGPT)
+    const isSupported =
+      !!tab.url && SUPPORTED_HOST_SNIPPETS.some(hostSnippet => tab.url!.includes(hostSnippet))
+    setIsActiveTab(isSupported)
   }
 
   const loadDefaultOptions = async () => {
@@ -110,13 +112,13 @@ function App() {
     <div className="app">
       <div className="header">
         <h1>Chat2Note</h1>
-        <p className="subtitle">Export ChatGPT conversations in multiple formats</p>
+        <p className="subtitle">Export AI chat conversations in multiple formats</p>
       </div>
 
       <div className="content">
         {!isActiveTab ? (
           <div className="error">
-            <p>Please open ChatGPT to export a conversation.</p>
+            <p>Please open ChatGPT, Claude, or DeepSeek to export a conversation.</p>
           </div>
         ) : (
           <div className="export-section">

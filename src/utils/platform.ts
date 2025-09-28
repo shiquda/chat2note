@@ -1,82 +1,85 @@
-import { ChatConversation } from '../types/chat';
+import { ChatConversation } from '../types/chat'
 
 const HOSTNAME_PLATFORM_MAP: Record<string, string> = {
   'chat.openai.com': 'ChatGPT',
   'chatgpt.com': 'ChatGPT',
+  'claude.ai': 'Claude',
+  'www.claude.ai': 'Claude',
   'chat.deepseek.com': 'DeepSeek',
   'gemini.google.com': 'Gemini',
-};
+}
 
 const SECOND_LEVEL_PLATFORM_MAP: Record<string, string> = {
   openai: 'ChatGPT',
+  claude: 'Claude',
   deepseek: 'DeepSeek',
   gemini: 'Gemini',
-};
+}
 
-const UNKNOWN_LABEL = 'Unknown';
+const UNKNOWN_LABEL = 'Unknown'
 
 function toTitleCase(value: string): string {
   return value
     .split(/\s+/)
     .filter(Boolean)
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
+    .join(' ')
 }
 
 function sanitizeSegment(segment: string): string {
-  return segment.replace(/[-_]+/g, ' ').trim();
+  return segment.replace(/[-_]+/g, ' ').trim()
 }
 
 function resolveFromHostname(hostname: string): string {
-  const normalizedHost = hostname.toLowerCase();
+  const normalizedHost = hostname.toLowerCase()
   if (HOSTNAME_PLATFORM_MAP[normalizedHost]) {
-    return HOSTNAME_PLATFORM_MAP[normalizedHost];
+    return HOSTNAME_PLATFORM_MAP[normalizedHost]
   }
 
-  const withoutWww = normalizedHost.replace(/^www\./, '');
+  const withoutWww = normalizedHost.replace(/^www\./, '')
   if (HOSTNAME_PLATFORM_MAP[withoutWww]) {
-    return HOSTNAME_PLATFORM_MAP[withoutWww];
+    return HOSTNAME_PLATFORM_MAP[withoutWww]
   }
 
-  const segments = withoutWww.split('.');
+  const segments = withoutWww.split('.')
   if (segments.length >= 2) {
-    const secondLevel = segments[segments.length - 2];
+    const secondLevel = segments[segments.length - 2]
     if (SECOND_LEVEL_PLATFORM_MAP[secondLevel]) {
-      return SECOND_LEVEL_PLATFORM_MAP[secondLevel];
+      return SECOND_LEVEL_PLATFORM_MAP[secondLevel]
     }
-    const sanitized = sanitizeSegment(secondLevel);
+    const sanitized = sanitizeSegment(secondLevel)
     if (sanitized) {
-      return toTitleCase(sanitized);
+      return toTitleCase(sanitized)
     }
   }
 
-  const sanitized = sanitizeSegment(withoutWww.replace(/\.[^.]+$/, ''));
+  const sanitized = sanitizeSegment(withoutWww.replace(/\.[^.]+$/, ''))
   if (sanitized) {
-    return toTitleCase(sanitized);
+    return toTitleCase(sanitized)
   }
 
-  return UNKNOWN_LABEL;
+  return UNKNOWN_LABEL
 }
 
 export function resolvePlatformLabel(conversation: ChatConversation): string {
-  const direct = conversation.platform?.trim();
+  const direct = conversation.platform?.trim()
   if (direct) {
-    return direct;
+    return direct
   }
 
   if (conversation.url) {
     try {
-      const { hostname } = new URL(conversation.url);
-      const fromHost = resolveFromHostname(hostname);
+      const { hostname } = new URL(conversation.url)
+      const fromHost = resolveFromHostname(hostname)
       if (fromHost !== UNKNOWN_LABEL) {
-        return fromHost;
+        return fromHost
       }
     } catch (error) {
-      console.warn('Failed to parse conversation URL when resolving platform:', error);
+      console.warn('Failed to parse conversation URL when resolving platform:', error)
     }
   }
 
-  return UNKNOWN_LABEL;
+  return UNKNOWN_LABEL
 }
 
-export const UNKNOWN_PLATFORM_LABEL = UNKNOWN_LABEL;
+export const UNKNOWN_PLATFORM_LABEL = UNKNOWN_LABEL
