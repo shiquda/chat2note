@@ -20,13 +20,40 @@ export interface NotificationOptions {
 interface VisualConfig {
   icon: string
   accent: string
+  accentGlow: string
+  iconBackground: string
+  iconColor: string
 }
 
 const visualConfig: Record<NotificationKind, VisualConfig> = {
-  info: { icon: 'ℹ', accent: '#38bdf8' },
-  success: { icon: '✔', accent: '#22c55e' },
-  error: { icon: '✖', accent: '#ef4444' },
-  progress: { icon: '…', accent: '#f59e0b' },
+  info: {
+    icon: 'ℹ',
+    accent: '#1fb6ff',
+    accentGlow: 'rgba(31, 182, 255, 0.55)',
+    iconBackground: 'rgba(31, 182, 255, 0.16)',
+    iconColor: '#e9f8ff',
+  },
+  success: {
+    icon: '✔',
+    accent: '#2bff88',
+    accentGlow: 'rgba(43, 255, 136, 0.55)',
+    iconBackground: 'rgba(43, 255, 136, 0.16)',
+    iconColor: '#f1fff7',
+  },
+  error: {
+    icon: '✖',
+    accent: '#ff4d6d',
+    accentGlow: 'rgba(255, 77, 109, 0.55)',
+    iconBackground: 'rgba(255, 77, 109, 0.16)',
+    iconColor: '#fff0f3',
+  },
+  progress: {
+    icon: '…',
+    accent: '#ffbf3d',
+    accentGlow: 'rgba(255, 191, 61, 0.52)',
+    iconBackground: 'rgba(255, 191, 61, 0.18)',
+    iconColor: '#fff8e6',
+  },
 }
 
 const defaultDurations: Record<NotificationKind, number | null> = {
@@ -57,11 +84,11 @@ const styleContent = [
   '  gap: 16px;',
   '  align-items: center;',
   '  border-radius: 14px;',
-  '  background: rgba(17, 24, 39, 0.92);',
-  '  backdrop-filter: blur(12px);',
+  '  background: rgba(6, 12, 24, 0.88);',
+  '  backdrop-filter: blur(14px) saturate(140%);',
   '  color: #f9fafb;',
   '  padding: 16px 18px;',
-  '  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.28);',
+  '  box-shadow: 0 24px 60px rgba(8, 12, 24, 0.62), 0 0 0 1px rgba(148, 163, 184, 0.12);',
   '  transform: translateX(-18px);',
   '  opacity: 0;',
   '  animation: chat2note-slide-in 220ms ease forwards;',
@@ -76,7 +103,8 @@ const styleContent = [
   '  width: 6px;',
   '  height: 100%;',
   '  border-radius: 6px;',
-  '  background: #22c55e;',
+  '  background: var(--chat2note-accent, #5ef2ff);',
+  '  box-shadow: 0 0 18px var(--chat2note-accent-glow, rgba(94, 242, 255, 0.45));',
   '  grid-column: 1;',
   '}',
   '',
@@ -93,12 +121,14 @@ const styleContent = [
   '',
   '.chat2note-notification-icon {',
   '  font-size: 18px;',
-  '  background: rgba(148, 163, 184, 0.12);',
+  '  background: var(--chat2note-icon-bg, rgba(148, 163, 184, 0.12));',
+  '  color: var(--chat2note-icon-color, #f8fafc);',
+  '  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.14);',
   '}',
   '',
   '.chat2note-notification-spinner {',
-  '  border: 3px solid rgba(148, 163, 184, 0.2);',
-  '  border-top-color: rgba(248, 250, 252, 0.9);',
+  '  border: 3px solid rgba(100, 116, 139, 0.26);',
+  '  border-top-color: var(--chat2note-accent, rgba(248, 250, 252, 0.92));',
   '  animation: chat2note-spin 900ms linear infinite;',
   '  display: none;',
   '}',
@@ -122,11 +152,11 @@ const styleContent = [
   '.chat2note-notification-message {',
   '  font-size: 13px;',
   '  line-height: 1.45;',
-  '  color: rgba(229, 231, 235, 0.92);',
+  '  color: rgba(229, 231, 235, 0.94);',
   '}',
   '',
   '.chat2note-notification-message a {',
-  '  color: #38bdf8;',
+  '  color: #1ec8ff;',
   '  text-decoration: underline;',
   '  font-weight: 500;',
   '  transition: color 0.2s ease;',
@@ -134,14 +164,14 @@ const styleContent = [
   '',
   '.chat2note-notification-message a:hover,',
   '.chat2note-notification-message a:focus {',
-  '  color: #0ea5e9;',
+  '  color: #6ae1ff;',
   '}',
   '',
   '.chat2note-notification-close {',
   '  appearance: none;',
   '  border: none;',
   '  background: transparent;',
-  '  color: rgba(226, 232, 240, 0.7);',
+  '  color: rgba(226, 232, 240, 0.76);',
   '  cursor: pointer;',
   '  font-size: 18px;',
   '  line-height: 1;',
@@ -152,20 +182,23 @@ const styleContent = [
   '}',
   '',
   '.chat2note-notification-close:hover {',
-  '  background: rgba(148, 163, 184, 0.16);',
-  '  color: rgba(248, 250, 252, 0.92);',
+  '  background: rgba(148, 163, 184, 0.22);',
+  '  color: rgba(248, 250, 252, 0.95);',
   '}',
   '',
   '.chat2note-notification-info .chat2note-notification-icon {',
-  '  background: rgba(56, 189, 248, 0.14);',
+  '  background: rgba(31, 182, 255, 0.16);',
+  '  color: #e9f8ff;',
   '}',
   '',
   '.chat2note-notification-success .chat2note-notification-icon {',
-  '  background: rgba(34, 197, 94, 0.14);',
+  '  background: rgba(43, 255, 136, 0.16);',
+  '  color: #f1fff7;',
   '}',
   '',
   '.chat2note-notification-error .chat2note-notification-icon {',
-  '  background: rgba(239, 68, 68, 0.14);',
+  '  background: rgba(255, 77, 109, 0.16);',
+  '  color: #fff0f3;',
   '}',
   '',
   '.chat2note-notification-progress .chat2note-notification-icon {',
@@ -324,8 +357,16 @@ export class NotificationHandle {
     )
     this.container.classList.add('chat2note-notification-' + kind)
 
-    this.accent.style.background = config.accent
+    this.container.style.setProperty('--chat2note-accent', config.accent)
+    this.container.style.setProperty('--chat2note-accent-glow', config.accentGlow)
+    this.container.style.setProperty('--chat2note-icon-bg', config.iconBackground)
+    this.container.style.setProperty('--chat2note-icon-color', config.iconColor)
+    this.accent.style.removeProperty('background')
+    this.accent.style.removeProperty('box-shadow')
     this.icon.textContent = config.icon
+    this.icon.style.removeProperty('background')
+    this.icon.style.removeProperty('color')
+    this.spinner.style.borderTopColor = config.accent
 
     if (kind === 'progress') {
       this.icon.style.display = 'none'
@@ -383,6 +424,11 @@ function createNotificationElement(
   const container = document.createElement('div')
   container.className = 'chat2note-notification'
   container.classList.add('chat2note-notification-' + kind)
+  const config = visualConfig[kind]
+  container.style.setProperty('--chat2note-accent', config.accent)
+  container.style.setProperty('--chat2note-accent-glow', config.accentGlow)
+  container.style.setProperty('--chat2note-icon-bg', config.iconBackground)
+  container.style.setProperty('--chat2note-icon-color', config.iconColor)
 
   const accent = document.createElement('div')
   accent.className = 'chat2note-notification-accent'
