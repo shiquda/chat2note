@@ -1,99 +1,114 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background-color: #f5f5f5;
-  color: #333;
+  background-color: #07080c;
+  color: #f4f4f5;
 }
 
 .container {
-  max-width: 800px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 2rem;
+  padding: 2.5rem 2rem 3rem;
+  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.06), transparent 55%);
 }
 
 .header {
   text-align: center;
-  margin-bottom: 2rem;
-  padding-bottom: 2rem;
-  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 2.5rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .header h1 {
   margin: 0;
-  color: #2c3e50;
-  font-size: 2.5rem;
+  color: #f9fafb;
+  font-size: 2.25rem;
   font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .header p {
-  margin: 0.5rem 0 0 0;
-  color: #7f8c8d;
-  font-size: 1.1rem;
+  margin: 0.75rem 0 0 0;
+  color: rgba(229, 231, 235, 0.55);
+  font-size: 1.05rem;
 }
 
 .section {
-  background: white;
-  border-radius: 8px;
-  padding: 2rem;
+  background: rgba(12, 14, 18, 0.96);
+  border-radius: 18px;
+  padding: 2.25rem;
   margin-bottom: 2rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
 }
 
 .section h2 {
   margin: 0 0 1.5rem 0;
-  color: #2c3e50;
-  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 1.35rem;
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .section h3 {
-  margin: 1.5rem 0 0.5rem 0;
-  color: #34495e;
-  font-size: 1.1rem;
+  margin: 1.75rem 0 0.75rem 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 1.05rem;
   font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #2c3e50;
+  margin-bottom: 0.65rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
 }
 
 .form-group .description {
   display: block;
-  margin-bottom: 0.5rem;
-  color: #7f8c8d;
+  margin-bottom: 0.65rem;
+  color: rgba(226, 232, 240, 0.45);
   font-size: 0.9rem;
 }
 
 .form-control {
   width: 100%;
-  padding: 0.75rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 4px;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
   font-size: 1rem;
-  transition: border-color 0.3s ease;
+  background: rgba(7, 9, 13, 0.92);
+  color: #f9fafb;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .form-control:focus {
   outline: none;
-  border-color: #3498db;
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
 }
 
 .form-control.error {
-  border-color: #e74c3c;
+  border-color: rgba(255, 80, 80, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 80, 80, 0.3);
 }
 
 .form-control.success {
-  border-color: #27ae60;
+  border-color: rgba(148, 255, 193, 0.45);
+  box-shadow: 0 0 0 1px rgba(148, 255, 193, 0.25);
 }
 
 select.form-control {
@@ -103,128 +118,159 @@ select.form-control {
 .checkbox-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
 }
 
 .checkbox-group input[type="checkbox"] {
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
   cursor: pointer;
+  accent-color: #f9fafb;
+}
+
+.checkbox-group label {
+  color: rgba(229, 231, 235, 0.75);
+  font-size: 0.95rem;
 }
 
 .button {
-  background-color: #3498db;
-  color: white;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 4px;
-  font-size: 1rem;
+  background: linear-gradient(135deg, #f9fafb 0%, #dcdde1 100%);
+  color: #0b0d10;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   margin-right: 0.5rem;
 }
 
 .button:hover {
-  background-color: #2980b9;
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #ffffff 0%, #ececf0 100%);
+  box-shadow: 0 15px 30px rgba(255, 255, 255, 0.18);
 }
 
 .button.secondary {
-  background-color: #95a5a6;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .button.secondary:hover {
-  background-color: #7f8c8d;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 12px 24px rgba(255, 255, 255, 0.16);
 }
 
 .button.danger {
-  background-color: #e74c3c;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ff7575;
+  border: 1px solid rgba(255, 117, 117, 0.55);
 }
 
 .button.danger:hover {
-  background-color: #c0392b;
+  background: rgba(255, 117, 117, 0.16);
+  box-shadow: 0 15px 32px rgba(255, 117, 117, 0.25);
 }
 
 .button.success {
-  background-color: #27ae60;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9ff7c9;
+  border: 1px solid rgba(159, 247, 201, 0.55);
 }
 
 .button.success:hover {
-  background-color: #229954;
+  background: rgba(159, 247, 201, 0.16);
+  box-shadow: 0 15px 32px rgba(159, 247, 201, 0.25);
 }
 
 .button:disabled {
-  background-color: #bdc3c7;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.08);
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 .button-group {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
 .alert {
-  padding: 1rem;
-  border-radius: 4px;
-  margin-bottom: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 14px;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(235, 235, 235, 0.82);
 }
 
 .alert.success {
-  background-color: #d4edda;
-  border: 1px solid #c3e6cb;
-  color: #155724;
+  border-color: rgba(148, 255, 193, 0.35);
+  background: rgba(148, 255, 193, 0.08);
+  color: rgba(209, 250, 229, 0.9);
 }
 
 .alert.error {
-  background-color: #f8d7da;
-  border: 1px solid #f5c6cb;
-  color: #721c24;
+  border-color: rgba(255, 117, 117, 0.4);
+  background: rgba(255, 117, 117, 0.08);
+  color: rgba(255, 176, 176, 0.92);
 }
 
 .alert.info {
-  background-color: #d1ecf1;
-  border: 1px solid #bee5eb;
-  color: #0c5460;
+  border-color: rgba(148, 163, 255, 0.35);
+  background: rgba(148, 163, 255, 0.08);
+  color: rgba(196, 203, 255, 0.9);
 }
 
 .help-text {
   margin-top: 0.5rem;
   font-size: 0.85rem;
-  color: #7f8c8d;
+  color: rgba(226, 232, 240, 0.45);
 }
 
 .status {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
+  gap: 0.6rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  letter-spacing: 0.04em;
 }
 
 .status.connected {
-  background-color: #d4edda;
-  color: #155724;
+  border-color: rgba(159, 247, 201, 0.45);
+  background: rgba(159, 247, 201, 0.1);
+  color: rgba(209, 250, 229, 0.95);
 }
 
 .status.disconnected {
-  background-color: #f8d7da;
-  color: #721c24;
+  border-color: rgba(255, 117, 117, 0.45);
+  background: rgba(255, 117, 117, 0.1);
+  color: rgba(255, 176, 176, 0.95);
 }
 
 .status.testing {
-  background-color: #fff3cd;
-  color: #856404;
+  border-color: rgba(255, 235, 167, 0.55);
+  background: rgba(255, 235, 167, 0.12);
+  color: rgba(255, 250, 213, 0.88);
 }
 
 .loading {
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid #f3f3f3;
-  border-top: 2px solid #3498db;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -236,28 +282,31 @@ select.form-control {
 
 .tabs {
   display: flex;
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 2rem;
+  gap: 1rem;
 }
 
 .tab {
-  padding: 1rem 2rem;
+  padding: 0.85rem 1.6rem;
   background: none;
   border: none;
   cursor: pointer;
-  font-size: 1rem;
-  color: #7f8c8d;
+  font-size: 0.95rem;
+  color: rgba(209, 213, 219, 0.55);
   border-bottom: 2px solid transparent;
-  transition: all 0.3s ease;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
 .tab.active {
-  color: #3498db;
-  border-bottom-color: #3498db;
+  color: #f9fafb;
+  border-bottom-color: rgba(255, 255, 255, 0.6);
 }
 
 .tab:hover {
-  color: #3498db;
+  color: rgba(249, 250, 251, 0.9);
 }
 
 .tab-content {
@@ -270,7 +319,7 @@ select.form-control {
 
 .input-group {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.75rem;
   align-items: flex-end;
 }
 
@@ -279,47 +328,53 @@ select.form-control {
 }
 
 .card {
-  background-color: #f8f9fa;
-  border: 1px solid #e9ecef;
-  border-radius: 4px;
-  padding: 1rem;
-  margin-bottom: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.1rem;
+  color: rgba(229, 231, 235, 0.75);
 }
 
 .card-header {
   font-weight: 600;
-  color: #2c3e50;
+  color: rgba(249, 250, 251, 0.9);
   margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .card-body {
-  color: #495057;
+  color: rgba(229, 231, 235, 0.7);
+  font-size: 0.95rem;
 }
 
 .divider {
   height: 1px;
-  background-color: #e0e0e0;
-  margin: 2rem 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  margin: 2.5rem 0;
 }
 
 .version-info {
   text-align: center;
-  padding: 1rem;
-  color: #7f8c8d;
-  font-size: 0.9rem;
+  padding: 1.1rem;
+  color: rgba(209, 213, 219, 0.45);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
 }
 
 @media (max-width: 600px) {
   .container {
-    padding: 1rem;
+    padding: 2rem 1.25rem 2.5rem;
   }
 
   .section {
-    padding: 1.5rem;
+    padding: 1.75rem;
   }
 
   .button-group {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .button {
