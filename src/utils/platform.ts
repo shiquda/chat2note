@@ -4,11 +4,13 @@ const HOSTNAME_PLATFORM_MAP: Record<string, string> = {
   'chat.openai.com': 'ChatGPT',
   'chatgpt.com': 'ChatGPT',
   'chat.deepseek.com': 'DeepSeek',
+  'gemini.google.com': 'Gemini',
 };
 
 const SECOND_LEVEL_PLATFORM_MAP: Record<string, string> = {
   openai: 'ChatGPT',
   deepseek: 'DeepSeek',
+  gemini: 'Gemini',
 };
 
 const UNKNOWN_LABEL = 'Unknown';
