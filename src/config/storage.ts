@@ -1,5 +1,6 @@
 import { AppConfig, ConfigValidationResult } from '../types/config'
 import { DEFAULT_CONFIG } from './defaults'
+import { CryptoUtils } from '../utils/crypto'
 import {
   exportConfig as serializeConfig,
   importConfig as deserializeConfig,
@@ -107,7 +108,21 @@ class ConfigStorage {
     const config = await this.getConfig()
     if (!config || !config.notion.enabled) return false
 
-    return !!(config.notion.apiToken && config.notion.databaseId)
+    // 检查数据库ID
+    if (!config.notion.databaseId) return false
+
+    // 检查API token - 如果配置中是加密占位符，则检查实际存储的加密token
+    if (config.notion.apiToken) {
+      return true
+    }
+
+    // 如果配置中的token为空，可能是加密存储的占位符，检查真实的加密token
+    try {
+      const realToken = await CryptoUtils.getApiToken()
+      return !!realToken
+    } catch {
+      return false
+    }
   }
 
   async exportConfig(options: { as?: 'blob' | 'string' } = {}): Promise<Blob | string> {
