@@ -6,6 +6,8 @@ import { NotionService } from '../../src/services/notion';
 import { notificationBoard } from '../../src/services/notification-board';
 import { DEFAULT_CONFIG, NOTION_CONFIG_HELP, EXPORT_CONFIG_HELP, EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults';
 
+const ENCRYPTED_PLACEHOLDER = '***encrypted***';
+
 export default function Options() {
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
   const [loading, setLoading] = useState(true);
@@ -13,6 +15,7 @@ export default function Options() {
   const [testing, setTesting] = useState(false);
   const [activeTab, setActiveTab] = useState<'notion' | 'export'>('notion');
   const [connectionStatus, setConnectionStatus] = useState<'unknown' | 'connected' | 'disconnected'>('unknown');
+  const [hasRealToken, setHasRealToken] = useState(false);
 
   useEffect(() => {
     loadConfig();
@@ -24,6 +27,27 @@ export default function Options() {
       const savedConfig = await configStorage.getConfig();
       if (savedConfig) {
         setConfig(savedConfig);
+      }
+
+      const storedToken = await CryptoUtils.getApiToken();
+      if (storedToken) {
+        setHasRealToken(true);
+        setConfig(prev => ({
+          ...prev,
+          notion: {
+            ...prev.notion,
+            apiToken: storedToken,
+          },
+        }));
+      } else {
+        setHasRealToken(false);
+        setConfig(prev => ({
+          ...prev,
+          notion: {
+            ...prev.notion,
+            apiToken: '',
+          },
+        }));
       }
 
       // Check connection status
@@ -49,17 +73,30 @@ export default function Options() {
         return;
       }
 
-      if (config.notion.enabled && config.notion.apiToken) {
-        await CryptoUtils.storeApiToken(config.notion.apiToken);
+      const apiTokenValue = config.notion.apiToken || '';
+      const isPlaceholderToken = apiTokenValue === ENCRYPTED_PLACEHOLDER;
+
+      if (config.notion.enabled) {
+        if (apiTokenValue && !isPlaceholderToken) {
+          await CryptoUtils.storeApiToken(apiTokenValue);
+          setHasRealToken(true);
+        } else if (!apiTokenValue) {
+          await CryptoUtils.clearApiToken();
+          setHasRealToken(false);
+        } else if (isPlaceholderToken && !hasRealToken) {
+          await CryptoUtils.clearApiToken();
+          setHasRealToken(false);
+        }
       } else {
         await CryptoUtils.clearApiToken();
+        setHasRealToken(false);
       }
 
       const configToSave = {
         ...config,
         notion: {
           ...config.notion,
-          apiToken: config.notion.enabled ? '***encrypted***' : '',
+          apiToken: config.notion.enabled ? ENCRYPTED_PLACEHOLDER : '',
         },
       };
 
@@ -137,6 +174,7 @@ export default function Options() {
       await configStorage.resetConfig();
       await CryptoUtils.clearApiToken();
       setConfig(DEFAULT_CONFIG);
+      setHasRealToken(false);
       setConnectionStatus('disconnected');
       resetNotice.success('Settings have been reset');
     } catch (error) {
