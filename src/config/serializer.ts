@@ -1,5 +1,6 @@
 import { AppConfig } from '../types/config'
 import { DEFAULT_CONFIG } from './defaults'
+import { APP_VERSION } from '../utils/version'
 
 export interface ConfigExportPackage {
   schemaVersion: number
@@ -106,11 +107,11 @@ export function createExportPackage(config: AppConfig): ConfigExportPackage {
 
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
-    appVersion: DEFAULT_CONFIG.version,
+    appVersion: APP_VERSION,
     exportedAt: new Date().toISOString(),
     data: {
       ...migrated,
-      version: DEFAULT_CONFIG.version,
+      version: APP_VERSION,
     },
   }
 }

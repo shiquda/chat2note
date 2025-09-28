@@ -12,6 +12,7 @@ import {
   EXPORT_TARGETS,
   EXPORT_FORMATS,
 } from '../../src/config/defaults'
+import { APP_VERSION } from '../../src/utils/version'
 
 const ENCRYPTED_PLACEHOLDER = '***encrypted***'
 
@@ -571,7 +572,7 @@ export default function Options() {
       </div>
 
       <div className="version-info">
-        <p>Chat2Note v{DEFAULT_CONFIG.version}</p>
+        <p>Chat2Note v{APP_VERSION}</p>
       </div>
     </div>
   )

@@ -1,7 +1,8 @@
 import { AppConfig } from '../types/config';
+import { APP_VERSION } from '../utils/version';
 
 export const DEFAULT_CONFIG: AppConfig = {
-  version: '1.0.0',
+  version: APP_VERSION,
   notion: {
     apiToken: '',
     databaseId: '',
