@@ -8,6 +8,7 @@ export interface ExportConfig {
   defaultFormat: 'markdown' | 'json' | 'txt'
   defaultTarget: 'local' | 'notion' | 'clipboard'
   includeMetadata: boolean
+  defaultScope: 'all' | 'selected'
   fileNameTemplate: string
 }
 

@@ -1,4 +1,5 @@
 import { ParserRegistry } from '../src/content-scripts/parsers/registry'
+import { IChatParser } from '../src/content-scripts/parsers/interface'
 import { notificationBoard } from '../src/services/notification-board'
 import { DEFAULT_CONFIG } from '../src/config/defaults'
 import { EXPORT_TARGETS, type ExportTargetDefinition } from '../src/config/ui-constants'
@@ -20,6 +21,7 @@ const FALLBACK_EXPORT_OPTIONS: ExportOptions = {
   format: 'markdown',
   target: 'local',
   includeMetadata: true,
+  scope: 'all',
 }
 
 const DEFAULT_STYLE_ID = 'chat2note-export-style'
@@ -44,10 +46,15 @@ const fetchDefaultExportOptions = async (): Promise<ExportOptions> => {
           ? response.result.includeMetadata
           : FALLBACK_EXPORT_OPTIONS.includeMetadata
 
+      const scope =
+        (response.result.scope as ExportOptions['scope'] | undefined) ??
+        FALLBACK_EXPORT_OPTIONS.scope
+
       return {
         format,
         target,
         includeMetadata,
+        scope,
       }
     }
   } catch (error) {
@@ -55,6 +62,259 @@ const fetchDefaultExportOptions = async (): Promise<ExportOptions> => {
   }
 
   return { ...FALLBACK_EXPORT_OPTIONS }
+}
+
+type SelectionChangeHandler = (selectedCount: number) => void
+
+interface ContainerMeta {
+  wrapper: HTMLElement
+  checkbox: HTMLInputElement
+  cleanup: Array<() => void>
+}
+
+class MessageSelectionManager {
+  private parser: IChatParser
+  private containers: Element[] = []
+  private containerMeta = new Map<Element, ContainerMeta>()
+  private selectedContainers = new Set<Element>()
+  private scope: ExportOptions['scope'] = 'all'
+  private selectionChangeHandlers = new Set<SelectionChangeHandler>()
+
+  constructor(parser: IChatParser) {
+    this.parser = parser
+    this.syncContainers()
+  }
+
+  setScope(scope: ExportOptions['scope'] = 'all'): void {
+    const nextScope = scope ?? 'all'
+    if (this.scope === nextScope) {
+      this.updateSelectorVisibility()
+      return
+    }
+
+    this.scope = nextScope
+
+    if (this.scope === 'all') {
+      this.clearSelection()
+    }
+
+    this.updateSelectorVisibility()
+  }
+
+  getScope(): ExportOptions['scope'] {
+    return this.scope ?? 'all'
+  }
+
+  syncContainers(): void {
+    const containers = this.parser.getMessageContainers() ?? []
+    const nextContainers = Array.from(containers)
+    const nextSet = new Set(nextContainers)
+
+    for (const [container, meta] of this.containerMeta.entries()) {
+      if (!nextSet.has(container)) {
+        this.detachContainer(container, meta)
+        this.selectedContainers.delete(container)
+        this.containerMeta.delete(container)
+      }
+    }
+
+    nextContainers.forEach((container, index) => {
+      this.attachContainer(container, index)
+    })
+
+    this.containers = nextContainers
+    this.updateSelectorVisibility()
+  }
+
+  clearSelection(): void {
+    if (!this.selectedContainers.size) {
+      this.emitSelectionChange()
+      return
+    }
+
+    for (const container of Array.from(this.selectedContainers)) {
+      this.updateContainerSelection(container, false)
+    }
+
+    this.emitSelectionChange()
+  }
+
+  hasSelection(): boolean {
+    return this.selectedContainers.size > 0
+  }
+
+  getSelectedCount(): number {
+    return this.selectedContainers.size
+  }
+
+  onSelectionChange(handler: SelectionChangeHandler): () => void {
+    this.selectionChangeHandlers.add(handler)
+    handler(this.getSelectedCount())
+    return () => {
+      this.selectionChangeHandlers.delete(handler)
+    }
+  }
+
+  filterConversation(conversation: ChatConversation): ChatConversation {
+    if ((this.scope ?? 'all') !== 'selected') {
+      return conversation
+    }
+
+    this.syncContainers()
+
+    const selectedMessageIndices = new Set<number>()
+    for (const container of this.selectedContainers) {
+      const indexAttr = container.getAttribute?.('data-chat2note-message-index')
+      if (!indexAttr) continue
+      const parsed = Number.parseInt(indexAttr, 10)
+      if (!Number.isNaN(parsed)) {
+        selectedMessageIndices.add(parsed)
+      }
+    }
+
+    if (!selectedMessageIndices.size) {
+      return { ...conversation, messages: [] }
+    }
+
+    const filteredMessages = conversation.messages.filter((_, index) =>
+      selectedMessageIndices.has(index)
+    )
+
+    return { ...conversation, messages: filteredMessages }
+  }
+
+  destroy(): void {
+    for (const [container, meta] of this.containerMeta.entries()) {
+      this.detachContainer(container, meta)
+    }
+    this.containerMeta.clear()
+    this.selectedContainers.clear()
+    this.containers = []
+    this.selectionChangeHandlers.clear()
+  }
+
+  private attachContainer(container: Element, index: number): void {
+    if (!(container instanceof HTMLElement)) {
+      return
+    }
+
+    let meta = this.containerMeta.get(container)
+    if (!meta) {
+      container.classList.add('chat2note-message-selectable')
+      const wrapper = document.createElement('label')
+      wrapper.className = 'chat2note-selection-toggle'
+      wrapper.setAttribute('data-chat2note-selector', 'true')
+
+      const checkbox = document.createElement('input')
+      checkbox.type = 'checkbox'
+      checkbox.className = 'chat2note-selection-checkbox'
+      checkbox.tabIndex = -1
+
+      const stopPropagation = (event: Event) => {
+        event.stopPropagation()
+      }
+
+      const handleChange = () => {
+        this.updateContainerSelection(container, checkbox.checked, false)
+        this.emitSelectionChange()
+      }
+
+      wrapper.addEventListener('click', stopPropagation)
+      checkbox.addEventListener('click', stopPropagation)
+      checkbox.addEventListener('change', handleChange)
+
+      wrapper.appendChild(checkbox)
+      container.insertAdjacentElement('afterbegin', wrapper)
+
+      meta = {
+        wrapper,
+        checkbox,
+        cleanup: [
+          () => wrapper.removeEventListener('click', stopPropagation),
+          () => checkbox.removeEventListener('click', stopPropagation),
+          () => checkbox.removeEventListener('change', handleChange),
+        ],
+      }
+      this.containerMeta.set(container, meta)
+    }
+
+    container.setAttribute('data-chat2note-container-index', index.toString())
+
+    const isSelected = this.selectedContainers.has(container)
+    this.updateContainerSelection(container, isSelected)
+  }
+
+  private detachContainer(container: Element, meta: ContainerMeta): void {
+    if (container instanceof HTMLElement) {
+      container.classList.remove(
+        'chat2note-message-selectable',
+        'chat2note-selection-enabled',
+        'chat2note-message-selected'
+      )
+      container.removeAttribute('data-chat2note-container-index')
+    }
+
+    meta.cleanup.forEach(cleanup => {
+      try {
+        cleanup()
+      } catch (error) {
+        console.warn('Chat2Note: Failed to cleanup selection listener', error)
+      }
+    })
+
+    meta.wrapper.remove()
+  }
+
+  private updateContainerSelection(
+    container: Element,
+    selected: boolean,
+    syncCheckbox = true
+  ): void {
+    if (selected) {
+      this.selectedContainers.add(container)
+    } else {
+      this.selectedContainers.delete(container)
+    }
+
+    if (container instanceof HTMLElement) {
+      container.classList.toggle('chat2note-message-selected', selected)
+    }
+
+    if (!syncCheckbox) {
+      return
+    }
+
+    const meta = this.containerMeta.get(container)
+    if (meta) {
+      meta.checkbox.checked = selected
+    }
+  }
+
+  private updateSelectorVisibility(): void {
+    const showSelectors = (this.scope ?? 'all') === 'selected'
+    for (const [container, meta] of this.containerMeta.entries()) {
+      if (container instanceof HTMLElement) {
+        container.classList.toggle('chat2note-selection-enabled', showSelectors)
+      }
+
+      meta.wrapper.classList.toggle('chat2note-selection-toggle-visible', showSelectors)
+      meta.checkbox.tabIndex = showSelectors ? 0 : -1
+      if (!showSelectors) {
+        meta.checkbox.checked = this.selectedContainers.has(container)
+      }
+    }
+  }
+
+  private emitSelectionChange(): void {
+    const count = this.getSelectedCount()
+    for (const handler of this.selectionChangeHandlers) {
+      try {
+        handler(count)
+      } catch (error) {
+        console.warn('Chat2Note: Selection change handler failed', error)
+      }
+    }
+  }
 }
 
 export default defineContentScript({
@@ -106,11 +366,24 @@ export default defineContentScript({
         return
       }
 
-      const siteName = ParserRegistry.getCurrentSiteName()
+      const parser = ParserRegistry.getCurrentParser()
+      if (!parser) {
+        console.warn('Chat2Note: Unable to resolve parser for supported page')
+        cleanup()
+        return
+      }
+
+      const siteName = parser.getSiteName()
       console.log(`Chat2Note: Detected ${siteName} page`)
 
       const defaultExportOptions = await fetchDefaultExportOptions()
       const cachedDefaultOptions: ExportOptions = { ...defaultExportOptions }
+      cachedDefaultOptions.scope = cachedDefaultOptions.scope ?? 'all'
+      let currentScope: ExportOptions['scope'] = cachedDefaultOptions.scope ?? 'all'
+
+      const selectionManager = new MessageSelectionManager(parser)
+      selectionManager.setScope(currentScope)
+      registerCleanup(() => selectionManager.destroy())
 
       const styleContent = `
 #${CONTAINER_ID} {
@@ -220,6 +493,104 @@ export default defineContentScript({
 
 #${CONTAINER_ID} .chat2note-option-label {
   font-size: 0.95rem;
+}
+
+#${CONTAINER_ID} .chat2note-scope-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 4px 0;
+}
+
+#${CONTAINER_ID} .chat2note-scope-button {
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: rgba(59, 130, 246, 0.12);
+  color: #bfdbfe;
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#${CONTAINER_ID} .chat2note-scope-button:hover,
+#${CONTAINER_ID} .chat2note-scope-button:focus-visible {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(96, 165, 250, 0.65);
+}
+
+#${CONTAINER_ID} .chat2note-scope-button-active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.55), rgba(16, 185, 129, 0.55));
+  border-color: rgba(16, 185, 129, 0.9);
+  color: #ecfeff;
+}
+
+#${CONTAINER_ID} .chat2note-clear-selection {
+  margin-top: 6px;
+  width: 100%;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.58);
+  color: rgba(226, 232, 240, 0.86);
+  font-size: 0.78rem;
+  padding: 6px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+#${CONTAINER_ID} .chat2note-clear-selection:not(:disabled):hover,
+#${CONTAINER_ID} .chat2note-clear-selection:not(:disabled):focus-visible {
+  background: rgba(30, 64, 175, 0.38);
+  border-color: rgba(96, 165, 250, 0.65);
+  color: #f8fafc;
+}
+
+#${CONTAINER_ID} .chat2note-clear-selection:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#${CONTAINER_ID} .chat2note-clear-selection:disabled:hover {
+  background: rgba(15, 23, 42, 0.58);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.chat2note-message-selectable {
+  position: relative;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.chat2note-message-selectable.chat2note-selection-enabled:hover {
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.28);
+}
+
+.chat2note-message-selected {
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.65) !important;
+  border-radius: 12px;
+}
+
+.chat2note-selection-toggle {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.82);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+  z-index: 2147483646;
+}
+
+.chat2note-selection-toggle-visible {
+  display: flex;
+}
+
+.chat2note-selection-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: #10b981;
+  cursor: pointer;
 }
 
 #${CONTAINER_ID} .chat2note-sr-only {
@@ -335,29 +706,140 @@ export default defineContentScript({
         conversation: ChatConversation | null
         error?: string
       }> => {
-        const parser = ParserRegistry.getCurrentParser()
-        if (!parser) {
-          const errorMessage = 'No parser available for ' + siteName
+        try {
+          const conversation = await parser.extractConversation()
+          if (!conversation) {
+            const errorMessage = 'No conversation found on ' + siteName + ' page'
+            notificationBoard.error(errorMessage)
+            return { conversation: null, error: errorMessage }
+          }
+
+          return { conversation }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Unknown error'
+          const errorMessage = 'Failed to extract conversation: ' + message
           notificationBoard.error(errorMessage)
           return { conversation: null, error: errorMessage }
         }
-
-        const conversation = await parser.extractConversation()
-        if (!conversation) {
-          const errorMessage = 'No conversation found on ' + siteName + ' page'
-          notificationBoard.error(errorMessage)
-          return { conversation: null, error: errorMessage }
-        }
-
-        return { conversation }
       }
 
-      const requestExport = async (
-        conversation: ChatConversation,
+      const sendExportRequest = async (conversation: ChatConversation, options: ExportOptions) => {
+        return chrome.runtime.sendMessage({
+          type: 'EXPORT_CONVERSATION',
+          data: conversation,
+          options,
+          site: siteName,
+        })
+      }
+
+      const scopeToggleGroup = document.createElement('div')
+      scopeToggleGroup.className = 'chat2note-scope-group'
+
+      const scopeButtons: Record<'all' | 'selected', HTMLButtonElement> = {
+        all: document.createElement('button'),
+        selected: document.createElement('button'),
+      }
+
+      const createScopeButton = (
+        scope: ExportOptions['scope'],
+        label: string
+      ): HTMLButtonElement => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'chat2note-scope-button'
+        button.textContent = label
+        button.addEventListener('click', event => {
+          event.preventDefault()
+          if (currentScope === scope) {
+            return
+          }
+          currentScope = scope ?? 'all'
+          selectionManager.setScope(currentScope)
+          selectionManager.syncContainers()
+          updateScopeButtons()
+          updateClearSelectionState()
+        })
+        return button
+      }
+
+      scopeButtons.all = createScopeButton('all', '整段导出')
+      scopeButtons.selected = createScopeButton('selected', '仅导出所选')
+
+      scopeToggleGroup.appendChild(scopeButtons.all)
+      scopeToggleGroup.appendChild(scopeButtons.selected)
+
+      const clearSelectionButton = document.createElement('button')
+      clearSelectionButton.type = 'button'
+      clearSelectionButton.className = 'chat2note-clear-selection'
+      clearSelectionButton.textContent = '清空选择'
+      clearSelectionButton.addEventListener('click', event => {
+        event.preventDefault()
+        selectionManager.clearSelection()
+        updateClearSelectionState()
+      })
+
+      optionsPanel.appendChild(scopeToggleGroup)
+      optionsPanel.appendChild(clearSelectionButton)
+
+      const updateScopeButtons = () => {
+        ;(['all', 'selected'] as const).forEach(scope => {
+          const button = scopeButtons[scope]
+          button.classList.toggle('chat2note-scope-button-active', currentScope === scope)
+        })
+      }
+
+      const updateClearSelectionState = () => {
+        clearSelectionButton.disabled =
+          currentScope !== 'selected' || !selectionManager.hasSelection()
+      }
+
+      const detachSelectionChange = selectionManager.onSelectionChange(() => {
+        updateClearSelectionState()
+      })
+      registerCleanup(detachSelectionChange)
+
+      updateScopeButtons()
+      updateClearSelectionState()
+
+      const prepareExportPayload = async (
         overrides?: Partial<ExportOptions>
-      ) => {
+      ): Promise<
+        | {
+            payload: { conversation: ChatConversation; options: ExportOptions }
+            error?: undefined
+          }
+        | { payload?: undefined; error: string }
+      > => {
+        const resolvedScope = overrides?.scope ?? currentScope
+        selectionManager.setScope(resolvedScope)
+        selectionManager.syncContainers()
+        currentScope = resolvedScope ?? 'all'
+        updateScopeButtons()
+        updateClearSelectionState()
+
+        const { conversation, error } = await getConversation()
+        if (!conversation) {
+          return { error: error ?? 'No conversation available' }
+        }
+
+        let conversationToExport = conversation
+        if (resolvedScope === 'selected') {
+          if (!selectionManager.hasSelection()) {
+            const message = '请选择至少一条消息后再导出'
+            notificationBoard.info(message)
+            return { error: message }
+          }
+          conversationToExport = selectionManager.filterConversation(conversation)
+          if (!conversationToExport.messages.length) {
+            const message = '选中的消息无法导出，请重新选择'
+            notificationBoard.error(message)
+            return { error: message }
+          }
+        }
+
         const resolvedOptions: ExportOptions = {
           ...cachedDefaultOptions,
+          scope: resolvedScope,
           ...overrides,
         }
 
@@ -365,19 +847,26 @@ export default defineContentScript({
           resolvedOptions.includeMetadata = cachedDefaultOptions.includeMetadata ?? true
         }
 
-        return chrome.runtime.sendMessage({
-          type: 'EXPORT_CONVERSATION',
-          data: conversation,
-          options: resolvedOptions,
-          site: siteName,
-        })
+        currentScope = resolvedOptions.scope ?? 'all'
+        cachedDefaultOptions.scope = currentScope
+        updateScopeButtons()
+        updateClearSelectionState()
+
+        return {
+          payload: {
+            conversation: conversationToExport,
+            options: resolvedOptions,
+          },
+        }
       }
 
       const runExportFlow = async (overrides?: Partial<ExportOptions>) => {
-        const { conversation } = await getConversation()
-        if (!conversation) {
+        const preparation = await prepareExportPayload(overrides)
+        if (!preparation?.payload) {
           return
         }
+
+        const { conversation, options } = preparation.payload
 
         console.log('[' + siteName + '] Extracted conversation:', conversation)
         const progressNotice = notificationBoard.progress(
@@ -385,7 +874,7 @@ export default defineContentScript({
         )
 
         try {
-          const response = await requestExport(conversation, overrides)
+          const response = await sendExportRequest(conversation, options)
 
           if (response?.success) {
             const message = response.result?.message ?? 'Conversation exported successfully'
@@ -544,14 +1033,16 @@ export default defineContentScript({
         sendResponse: (response: any) => void
       ) => {
         const handleRequest = async (overrides?: Partial<ExportOptions>) => {
-          const { conversation, error } = await getConversation()
-          if (!conversation) {
-            sendResponse({ success: false, error: error ?? 'No conversation available' })
-            return
-          }
-
           try {
-            const response = await requestExport(conversation, overrides)
+            const preparation = await prepareExportPayload(overrides)
+            if (!preparation?.payload) {
+              const errorMessage = preparation?.error ?? 'Export aborted'
+              sendResponse({ success: false, result: { success: false, error: errorMessage } })
+              return
+            }
+
+            const { conversation, options } = preparation.payload
+            const response = await sendExportRequest(conversation, options)
             sendResponse(response)
           } catch (err) {
             const messageText = err instanceof Error ? err.message : 'Unknown error'

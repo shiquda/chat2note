@@ -24,6 +24,7 @@ export const CURRENT_SCHEMA_VERSION = 1
 
 const allowedFormats: AppConfig['export']['defaultFormat'][] = ['markdown', 'json', 'txt']
 const allowedTargets: AppConfig['export']['defaultTarget'][] = ['local', 'notion', 'clipboard']
+const allowedScopes: AppConfig['export']['defaultScope'][] = ['all', 'selected']
 const allowedThemes: AppConfig['appearance']['theme'][] = ['dark', 'light', 'system']
 
 function normalizeString(value: unknown): string {
@@ -67,6 +68,9 @@ export function migrateConfig(stored: any): AppConfig {
   const targetCandidate = normalizeString(
     exportSource.defaultTarget ?? stored.defaultExportTarget
   ).toLowerCase()
+  const scopeCandidate = normalizeString(
+    exportSource.defaultScope ?? stored.defaultScope ?? stored.exportScope
+  ).toLowerCase()
 
   const themeCandidate = normalizeString(
     appearanceSource.theme ?? stored.themePreference ?? stored.theme
@@ -90,6 +94,9 @@ export function migrateConfig(stored: any): AppConfig {
         exportSource.includeMetadata ?? stored.includeMetadata,
         DEFAULT_CONFIG.export.includeMetadata
       ),
+      defaultScope: allowedScopes.includes(scopeCandidate as any)
+        ? (scopeCandidate as AppConfig['export']['defaultScope'])
+        : DEFAULT_CONFIG.export.defaultScope,
       fileNameTemplate:
         normalizeString(
           exportSource.fileNameTemplate ?? stored.fileNameTemplate ?? stored.exportFileNameTemplate

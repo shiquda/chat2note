@@ -103,6 +103,10 @@ class ConfigStorage {
       errors.push('Invalid default export target')
     }
 
+    if (!['all', 'selected'].includes(config.export.defaultScope)) {
+      errors.push('Invalid default export scope')
+    }
+
     if (!['dark', 'light', 'system'].includes(config.appearance.theme)) {
       errors.push('Invalid theme preference')
     }

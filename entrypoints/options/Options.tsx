@@ -590,6 +590,24 @@ export default function Options() {
           </div>
 
           <div className="form-group">
+            <label htmlFor="default-scope">{EXPORT_CONFIG_HELP.defaultScope.label}</label>
+            <p className="description">{EXPORT_CONFIG_HELP.defaultScope.description}</p>
+            <select
+              id="default-scope"
+              className="form-control"
+              value={config.export.defaultScope ?? 'all'}
+              onChange={e =>
+                updateExportConfig({
+                  defaultScope: e.target.value as AppConfig['export']['defaultScope'],
+                })
+              }
+            >
+              <option value="all">Entire conversation</option>
+              <option value="selected">Only selected messages</option>
+            </select>
+          </div>
+
+          <div className="form-group">
             <div className="checkbox-group">
               <input
                 type="checkbox"

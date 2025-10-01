@@ -75,6 +75,11 @@ export const EXPORT_CONFIG_HELP = {
     label: 'Include metadata',
     description: 'Include source URL and export timestamps in exported files',
   },
+  defaultScope: {
+    label: 'Default export scope',
+    description:
+      'Choose whether to export entire conversations or only selected messages by default',
+  },
   fileNameTemplate: {
     label: 'File name template',
     description: 'Supports variables: {{title}}, {{date}}, {{time}}, {{timestamp}}',

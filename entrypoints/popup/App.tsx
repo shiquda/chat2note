@@ -32,6 +32,7 @@ function App() {
     format: DEFAULT_CONFIG.export.defaultFormat,
     target: DEFAULT_CONFIG.export.defaultTarget,
     includeMetadata: DEFAULT_CONFIG.export.includeMetadata,
+    scope: DEFAULT_CONFIG.export.defaultScope,
   })
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [themePreference, setThemePreference] = useState<AppConfig['appearance']['theme']>(
@@ -89,6 +90,7 @@ function App() {
           format: config.export.defaultFormat,
           target: config.export.defaultTarget,
           includeMetadata: config.export.includeMetadata,
+          scope: config.export.defaultScope ?? 'all',
         })
         setThemePreference(config.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme)
       }
@@ -201,6 +203,20 @@ function App() {
                       {format.label} (.{format.extension})
                     </option>
                   ))}
+                </select>
+              </div>
+
+              <div className="option-group">
+                <label>Export scope:</label>
+                <select
+                  value={exportOptions.scope ?? 'all'}
+                  onChange={e =>
+                    updateExportOption('scope', e.target.value as ExportOptions['scope'])
+                  }
+                  disabled={exporting}
+                >
+                  <option value="all">Entire conversation</option>
+                  <option value="selected">Only selected messages</option>
                 </select>
               </div>
 

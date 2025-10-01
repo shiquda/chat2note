@@ -313,6 +313,7 @@ export class ExportService {
         format: 'markdown',
         target: 'local',
         includeMetadata: true,
+        scope: 'all',
       }
     }
 
@@ -320,6 +321,7 @@ export class ExportService {
       format: config.export.defaultFormat,
       target: config.export.defaultTarget,
       includeMetadata: config.export.includeMetadata,
+      scope: config.export.defaultScope ?? 'all',
     }
   }
 
@@ -329,11 +331,14 @@ export class ExportService {
   validateExportOptions(options: ExportOptions): boolean {
     const validFormats = ['markdown', 'json', 'txt']
     const validTargets = ['local', 'notion', 'clipboard']
+    const validScopes = ['all', 'selected']
 
     return (
       validFormats.includes(options.format) &&
       validTargets.includes(options.target) &&
-      typeof options.includeMetadata === 'boolean'
+      (typeof options.includeMetadata === 'boolean' ||
+        typeof options.includeMetadata === 'undefined') &&
+      validScopes.includes((options.scope ?? 'all') as string)
     )
   }
 }
