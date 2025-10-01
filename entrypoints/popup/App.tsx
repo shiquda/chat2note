@@ -10,9 +10,17 @@ import {
   Share,
 } from 'lucide-react'
 import { ExportOptions } from '../../src/types/export'
-import { configStorage } from '../../src/config/storage'
-import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/ui-constants'
+import type { AppConfig } from '../../src/types/config'
+import { configStorage, CONFIG_STORAGE_KEY } from '../../src/config/storage'
+import { DEFAULT_CONFIG } from '../../src/config/defaults'
+import {
+  EXPORT_TARGETS,
+  EXPORT_FORMATS,
+  type ExportTargetDefinition,
+} from '../../src/config/ui-constants'
 import { notificationBoard } from '../../src/services/notification-board'
+import { migrateConfig } from '../../src/config/serializer'
+import { applyThemePreference } from '../../src/utils/theme'
 import './App.css'
 
 const SUPPORTED_HOST_SNIPPETS = ['chat.openai.com', 'chatgpt.com', 'claude.ai', 'chat.deepseek.com']
@@ -21,15 +29,49 @@ function App() {
   const [isActiveTab, setIsActiveTab] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportOptions, setExportOptions] = useState<ExportOptions>({
-    format: 'markdown',
-    target: 'local',
-    includeMetadata: true,
+    format: DEFAULT_CONFIG.export.defaultFormat,
+    target: DEFAULT_CONFIG.export.defaultTarget,
+    includeMetadata: DEFAULT_CONFIG.export.includeMetadata,
   })
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [themePreference, setThemePreference] = useState<AppConfig['appearance']['theme']>(
+    DEFAULT_CONFIG.appearance.theme
+  )
 
   useEffect(() => {
     checkActiveTab()
     loadDefaultOptions()
+  }, [])
+
+  useEffect(() => {
+    const cleanup = applyThemePreference(themePreference)
+    return cleanup
+  }, [themePreference])
+
+  useEffect(() => {
+    const handleStorageChange = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      areaName: string
+    ) => {
+      if (areaName !== 'sync') return
+      const updated = changes[CONFIG_STORAGE_KEY]?.newValue
+      if (!updated) return
+
+      try {
+        const nextConfig = migrateConfig(updated)
+        setThemePreference(nextConfig.appearance.theme)
+        setExportOptions({
+          format: nextConfig.export.defaultFormat,
+          target: nextConfig.export.defaultTarget,
+          includeMetadata: nextConfig.export.includeMetadata,
+        })
+      } catch (error) {
+        console.error('Error applying updated configuration:', error)
+      }
+    }
+
+    chrome.storage.onChanged.addListener(handleStorageChange)
+    return () => chrome.storage.onChanged.removeListener(handleStorageChange)
   }, [])
 
   const checkActiveTab = async () => {
@@ -48,6 +90,7 @@ function App() {
           target: config.export.defaultTarget,
           includeMetadata: config.export.includeMetadata,
         })
+        setThemePreference(config.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme)
       }
     } catch (error) {
       console.error('Error loading default options:', error)
@@ -73,9 +116,12 @@ function App() {
 
       if (response?.success) {
         const targetLabel =
-          EXPORT_TARGETS.find(t => t.type === exportOptions.target)?.label ?? exportOptions.target
+          EXPORT_TARGETS.find((t: ExportTargetDefinition) => t.type === exportOptions.target)
+            ?.label ?? exportOptions.target
         const formatLabel =
-          EXPORT_FORMATS.find(f => f.type === exportOptions.format)?.label ?? exportOptions.format
+          EXPORT_FORMATS.find(
+            (f: (typeof EXPORT_FORMATS)[number]) => f.type === exportOptions.format
+          )?.label ?? exportOptions.format
         const message =
           response.result?.message ?? 'Exported to ' + targetLabel + ' (' + formatLabel + ')'
         const linkOptions = response.result?.pageUrl
@@ -133,7 +179,7 @@ function App() {
                   }
                   disabled={exporting}
                 >
-                  {EXPORT_TARGETS.map(target => (
+                  {EXPORT_TARGETS.map((target: ExportTargetDefinition) => (
                     <option key={target.type} value={target.type}>
                       {target.label}
                     </option>
@@ -150,7 +196,7 @@ function App() {
                   }
                   disabled={exporting}
                 >
-                  {EXPORT_FORMATS.map(format => (
+                  {EXPORT_FORMATS.map((format: (typeof EXPORT_FORMATS)[number]) => (
                     <option key={format.type} value={format.type}>
                       {format.label} (.{format.extension})
                     </option>

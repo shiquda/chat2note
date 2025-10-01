@@ -1,11 +1,16 @@
 export {}
 
-type ChromeApi = typeof chrome;
+type ChromeApi = typeof chrome
 
 declare global {
-  var browser: ChromeApi | undefined;
+  var browser: ChromeApi | undefined
 
   interface Window {
-    browser?: ChromeApi;
+    browser?: ChromeApi
   }
+}
+
+declare module '*.css?inline' {
+  const content: string
+  export default content
 }

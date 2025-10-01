@@ -16,4 +16,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     includeMetadata: true,
     fileNameTemplate: '{{title}}_{{date}}',
   },
+  appearance: {
+    theme: 'system',
+  },
 }

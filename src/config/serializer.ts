@@ -24,6 +24,7 @@ export const CURRENT_SCHEMA_VERSION = 1
 
 const allowedFormats: AppConfig['export']['defaultFormat'][] = ['markdown', 'json', 'txt']
 const allowedTargets: AppConfig['export']['defaultTarget'][] = ['local', 'notion', 'clipboard']
+const allowedThemes: AppConfig['appearance']['theme'][] = ['dark', 'light', 'system']
 
 function normalizeString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -38,6 +39,7 @@ export function migrateConfig(stored: any): AppConfig {
     version: DEFAULT_CONFIG.version,
     notion: { ...DEFAULT_CONFIG.notion },
     export: { ...DEFAULT_CONFIG.export },
+    appearance: { ...DEFAULT_CONFIG.appearance },
   }
 
   if (!stored || typeof stored !== 'object') {
@@ -46,6 +48,7 @@ export function migrateConfig(stored: any): AppConfig {
 
   const notionSource = stored.notion ?? stored.notionConfig ?? {}
   const exportSource = stored.export ?? stored.exportConfig ?? {}
+  const appearanceSource = stored.appearance ?? stored.appearanceConfig ?? {}
 
   const notionApiToken = normalizeString(
     notionSource.apiToken ?? stored.notionToken ?? stored.apiToken
@@ -63,6 +66,10 @@ export function migrateConfig(stored: any): AppConfig {
   ).toLowerCase()
   const targetCandidate = normalizeString(
     exportSource.defaultTarget ?? stored.defaultExportTarget
+  ).toLowerCase()
+
+  const themeCandidate = normalizeString(
+    appearanceSource.theme ?? stored.themePreference ?? stored.theme
   ).toLowerCase()
 
   const migratedConfig: AppConfig = {
@@ -88,6 +95,11 @@ export function migrateConfig(stored: any): AppConfig {
           exportSource.fileNameTemplate ?? stored.fileNameTemplate ?? stored.exportFileNameTemplate
         ) || DEFAULT_CONFIG.export.fileNameTemplate,
     },
+    appearance: {
+      theme: allowedThemes.includes(themeCandidate as any)
+        ? (themeCandidate as AppConfig['appearance']['theme'])
+        : DEFAULT_CONFIG.appearance.theme,
+    },
   }
 
   if (typeof stored.version === 'string' && stored.version) {
@@ -99,6 +111,7 @@ export function migrateConfig(stored: any): AppConfig {
     ...migratedConfig,
     notion: { ...base.notion, ...migratedConfig.notion },
     export: { ...base.export, ...migratedConfig.export },
+    appearance: { ...base.appearance, ...migratedConfig.appearance },
   }
 }
 

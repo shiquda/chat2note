@@ -1,8 +1,12 @@
 import { ParserRegistry } from '../src/content-scripts/parsers/registry'
 import { notificationBoard } from '../src/services/notification-board'
-import { EXPORT_TARGETS } from '../src/config/ui-constants'
+import { DEFAULT_CONFIG } from '../src/config/defaults'
+import { EXPORT_TARGETS, type ExportTargetDefinition } from '../src/config/ui-constants'
 import { ExportOptions } from '../src/types/export'
 import { ChatConversation } from '../src/types/chat'
+import { configStorage, CONFIG_STORAGE_KEY } from '../src/config/storage'
+import { migrateConfig } from '../src/config/serializer'
+import { applyThemePreference, applyThemeTokens } from '../src/utils/theme'
 
 type CleanupHandle = () => void
 
@@ -119,6 +123,7 @@ export default defineContentScript({
   align-items: flex-end;
   gap: 8px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--text-primary);
 }
 
 #${CONTAINER_ID} button {
@@ -135,25 +140,26 @@ export default defineContentScript({
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0ea5e9, #10b981);
-  color: #ffffff;
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 30px rgba(15, 118, 110, 0.35);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 12px 30px var(--shadow-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   position: relative;
+  border: 1px solid var(--border-strong);
 }
 
 #${CONTAINER_ID} .chat2note-main-button:hover,
 #${CONTAINER_ID} .chat2note-main-button:focus-visible {
   transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 16px 32px rgba(14, 165, 233, 0.4);
+  box-shadow: 0 16px 32px var(--shadow-strong);
 }
 
 #${CONTAINER_ID} .chat2note-main-button:active {
   transform: translateY(1px) scale(0.98);
-  box-shadow: 0 10px 20px rgba(15, 118, 110, 0.3);
+  box-shadow: 0 10px 20px var(--shadow-soft);
 }
 
 #${CONTAINER_ID} .chat2note-main-svg {
@@ -162,8 +168,8 @@ export default defineContentScript({
 }
 
 #${CONTAINER_ID} .chat2note-options-panel {
-  background: rgba(17, 24, 39, 0.92);
-  color: #f9fafb;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   border-radius: 14px;
   padding: 10px 8px;
   display: flex;
@@ -174,7 +180,9 @@ export default defineContentScript({
   transform: translateY(10px) scale(0.95);
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  box-shadow: 0 15px 35px rgba(15, 23, 42, 0.45);
+  box-shadow: 0 15px 35px var(--shadow-soft);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(6px);
 }
 
 #${CONTAINER_ID}.chat2note-open .chat2note-options-panel {
@@ -189,15 +197,16 @@ export default defineContentScript({
   gap: 8px;
   border-radius: 10px;
   padding: 8px 12px;
-  color: inherit;
+  color: var(--text-secondary);
   background: transparent;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
 }
 
 #${CONTAINER_ID} .chat2note-option-button:hover,
 #${CONTAINER_ID} .chat2note-option-button:focus-visible {
-  background: rgba(59, 130, 246, 0.25);
+  background: var(--interactive-hover);
   transform: translateX(-2px);
+  color: var(--text-primary);
 }
 
 #${CONTAINER_ID} .chat2note-option-button:active {
@@ -254,6 +263,41 @@ export default defineContentScript({
       container.className = 'chat2note-export'
       container.setAttribute('role', 'region')
       container.setAttribute('aria-label', `Chat2Note export controls for ${siteName}`)
+
+      const storedConfig = await configStorage.getConfig()
+      const themePreference = storedConfig?.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme
+      let disposeTheme = applyThemePreference(themePreference, container, {
+        onResolved: resolved => {
+          applyThemeTokens(container, resolved)
+          container.style.colorScheme = resolved
+        },
+      })
+      registerCleanup(() => disposeTheme())
+
+      const handleThemeStorageChange = (
+        changes: { [key: string]: chrome.storage.StorageChange },
+        areaName: string
+      ) => {
+        if (areaName !== 'sync') return
+        const updated = changes[CONFIG_STORAGE_KEY]?.newValue
+        if (!updated) return
+
+        try {
+          const migrated = migrateConfig(updated)
+          disposeTheme()
+          disposeTheme = applyThemePreference(migrated.appearance.theme, container, {
+            onResolved: resolved => {
+              applyThemeTokens(container, resolved)
+              container.style.colorScheme = resolved
+            },
+          })
+        } catch (error) {
+          console.error('Chat2Note: failed to apply updated theme', error)
+        }
+      }
+
+      chrome.storage.onChanged.addListener(handleThemeStorageChange)
+      registerCleanup(() => chrome.storage.onChanged.removeListener(handleThemeStorageChange))
 
       const mainButton = document.createElement('button')
       mainButton.type = 'button'
@@ -387,7 +431,7 @@ export default defineContentScript({
         return svg
       }
 
-      EXPORT_TARGETS.forEach(target => {
+      EXPORT_TARGETS.forEach((target: ExportTargetDefinition) => {
         const optionButton = document.createElement('button')
         optionButton.type = 'button'
         optionButton.className = 'chat2note-option-button'
