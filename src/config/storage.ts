@@ -7,7 +7,8 @@ import {
   migrateConfig,
 } from './serializer'
 
-const STORAGE_KEY = 'chat2note_config'
+export const CONFIG_STORAGE_KEY = 'chat2note_config'
+const STORAGE_KEY = CONFIG_STORAGE_KEY
 
 class ConfigStorage {
   private isInitialized = false
@@ -45,6 +46,9 @@ class ConfigStorage {
       const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
       const configToPersist: AppConfig = {
         ...config,
+        notion: { ...DEFAULT_CONFIG.notion, ...config.notion },
+        export: { ...DEFAULT_CONFIG.export, ...config.export },
+        appearance: { ...DEFAULT_CONFIG.appearance, ...config.appearance },
         version: DEFAULT_CONFIG.version,
       }
       await storage.storage.sync.set({
@@ -58,7 +62,13 @@ class ConfigStorage {
 
   async updateConfig(updates: Partial<AppConfig>): Promise<AppConfig> {
     const current = (await this.getConfig()) || DEFAULT_CONFIG
-    const updated = { ...current, ...updates }
+    const updated: AppConfig = {
+      ...current,
+      ...updates,
+      notion: { ...current.notion, ...(updates.notion ?? {}) },
+      export: { ...current.export, ...(updates.export ?? {}) },
+      appearance: { ...current.appearance, ...(updates.appearance ?? {}) },
+    }
 
     await this.saveConfig(updated)
     return updated
@@ -91,6 +101,10 @@ class ConfigStorage {
 
     if (!['local', 'notion', 'clipboard'].includes(config.export.defaultTarget)) {
       errors.push('Invalid default export target')
+    }
+
+    if (!['dark', 'light', 'system'].includes(config.appearance.theme)) {
+      errors.push('Invalid theme preference')
     }
 
     // 验证文件名模板

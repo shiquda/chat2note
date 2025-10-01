@@ -1,8 +1,10 @@
+@import '../../src/styles/theme.css';
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background-color: #07080c;
-  color: #f4f4f5;
+  background: var(--bg-body);
+  color: var(--text-primary);
 }
 
 .icon {
@@ -10,6 +12,7 @@ body {
   height: 1.1em;
   stroke-width: 1.75;
   flex-shrink: 0;
+  color: currentColor;
 }
 
 .spin {
@@ -20,32 +23,32 @@ body {
   max-width: 880px;
   margin: 0 auto;
   padding: 2.5rem 2rem 3rem;
-  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.06), transparent 55%);
+  background: var(--bg-body);
+  color: var(--text-primary);
 }
 
 .header {
   text-align: center;
   margin-bottom: 2.5rem;
-  padding-bottom: 2.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .header h1 {
   margin: 0;
-  color: #f9fafb;
-  font-size: 2.25rem;
+  font-size: 2.1rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
   gap: 0.75rem;
   justify-content: center;
+  color: var(--text-primary);
 }
 
 .header p {
   margin: 0.75rem 0 0 0;
-  color: rgba(229, 231, 235, 0.55);
-  font-size: 1.05rem;
+  color: var(--text-secondary);
+  font-size: 1rem;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -53,33 +56,30 @@ body {
 }
 
 .section {
-  background: rgba(12, 14, 18, 0.96);
-  border-radius: 18px;
-  padding: 2.25rem;
+  background: var(--bg-surface);
+  border-radius: 16px;
+  padding: 2rem;
   margin-bottom: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 18px 36px var(--shadow-soft);
 }
 
 .section h2 {
   margin: 0 0 1.5rem 0;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  letter-spacing: 0.06em;
+  color: var(--text-primary);
   text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.section h3 {
-  margin: 1.75rem 0 0.75rem 0;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+.help-text {
+  margin: 0 0 1.25rem 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
 .form-group {
@@ -90,7 +90,7 @@ body {
   display: block;
   margin-bottom: 0.65rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--text-secondary);
   text-transform: uppercase;
   font-size: 0.85rem;
   letter-spacing: 0.08em;
@@ -99,35 +99,29 @@ body {
 .form-group .description {
   display: block;
   margin-bottom: 0.65rem;
-  color: rgba(226, 232, 240, 0.45);
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
 .form-control {
   width: 100%;
   padding: 0.85rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--control-border);
   border-radius: 12px;
   font-size: 1rem;
-  background: rgba(7, 9, 13, 0.92);
-  color: #f9fafb;
+  background: var(--control-bg);
+  color: var(--text-primary);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .form-control:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.38);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.14);
+  border-color: var(--control-focus);
+  box-shadow: 0 0 0 1px var(--control-focus);
 }
 
-.form-control.error {
-  border-color: rgba(255, 80, 80, 0.55);
-  box-shadow: 0 0 0 1px rgba(255, 80, 80, 0.3);
-}
-
-.form-control.success {
-  border-color: rgba(148, 255, 193, 0.45);
-  box-shadow: 0 0 0 1px rgba(148, 255, 193, 0.25);
+.form-control::placeholder {
+  color: var(--input-placeholder);
 }
 
 select.form-control {
@@ -141,22 +135,22 @@ select.form-control {
   margin-bottom: 1.1rem;
 }
 
-.checkbox-group input[type="checkbox"] {
+.checkbox-group input[type='checkbox'] {
   width: 1.1rem;
   height: 1.1rem;
   cursor: pointer;
-  accent-color: #f9fafb;
+  accent-color: var(--text-primary);
 }
 
 .checkbox-group label {
-  color: rgba(229, 231, 235, 0.75);
+  color: var(--text-secondary);
   font-size: 0.95rem;
 }
 
 .button {
-  background: linear-gradient(135deg, #f9fafb 0%, #dcdde1 100%);
-  color: #0b0d10;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
+  border: 1px solid var(--border-strong);
   padding: 0.8rem 1.6rem;
   border-radius: 999px;
   font-size: 0.95rem;
@@ -171,47 +165,40 @@ select.form-control {
 
 .button:hover {
   transform: translateY(-1px);
-  background: linear-gradient(135deg, #ffffff 0%, #ececf0 100%);
-  box-shadow: 0 15px 30px rgba(255, 255, 255, 0.18);
+  background: var(--accent-strong);
+  box-shadow: 0 12px 24px var(--shadow-strong);
 }
 
 .button.secondary {
-  background: rgba(255, 255, 255, 0.12);
-  color: #f3f4f6;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
 }
 
 .button.secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 24px rgba(255, 255, 255, 0.16);
+  background: var(--bg-subtle);
+  box-shadow: 0 10px 20px var(--shadow-soft);
 }
 
 .button.danger {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ff7575;
-  border: 1px solid rgba(255, 117, 117, 0.55);
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
 }
 
 .button.danger:hover {
-  background: rgba(255, 117, 117, 0.16);
-  box-shadow: 0 15px 32px rgba(255, 117, 117, 0.25);
+  background: var(--bg-subtle);
 }
 
 .button.success {
-  background: rgba(255, 255, 255, 0.08);
-  color: #9ff7c9;
-  border: 1px solid rgba(159, 247, 201, 0.55);
-}
-
-.button.success:hover {
-  background: rgba(159, 247, 201, 0.16);
-  box-shadow: 0 15px 32px rgba(159, 247, 201, 0.25);
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
 }
 
 .button:disabled {
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.35);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
+  border-color: var(--border-subtle);
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
@@ -223,39 +210,6 @@ select.form-control {
   flex-wrap: wrap;
 }
 
-.alert {
-  padding: 1.1rem 1.25rem;
-  border-radius: 14px;
-  margin-bottom: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(235, 235, 235, 0.82);
-}
-
-.alert.success {
-  border-color: rgba(148, 255, 193, 0.35);
-  background: rgba(148, 255, 193, 0.08);
-  color: rgba(209, 250, 229, 0.9);
-}
-
-.alert.error {
-  border-color: rgba(255, 117, 117, 0.4);
-  background: rgba(255, 117, 117, 0.08);
-  color: rgba(255, 176, 176, 0.92);
-}
-
-.alert.info {
-  border-color: rgba(148, 163, 255, 0.35);
-  background: rgba(148, 163, 255, 0.08);
-  color: rgba(196, 203, 255, 0.9);
-}
-
-.help-text {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-  color: rgba(226, 232, 240, 0.45);
-}
-
 .status {
   display: inline-flex;
   align-items: center;
@@ -264,47 +218,47 @@ select.form-control {
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--badge-border);
+  background: var(--badge-background);
   letter-spacing: 0.04em;
+  color: var(--badge-text);
 }
 
 .status.connected {
-  border-color: rgba(159, 247, 201, 0.45);
-  background: rgba(159, 247, 201, 0.1);
-  color: rgba(209, 250, 229, 0.95);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .status.disconnected {
-  border-color: rgba(255, 117, 117, 0.45);
-  background: rgba(255, 117, 117, 0.1);
-  color: rgba(255, 176, 176, 0.95);
+  opacity: 0.75;
 }
 
-.status.testing {
-  border-color: rgba(255, 235, 167, 0.55);
-  background: rgba(255, 235, 167, 0.12);
-  color: rgba(255, 250, 213, 0.88);
+.status.unknown {
+  color: var(--text-muted);
 }
 
 .loading {
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-top: 2px solid rgba(255, 255, 255, 0.8);
+  border: 2px solid var(--border-subtle);
+  border-top: 2px solid var(--text-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .tabs {
   display: flex;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
   margin-bottom: 2rem;
   gap: 1rem;
 }
@@ -315,7 +269,7 @@ select.form-control {
   border: none;
   cursor: pointer;
   font-size: 0.95rem;
-  color: rgba(209, 213, 219, 0.55);
+  color: var(--text-muted);
   border-bottom: 2px solid transparent;
   transition: color 0.2s ease, border-color 0.2s ease;
   text-transform: uppercase;
@@ -326,64 +280,94 @@ select.form-control {
 }
 
 .tab.active {
-  color: #f9fafb;
-  border-bottom-color: rgba(255, 255, 255, 0.6);
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-strong);
 }
 
 .tab:hover {
-  color: rgba(249, 250, 251, 0.9);
-}
-
-.tab-content {
-  display: none;
-}
-
-.tab-content.active {
-  display: block;
-}
-
-.input-group {
-  display: flex;
-  gap: 0.75rem;
-  align-items: flex-end;
-}
-
-.input-group .form-control {
-  flex: 1;
+  color: var(--text-secondary);
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 14px;
   padding: 1.1rem 1.25rem;
   margin-bottom: 1.1rem;
-  color: rgba(229, 231, 235, 0.75);
+  color: var(--text-secondary);
 }
 
 .card-header {
   font-weight: 600;
-  color: rgba(249, 250, 251, 0.9);
+  color: var(--text-primary);
   margin-bottom: 0.5rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .card-body {
-  color: rgba(229, 231, 235, 0.7);
+  color: var(--text-secondary);
   font-size: 0.95rem;
 }
 
-.divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
-  margin: 2.5rem 0;
+.theme-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.theme-option {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  gap: 0.4rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-secondary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.theme-option .icon {
+  color: inherit;
+}
+
+.theme-option:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  box-shadow: 0 10px 20px var(--shadow-soft);
+}
+
+.theme-option.selected {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  box-shadow: 0 12px 26px var(--shadow-soft);
+}
+
+.theme-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: inherit;
+}
+
+.theme-description {
+  font-size: 0.85rem;
+  color: var(--text-muted);
 }
 
 .version-info {
   text-align: center;
   padding: 1.1rem;
-  color: rgba(209, 213, 219, 0.45);
+  color: var(--text-muted);
   font-size: 0.85rem;
   letter-spacing: 0.08em;
 }

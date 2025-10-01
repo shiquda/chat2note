@@ -7,11 +7,14 @@ import {
   FileOutput,
   HelpCircle,
   Loader2,
+  Monitor,
   NotebookPen,
   RefreshCw,
   Save,
   Settings,
   SlidersHorizontal,
+  Moon,
+  Sun,
   Undo2,
   XCircle,
 } from 'lucide-react'
@@ -28,8 +31,35 @@ import {
   EXPORT_FORMATS,
 } from '../../src/config/defaults'
 import { APP_VERSION } from '../../src/utils/version'
+import { applyThemePreference } from '../../src/utils/theme'
 
 const ENCRYPTED_PLACEHOLDER = '***encrypted***'
+
+const THEME_CHOICES: Array<{
+  value: AppConfig['appearance']['theme']
+  label: string
+  description: string
+  Icon: typeof Monitor
+}> = [
+  {
+    value: 'system',
+    label: 'System',
+    description: 'Match operating system preference',
+    Icon: Monitor,
+  },
+  {
+    value: 'light',
+    label: 'Light',
+    description: 'Bright surfaces with dark text',
+    Icon: Sun,
+  },
+  {
+    value: 'dark',
+    label: 'Dark',
+    description: 'Dim surfaces with light text',
+    Icon: Moon,
+  },
+]
 
 export default function Options() {
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG)
@@ -42,6 +72,11 @@ export default function Options() {
   >('unknown')
   const [hasRealToken, setHasRealToken] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const cleanup = applyThemePreference(config.appearance.theme)
+    return cleanup
+  }, [config.appearance.theme])
 
   useEffect(() => {
     loadConfig()
@@ -312,6 +347,13 @@ export default function Options() {
     }))
   }
 
+  const updateAppearance = (updates: Partial<AppConfig['appearance']>) => {
+    setConfig(prev => ({
+      ...prev,
+      appearance: { ...prev.appearance, ...updates },
+    }))
+  }
+
   if (loading) {
     return (
       <div className="container">
@@ -338,6 +380,32 @@ export default function Options() {
           <span>Configure how ChatGPT conversations are exported</span>
         </p>
       </header>
+
+      <section className="section theme-section">
+        <h2>
+          <SlidersHorizontal className="icon" aria-hidden />
+          <span>Appearance</span>
+        </h2>
+        <p className="help-text">Choose how Chat2Note should look across all extension pages.</p>
+        <div className="theme-options">
+          {THEME_CHOICES.map(({ value, label, description, Icon }) => {
+            const isSelected = config.appearance.theme === value
+            return (
+              <button
+                key={value}
+                type="button"
+                className={`theme-option ${isSelected ? 'selected' : ''}`}
+                onClick={() => updateAppearance({ theme: value })}
+                aria-pressed={isSelected}
+              >
+                <Icon className="icon" aria-hidden />
+                <span className="theme-label">{label}</span>
+                <span className="theme-description">{description}</span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
 
       {/* Tabs */}
       <div className="tabs">

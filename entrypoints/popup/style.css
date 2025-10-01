@@ -1,10 +1,11 @@
+@import '../../src/styles/theme.css';
+
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
-  color-scheme: dark;
-  color: #f3f4f6;
-  background-color: #08090d;
+  color: var(--text-primary);
+  background-color: var(--bg-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,44 +15,44 @@
 
 a {
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
+  color: inherit;
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 a:hover {
-  color: #ffffff;
+  color: var(--text-secondary);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #08090d;
-  color: #f3f4f6;
+  background: var(--bg-body);
+  color: var(--text-primary);
 }
 
 button {
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-subtle);
   padding: 0.65em 1.4em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background: rgba(255, 255, 255, 0.12);
-  color: #f9fafb;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
   cursor: pointer;
   transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 button:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 16px rgba(255, 255, 255, 0.12);
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
+  box-shadow: 0 8px 18px var(--shadow-soft);
 }
 
 button:focus,
 button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 0 1px var(--control-focus);
 }
