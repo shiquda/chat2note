@@ -1,14 +1,17 @@
 import { ChatConversation } from '../src/types/chat'
 import { ExportOptions } from '../src/types/export'
-import { exportService } from '../src/services/export'
 import { configStorage } from '../src/config/storage'
 
 export default defineBackground(() => {
-  const runtimeId = browser?.runtime?.id ?? chrome.runtime.id
-  console.log('Chat2Note background script loaded', { id: runtimeId })
+  console.log('[Background] Chat2Note background script loaded', {
+    id: chrome?.runtime?.id || 'unknown',
+  })
 
   // Initialize configuration storage
-  configStorage.init().catch(console.error)
+  configStorage
+    .init()
+    .then(() => console.log('[Background] Config storage initialized'))
+    .catch(error => console.error('[Background] Config init failed:', error))
 
   // Create the context menus
   createContextMenus()
@@ -39,6 +42,7 @@ export default defineBackground(() => {
       if (message.type === 'GET_DEFAULT_EXPORT_OPTIONS') {
         ;(async () => {
           try {
+            const { exportService } = await import('../src/services/export')
             const options = await exportService.getDefaultExportOptions()
             sendResponse({ success: true, result: options })
           } catch (error) {
@@ -58,6 +62,9 @@ export default defineBackground(() => {
     sender?: chrome.runtime.MessageSender
   ) {
     try {
+      // Lazy import to avoid loading heavy dependencies during startup
+      const { exportService } = await import('../src/services/export')
+
       // Use provided export options or fall back to defaults
       let exportOptions: ExportOptions
       if (options) {
@@ -118,31 +125,29 @@ export default defineBackground(() => {
     }
   }
 
-  // Create context menu entries
-  const SUPPORTED_CONTEXT_PATTERNS = [
-    '*://chat.openai.com/*',
-    '*://chatgpt.com/*',
-    '*://claude.ai/*',
-    '*://chat.deepseek.com/*',
-  ]
-
   function createContextMenus() {
+    const SUPPORTED_CONTEXT_PATTERNS = [
+      '*://chat.openai.com/*',
+      '*://chatgpt.com/*',
+      '*://chat.deepseek.com/*',
+      '*://claude.ai/*',
+      '*://gemini.google.com/*',
+    ]
+
     chrome.contextMenus.create({
       id: 'chat2note-export',
-      title: 'Save chat conversation',
+      title: '保存对话',
       contexts: ['page'],
       documentUrlPatterns: SUPPORTED_CONTEXT_PATTERNS,
     })
   }
 
-  // Handle context menu clicks
   async function handleContextMenuClick(
     info: chrome.contextMenus.OnClickData,
     tab: chrome.tabs.Tab | undefined
   ) {
     if (info.menuItemId === 'chat2note-export') {
       try {
-        // Ensure we are on a supported chat page
         if (
           !tab ||
           !tab.url ||
@@ -152,7 +157,6 @@ export default defineBackground(() => {
           return
         }
 
-        // Ask the content script to export the conversation
         const response = await chrome.tabs.sendMessage(tab.id!, {
           type: 'EXPORT_FROM_CONTEXT_MENU',
         })
@@ -167,6 +171,14 @@ export default defineBackground(() => {
       }
     }
   }
+
+  const SUPPORTED_CONTEXT_PATTERNS = [
+    '*://chat.openai.com/*',
+    '*://chatgpt.com/*',
+    '*://chat.deepseek.com/*',
+    '*://claude.ai/*',
+    '*://gemini.google.com/*',
+  ]
 })
 
 function matchUrlPattern(url: string, pattern: string): boolean {

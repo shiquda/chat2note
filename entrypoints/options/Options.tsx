@@ -20,13 +20,13 @@ import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
 import { NotionService } from '../../src/services/notion'
 import { notificationBoard } from '../../src/services/notification-board'
+import { DEFAULT_CONFIG } from '../../src/config/defaults'
 import {
-  DEFAULT_CONFIG,
   NOTION_CONFIG_HELP,
   EXPORT_CONFIG_HELP,
   EXPORT_TARGETS,
   EXPORT_FORMATS,
-} from '../../src/config/defaults'
+} from '../../src/config/ui-constants'
 import { APP_VERSION } from '../../src/utils/version'
 
 const ENCRYPTED_PLACEHOLDER = '***encrypted***'

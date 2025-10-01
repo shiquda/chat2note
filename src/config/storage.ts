@@ -192,6 +192,3 @@ class ConfigStorage {
 }
 
 export const configStorage = new ConfigStorage()
-
-// 初始化配置存储
-configStorage.init().catch(console.error)

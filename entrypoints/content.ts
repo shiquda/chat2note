@@ -1,6 +1,6 @@
 import { ParserRegistry } from '../src/content-scripts/parsers/registry'
 import { notificationBoard } from '../src/services/notification-board'
-import { EXPORT_TARGETS } from '../src/config/defaults'
+import { EXPORT_TARGETS } from '../src/config/ui-constants'
 import { ExportOptions } from '../src/types/export'
 import { ChatConversation } from '../src/types/chat'
 

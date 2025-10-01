@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { ExportOptions } from '../../src/types/export'
 import { configStorage } from '../../src/config/storage'
-import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/defaults'
+import { EXPORT_TARGETS, EXPORT_FORMATS } from '../../src/config/ui-constants'
 import { notificationBoard } from '../../src/services/notification-board'
 import './App.css'
 
