@@ -22,7 +22,7 @@ export interface ObsidianConfig {
 
 export interface AppearanceConfig {
   theme: 'dark' | 'light' | 'system'
-  language: 'auto' | 'en' | 'zh_CN'
+  language: 'auto' | 'en' | 'zh_CN' | 'fr' | 'de'
 }
 
 export interface AppConfig {

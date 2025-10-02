@@ -336,6 +336,22 @@
     "message": "以简体中文显示界面",
     "description": "Simplified Chinese language description"
   },
+  "language_fr": {
+    "message": "Français",
+    "description": "French language option"
+  },
+  "language_fr_desc": {
+    "message": "Display interface in French",
+    "description": "French language description"
+  },
+  "language_de": {
+    "message": "Deutsch",
+    "description": "German language option"
+  },
+  "language_de_desc": {
+    "message": "Display interface in German",
+    "description": "German language description"
+  },
   "theme_system": {
     "message": "System",
     "description": "System theme option"

@@ -76,6 +76,26 @@ const LANGUAGE_CHOICES: Array<{
     },
     Icon: Globe,
   },
+  {
+    value: 'fr',
+    get label() {
+      return t('language_fr')
+    },
+    get description() {
+      return t('language_fr_desc')
+    },
+    Icon: Globe,
+  },
+  {
+    value: 'de',
+    get label() {
+      return t('language_de')
+    },
+    get description() {
+      return t('language_de_desc')
+    },
+    Icon: Globe,
+  },
 ]
 
 const THEME_CHOICES: Array<{

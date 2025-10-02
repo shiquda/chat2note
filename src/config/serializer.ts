@@ -145,7 +145,7 @@ export function migrateConfig(stored: any): AppConfig {
       theme: allowedThemes.includes(themeCandidate as any)
         ? (themeCandidate as AppConfig['appearance']['theme'])
         : DEFAULT_CONFIG.appearance.theme,
-      language: ['auto', 'en', 'zh_cn'].includes(languageCandidate)
+      language: ['auto', 'en', 'zh_cn', 'fr', 'de'].includes(languageCandidate)
         ? (languageCandidate as AppConfig['appearance']['language'])
         : DEFAULT_CONFIG.appearance.language,
     },
