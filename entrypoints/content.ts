@@ -7,6 +7,7 @@ import { ChatConversation, ChatMessage } from '../src/types/chat'
 import { configStorage, CONFIG_STORAGE_KEY } from '../src/config/storage'
 import { migrateConfig } from '../src/config/serializer'
 import { applyThemePreference, applyThemeTokens } from '../src/utils/theme'
+import t from '../src/i18n'
 
 type CleanupHandle = () => void
 
@@ -1201,9 +1202,7 @@ export default defineContentScript({
 
               console.log('[' + siteName + '] Extracted conversation:', conversationToExport)
               console.log('[' + siteName + '] Export options:', options)
-              const progressNotice = notificationBoard.progress(
-                'Exporting conversation from ' + siteName + '...'
-              )
+              const progressNotice = notificationBoard.progress(t('notification_exporting'))
 
               try {
                 console.log('[Export] Sending export request...')
@@ -1214,13 +1213,15 @@ export default defineContentScript({
                   const message = response.result?.message ?? 'Conversation exported successfully'
                   progressNotice.success(message)
                 } else {
-                  const errorMessage = response?.result?.error ?? 'Export failed'
+                  const errorMessage = response?.result?.error ?? t('notification_export_failed')
                   progressNotice.error(errorMessage, { dismissible: true })
                 }
               } catch (error) {
                 console.error('[Export] Export error:', error)
                 const message = error instanceof Error ? error.message : 'Unknown error'
-                progressNotice.error('Export failed: ' + message, { dismissible: true })
+                progressNotice.error(t('notification_export_failed') + ': ' + message, {
+                  dismissible: true,
+                })
               }
             },
             () => {
@@ -1238,9 +1239,7 @@ export default defineContentScript({
           const { conversation: conversationToExport, options } = preparation.payload
 
           console.log('[' + siteName + '] Extracted conversation:', conversationToExport)
-          const progressNotice = notificationBoard.progress(
-            'Exporting conversation from ' + siteName + '...'
-          )
+          const progressNotice = notificationBoard.progress(t('notification_exporting'))
 
           try {
             const response = await sendExportRequest(conversationToExport, options)
@@ -1249,12 +1248,14 @@ export default defineContentScript({
               const message = response.result?.message ?? 'Conversation exported successfully'
               progressNotice.success(message)
             } else {
-              const errorMessage = response?.result?.error ?? 'Export failed'
+              const errorMessage = response?.result?.error ?? t('notification_export_failed')
               progressNotice.error(errorMessage, { dismissible: true })
             }
           } catch (error) {
             const message = error instanceof Error ? error.message : 'Unknown error'
-            progressNotice.error('Export failed: ' + message, { dismissible: true })
+            progressNotice.error(t('notification_export_failed') + ': ' + message, {
+              dismissible: true,
+            })
           }
         }
       }
@@ -1418,7 +1419,7 @@ export default defineContentScript({
             sendResponse(response)
           } catch (err) {
             const messageText = err instanceof Error ? err.message : 'Unknown error'
-            notificationBoard.error('Export failed: ' + messageText)
+            notificationBoard.error(t('notification_export_failed') + ': ' + messageText)
             sendResponse({ success: false, error: messageText })
           }
         }
