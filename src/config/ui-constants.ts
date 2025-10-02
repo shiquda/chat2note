@@ -1,12 +1,13 @@
 // UI-only constants - DO NOT import in background scripts
 import type { LucideIcon } from 'lucide-react'
-import { ClipboardList, FileDown, NotepadText } from 'lucide-react'
+import { ClipboardList, FileDown, NotepadText, Vault } from 'lucide-react'
 import t from '../i18n'
 
 export type ExportTargetDefinition = {
-  type: 'local' | 'notion' | 'clipboard'
+  type: 'local' | 'notion' | 'clipboard' | 'obsidian'
   label: string
   icon: LucideIcon
+  supportedFormats?: ReadonlyArray<'markdown' | 'json' | 'txt'>
 }
 
 export type ExportTargetId = ExportTargetDefinition['type']
@@ -32,6 +33,14 @@ export const EXPORT_TARGETS = [
       return t('target_clipboard')
     },
     icon: ClipboardList,
+  },
+  {
+    type: 'obsidian',
+    get label() {
+      return t('target_obsidian')
+    },
+    icon: Vault,
+    supportedFormats: ['markdown'],
   },
 ] satisfies ReadonlyArray<ExportTargetDefinition>
 

@@ -48,6 +48,7 @@ class ConfigStorage {
         ...config,
         notion: { ...DEFAULT_CONFIG.notion, ...config.notion },
         export: { ...DEFAULT_CONFIG.export, ...config.export },
+        obsidian: { ...DEFAULT_CONFIG.obsidian, ...config.obsidian },
         appearance: { ...DEFAULT_CONFIG.appearance, ...config.appearance },
         version: DEFAULT_CONFIG.version,
       }
@@ -67,6 +68,7 @@ class ConfigStorage {
       ...updates,
       notion: { ...current.notion, ...(updates.notion ?? {}) },
       export: { ...current.export, ...(updates.export ?? {}) },
+      obsidian: { ...current.obsidian, ...(updates.obsidian ?? {}) },
       appearance: { ...current.appearance, ...(updates.appearance ?? {}) },
     }
 
@@ -80,6 +82,7 @@ class ConfigStorage {
 
   async validateConfig(config: AppConfig): Promise<ConfigValidationResult> {
     const errors: string[] = []
+    const obsidianConfig = config.obsidian ?? DEFAULT_CONFIG.obsidian
 
     // 验证Notion配置
     if (config.notion.enabled) {
@@ -99,8 +102,12 @@ class ConfigStorage {
       errors.push('Invalid default export format')
     }
 
-    if (!['local', 'notion', 'clipboard'].includes(config.export.defaultTarget)) {
+    if (!['local', 'notion', 'clipboard', 'obsidian'].includes(config.export.defaultTarget)) {
       errors.push('Invalid default export target')
+    }
+
+    if (config.export.defaultTarget === 'obsidian' && config.export.defaultFormat !== 'markdown') {
+      errors.push('Obsidian export only supports Markdown format')
     }
 
     if (!['all', 'selected'].includes(config.export.defaultScope)) {
@@ -109,6 +116,24 @@ class ConfigStorage {
 
     if (!['dark', 'light', 'system'].includes(config.appearance.theme)) {
       errors.push('Invalid theme preference')
+    }
+
+    if (!['none', 'note', 'vault'].includes(obsidianConfig.openMode)) {
+      errors.push('Invalid Obsidian open mode')
+    }
+
+    if (obsidianConfig.enabled || config.export.defaultTarget === 'obsidian') {
+      if (!obsidianConfig.vaultName || !obsidianConfig.vaultName.trim()) {
+        errors.push('Obsidian vault name is required when Obsidian export is enabled')
+      }
+    }
+
+    if (typeof obsidianConfig.strictMarkdown !== 'boolean') {
+      errors.push('Obsidian strictMarkdown flag must be a boolean')
+    }
+
+    if (obsidianConfig.folderPath && /[\\:*?"<>|]/.test(obsidianConfig.folderPath)) {
+      errors.push('Obsidian folder path contains invalid characters')
     }
 
     // 验证文件名模板

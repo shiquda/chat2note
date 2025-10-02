@@ -29,3 +29,5 @@ web-ext.config.ts
 *.sw?
 
 tmp/
+
+.env

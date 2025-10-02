@@ -8,6 +8,7 @@ import {
   NotepadText,
   Settings,
   Share,
+  Vault,
 } from 'lucide-react'
 import { ExportOptions } from '../../src/types/export'
 import type { AppConfig } from '../../src/types/config'
@@ -40,6 +41,7 @@ function App() {
   const [themePreference, setThemePreference] = useState<AppConfig['appearance']['theme']>(
     DEFAULT_CONFIG.appearance.theme
   )
+  const [obsidianStrict, setObsidianStrict] = useState(DEFAULT_CONFIG.obsidian.strictMarkdown)
 
   useEffect(() => {
     checkActiveTab()
@@ -63,8 +65,12 @@ function App() {
       try {
         const nextConfig = migrateConfig(updated)
         setThemePreference(nextConfig.appearance.theme)
+        setObsidianStrict(nextConfig.obsidian?.strictMarkdown ?? true)
         setExportOptions({
-          format: nextConfig.export.defaultFormat,
+          format:
+            nextConfig.export.defaultTarget === 'obsidian'
+              ? 'markdown'
+              : nextConfig.export.defaultFormat,
           target: nextConfig.export.defaultTarget,
           includeMetadata: nextConfig.export.includeMetadata,
         })
@@ -89,17 +95,29 @@ function App() {
       const config = await configStorage.getConfig()
       if (config) {
         setExportOptions({
-          format: config.export.defaultFormat,
+          format:
+            config.export.defaultTarget === 'obsidian' ? 'markdown' : config.export.defaultFormat,
           target: config.export.defaultTarget,
           includeMetadata: config.export.includeMetadata,
           scope: config.export.defaultScope ?? 'all',
         })
         setThemePreference(config.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme)
+        setObsidianStrict(config.obsidian?.strictMarkdown ?? true)
       }
     } catch (error) {
       console.error('Error loading default options:', error)
     }
   }
+
+  useEffect(() => {
+    if (
+      exportOptions.target === 'obsidian' &&
+      obsidianStrict &&
+      exportOptions.format !== 'markdown'
+    ) {
+      setExportOptions(prev => ({ ...prev, format: 'markdown' }))
+    }
+  }, [exportOptions.target, exportOptions.format, obsidianStrict])
 
   const handleExport = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
@@ -128,14 +146,23 @@ function App() {
           )?.label ?? exportOptions.format
         const message =
           response.result?.message ?? t('notification_export_success', [targetLabel, formatLabel])
-        const linkOptions = response.result?.pageUrl
-          ? {
-              link: {
-                label: t('notification_view_in_notion'),
-                href: response.result.pageUrl,
-              },
-            }
-          : undefined
+        const linkLabel = isNotionAvailable
+          ? t('notification_view_in_notion')
+          : isObsidianTarget
+            ? t('notification_open_in_obsidian')
+            : undefined
+        const linkHref = isObsidianTarget
+          ? (response.result?.uri ?? response.result?.pageUrl)
+          : response.result?.pageUrl
+        const linkOptions =
+          linkLabel && linkHref
+            ? {
+                link: {
+                  label: linkLabel,
+                  href: linkHref,
+                },
+              }
+            : undefined
         setExporting(false)
         progressNotice.success(message, linkOptions)
       } else {
@@ -160,10 +187,25 @@ function App() {
   }
 
   const updateExportOption = <K extends keyof ExportOptions>(key: K, value: ExportOptions[K]) => {
-    setExportOptions(prev => ({ ...prev, [key]: value }))
+    setExportOptions(prev => {
+      const next: ExportOptions = { ...prev, [key]: value }
+      if (key === 'target' && value === 'obsidian' && obsidianStrict) {
+        next.format = 'markdown'
+      }
+      if (
+        key === 'format' &&
+        prev.target === 'obsidian' &&
+        obsidianStrict &&
+        value !== 'markdown'
+      ) {
+        next.format = 'markdown'
+      }
+      return next
+    })
   }
 
   const isNotionAvailable = exportOptions.target === 'notion'
+  const isObsidianTarget = exportOptions.target === 'obsidian'
 
   return (
     <div className="app">
@@ -205,14 +247,25 @@ function App() {
                   onChange={e =>
                     updateExportOption('format', e.target.value as ExportOptions['format'])
                   }
-                  disabled={exporting}
+                  disabled={exporting || (isObsidianTarget && obsidianStrict)}
                 >
                   {EXPORT_FORMATS.map((format: (typeof EXPORT_FORMATS)[number]) => (
-                    <option key={format.type} value={format.type}>
+                    <option
+                      key={format.type}
+                      value={format.type}
+                      disabled={isObsidianTarget && obsidianStrict && format.type !== 'markdown'}
+                    >
                       {format.label} (.{format.extension})
                     </option>
                   ))}
                 </select>
+                {isObsidianTarget && obsidianStrict && (
+                  <p
+                    style={{ fontSize: '12px', color: 'var(--text-muted, #666)', marginTop: '4px' }}
+                  >
+                    {t('obsidian_format_locked')}
+                  </p>
+                )}
               </div>
 
               <div className="option-group">
@@ -264,6 +317,7 @@ function App() {
                   {isNotionAvailable && (
                     <NotepadText className="icon" aria-hidden aria-label="Notion" />
                   )}
+                  {isObsidianTarget && <Vault className="icon" aria-hidden aria-label="Obsidian" />}
                 </>
               )}
             </button>
@@ -274,6 +328,18 @@ function App() {
                 <p>
                   <Info className="icon" aria-hidden />
                   <span>{t('notion_hint')}</span>
+                </p>
+                <button onClick={openOptions} className="settings-button">
+                  <Settings className="icon" aria-hidden />
+                  <span>{t('open_settings')}</span>
+                </button>
+              </div>
+            )}
+            {isObsidianTarget && (
+              <div className="notion-hint">
+                <p>
+                  <Info className="icon" aria-hidden />
+                  <span>{t('obsidian_target_hint')}</span>
                 </p>
                 <button onClick={openOptions} className="settings-button">
                   <Settings className="icon" aria-hidden />

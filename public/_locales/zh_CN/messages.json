@@ -66,6 +66,10 @@
     "message": "剪贴板",
     "description": "剪贴板导出目标"
   },
+  "target_obsidian": {
+    "message": "Obsidian",
+    "description": "Obsidian 导出目标"
+  },
 
   "format_markdown": {
     "message": "Markdown",
@@ -128,6 +132,24 @@
     "message": "导出失败",
     "description": "导出失败错误通知"
   },
+  "notification_export_obsidian_success": {
+    "message": "已发送到 Obsidian：$PATH$",
+    "description": "导出到 Obsidian 成功时的提示",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Daily/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_obsidian_uri_too_long": {
+    "message": "笔记内容过大，无法通过 obsidian:// 发送，请改用 Markdown 文件导出。",
+    "description": "Obsidian URI 超出限制时的错误提示"
+  },
+  "notification_open_in_obsidian": {
+    "message": "在 Obsidian 中打开",
+    "description": "打开导出的 Obsidian 笔记的链接"
+  },
   "notification_view_in_notion": {
     "message": "在 Notion 中查看",
     "description": "在Notion中查看导出页面的链接文本"
@@ -173,6 +195,105 @@
   "feature_multiple_formats": {
     "message": "Markdown / JSON / TXT 格式",
     "description": "多格式功能"
+  },
+
+  "obsidian_settings": {
+    "message": "Obsidian 导出",
+    "description": "Obsidian 设置标题"
+  },
+  "obsidian_settings_description": {
+    "message": "配置导出到 Obsidian 的选项。",
+    "description": "Obsidian 设置说明"
+  },
+  "obsidian_enable": {
+    "message": "启用 Obsidian 导出",
+    "description": "是否启用 Obsidian 集成"
+  },
+  "obsidian_enable_description": {
+    "message": "允许 Chat2Note 通过 obsidian:// 链接发送笔记。",
+    "description": "Obsidian 开关说明"
+  },
+  "obsidian_vault_name_label": {
+    "message": "Vault 名称",
+    "description": "Obsidian vault 名称标签"
+  },
+  "obsidian_vault_name_description": {
+    "message": "请输入 Obsidian 中显示的 vault 名称。",
+    "description": "Obsidian vault 名称说明"
+  },
+  "obsidian_vault_folder_label": {
+    "message": "子文件夹（可选）",
+    "description": "Obsidian 子文件夹标签"
+  },
+  "obsidian_vault_folder_description": {
+    "message": "在该文件夹下创建笔记，留空则保存到 vault 根目录。",
+    "description": "Obsidian 子文件夹说明"
+  },
+  "obsidian_open_mode_label": {
+    "message": "导出完成后",
+    "description": "Obsidian 打开方式标签"
+  },
+  "obsidian_open_mode_description": {
+    "message": "选择发送笔记后要执行的动作。",
+    "description": "Obsidian 打开方式说明"
+  },
+  "obsidian_open_mode_note": {
+    "message": "打开新笔记",
+    "description": "导出后打开新笔记"
+  },
+  "obsidian_open_mode_app": {
+    "message": "打开 Vault",
+    "description": "导出后打开 Vault"
+  },
+  "obsidian_open_mode_none": {
+    "message": "不自动打开",
+    "description": "导出后不打开应用"
+  },
+  "obsidian_enforce_markdown_label": {
+    "message": "强制使用 Markdown",
+    "description": "严格 Markdown 切换标签"
+  },
+  "obsidian_enforce_markdown_description": {
+    "message": "Obsidian 仅支持 Markdown 内容，开启后会自动锁定 Markdown。",
+    "description": "严格 Markdown 切换说明"
+  },
+  "obsidian_note_path_hint": {
+    "message": "笔记将保存为 $PATH$（位于“$VAULT$”）。",
+    "description": "Obsidian 笔记路径提示",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Daily/Chat2Note Export.md"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Second Brain"
+      }
+    }
+  },
+  "obsidian_folder_root": {
+    "message": "（vault 根目录）",
+    "description": "vault 根目录提示"
+  },
+  "obsidian_vault_placeholder": {
+    "message": "你的 Vault",
+    "description": "vault 名称占位"
+  },
+  "obsidian_sample_note_title": {
+    "message": "Chat2Note 导出",
+    "description": "示例笔记标题"
+  },
+  "obsidian_target_hint": {
+    "message": "请确认已安装 Obsidian 桌面版并允许 obsidian:// 协议。",
+    "description": "选择 Obsidian 目标时的提示"
+  },
+  "obsidian_format_locked": {
+    "message": "Obsidian 导出仅支持 Markdown。",
+    "description": "Obsidian 格式限制提示"
+  },
+  "obsidian_format_required": {
+    "message": "Obsidian 导出仅支持 Markdown，请切换到 Markdown 格式。",
+    "description": "当选择非 Markdown 格式时的错误提示"
   },
 
   "appearance": {
