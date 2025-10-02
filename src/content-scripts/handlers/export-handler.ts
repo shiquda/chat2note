@@ -40,20 +40,20 @@ export class ExportHandler {
 
     const { conversation, error } = await this.getConversation()
     if (!conversation) {
-      return { error: error ?? 'No conversation available' }
+      return { error: error ?? t('error_no_conversation_generic') }
     }
 
     let conversationToExport = conversation
     if (resolvedScope === 'selected') {
       // In "selected only" mode, use selected messages or return error
       if (!this.selectionManager.hasSelection()) {
-        const message = '请选择至少一条消息后再导出'
+        const message = t('notification_export_selection_empty')
         notificationBoard.info(message)
         return { error: message }
       }
       conversationToExport = this.selectionManager.filterConversation(conversation)
       if (!conversationToExport.messages.length) {
-        const message = '选中的消息无法导出,请重新选择'
+        const message = t('notification_export_selection_invalid')
         notificationBoard.error(message)
         return { error: message }
       }
@@ -101,7 +101,7 @@ export class ExportHandler {
     progressNotice: ReturnType<typeof notificationBoard.progress>
   ) {
     if (response?.success) {
-      const message = response.result?.message ?? 'Conversation exported successfully'
+      const message = response.result?.message ?? t('notification_export_success_generic')
       progressNotice.success(message)
     } else {
       const errorMessage = response?.result?.error ?? t('notification_export_failed')
@@ -113,8 +113,8 @@ export class ExportHandler {
    * Handle export error and show notification
    */
   handleExportError(error: unknown, progressNotice: ReturnType<typeof notificationBoard.progress>) {
-    const message = error instanceof Error ? error.message : 'Unknown error'
-    progressNotice.error(t('notification_export_failed') + ': ' + message, {
+    const message = error instanceof Error ? error.message : t('error_unknown')
+    progressNotice.error(t('notification_export_failed_with_reason', { reason: message }), {
       dismissible: true,
     })
   }

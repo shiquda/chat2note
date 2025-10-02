@@ -25,6 +25,22 @@ export default defineConfig({
       '*://gemini.google.com/*',
       'https://api.notion.com/*',
     ],
+    web_accessible_resources: [
+      {
+        resources: [
+          '_locales/en/messages.json',
+          '_locales/zh_CN/messages.json',
+          '_locales/fr/messages.json',
+        ],
+        matches: [
+          '*://chat.openai.com/*',
+          '*://chatgpt.com/*',
+          '*://claude.ai/*',
+          '*://chat.deepseek.com/*',
+          '*://gemini.google.com/*',
+        ],
+      },
+    ],
     options_ui: {
       page: 'options.html',
       open_in_tab: true,

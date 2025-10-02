@@ -68,9 +68,14 @@ export class ExportButton {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'chat2note-main-button'
-    button.title = '导出当前对话'
-    button.setAttribute('aria-label', '导出当前对话')
-    button.innerHTML = `${getMainButtonIcon()}<span class="chat2note-sr-only">导出当前对话</span>`
+    const label = t('export_button')
+    button.title = label
+    button.setAttribute('aria-label', label)
+    button.innerHTML = getMainButtonIcon()
+    const srLabel = document.createElement('span')
+    srLabel.className = 'chat2note-sr-only'
+    srLabel.textContent = label
+    button.appendChild(srLabel)
     return button
   }
 
@@ -103,8 +108,8 @@ export class ExportButton {
     const group = document.createElement('div')
     group.className = 'chat2note-scope-group'
 
-    const allButton = this.createScopeButton('all', '整段导出')
-    const selectedButton = this.createScopeButton('selected', '仅导出所选')
+    const allButton = this.createScopeButton('all', t('scope_all'))
+    const selectedButton = this.createScopeButton('selected', t('scope_selected'))
 
     group.appendChild(allButton)
     group.appendChild(selectedButton)
@@ -236,7 +241,7 @@ export class ExportButton {
     // Get conversation data
     const { conversation, error } = await this.config.getConversation()
     if (!conversation) {
-      const message = error ?? 'No conversation available'
+      const message = error ?? t('error_no_conversation_generic')
       notificationBoard.error(message)
       return
     }
@@ -250,7 +255,7 @@ export class ExportButton {
           console.log('[Export] Preview card confirmed with indices:', selectedIndices)
           // Execute export after user confirmation
           if (selectedIndices.length === 0) {
-            notificationBoard.info('请选择至少一条消息后再导出')
+            notificationBoard.info(t('notification_export_selection_empty'))
             return
           }
 
@@ -293,7 +298,7 @@ export class ExportButton {
             console.log('[Export] Export response:', response)
 
             if (response?.success) {
-              const message = response.result?.message ?? 'Conversation exported successfully'
+              const message = response.result?.message ?? t('notification_export_success_generic')
               progressNotice.success(message)
             } else {
               const errorMessage = response?.result?.error ?? t('notification_export_failed')
@@ -301,8 +306,8 @@ export class ExportButton {
             }
           } catch (error) {
             console.error('[Export] Export error:', error)
-            const message = error instanceof Error ? error.message : 'Unknown error'
-            progressNotice.error(t('notification_export_failed') + ': ' + message, {
+            const message = error instanceof Error ? error.message : t('error_unknown')
+            progressNotice.error(t('notification_export_failed_with_reason', { reason: message }), {
               dismissible: true,
             })
           }
@@ -335,15 +340,15 @@ export class ExportButton {
         const response = await this.config.sendExportRequest(conversation, options)
 
         if (response?.success) {
-          const message = response.result?.message ?? 'Conversation exported successfully'
+          const message = response.result?.message ?? t('notification_export_success_generic')
           progressNotice.success(message)
         } else {
           const errorMessage = response?.result?.error ?? t('notification_export_failed')
           progressNotice.error(errorMessage, { dismissible: true })
         }
       } catch (error) {
-        const message = error instanceof Error ? error.message : 'Unknown error'
-        progressNotice.error(t('notification_export_failed') + ': ' + message, {
+        const message = error instanceof Error ? error.message : t('error_unknown')
+        progressNotice.error(t('notification_export_failed_with_reason', { reason: message }), {
           dismissible: true,
         })
       }

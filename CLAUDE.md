@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Chat2Note is a privacy-first browser extension that extracts AI chat conversations and exports them to multiple targets. Built with WXT framework, React, and TypeScript, it supports local file downloads, Notion database integration, and clipboard copying with complete local processing and no external data transmission. Currently supports ChatGPT and DeepSeek platforms.
+Chat2Note is a privacy-first browser extension that extracts AI chat conversations and exports them to multiple targets. Built with WXT framework, React, and TypeScript, it supports local file downloads, Notion database integration, Obsidian vault integration, and clipboard copying with complete local processing and no external data transmission. Currently supports ChatGPT, Claude, DeepSeek, and Gemini platforms.
 
 ## Technology Stack
 
@@ -52,6 +52,10 @@ pnpm lint         # Run ESLint
 pnpm lint:fix     # Run ESLint with auto-fix
 pnpm format       # Format code with Prettier
 pnpm format:check # Check code formatting
+
+# Internationalization tools
+pnpm i18n:check     # Validate i18n translation files
+pnpm i18n:translate # Auto-translate missing keys
 ```
 
 ### Development Notes
@@ -84,12 +88,14 @@ pnpm format:check # Check code formatting
 - **Parser Factory (`factory.ts`)**: Creates appropriate parser instances
 - **Parser Registry (`registry.ts`)**: Manages available parsers
 - **ChatGPT Parser (`chatgpt.ts`)**: DOM-based parsing for ChatGPT
+- **Claude Parser (`claude.ts`)**: API-based parsing for Claude
 - **DeepSeek Parser (`deepseek.ts`)**: API-based parsing for DeepSeek
+- **Gemini Parser (`gemini.ts`)**: DOM-based parsing with HTML-to-Markdown conversion
 
 **Export Service (`src/services/export.ts`)**
 
 - Multi-format export (Markdown, JSON, TXT)
-- Multi-target support (local files, Notion, clipboard)
+- Multi-target support (local files, Notion, Obsidian, clipboard)
 - File handling, download management, and error handling
 
 **Notion Service (`src/services/notion.ts`)**
@@ -98,6 +104,13 @@ pnpm format:check # Check code formatting
 - Database schema detection and validation
 - Markdown to Notion blocks conversion using `@tryfabric/martian`
 - Secure token management with encryption
+
+**Obsidian Service (`src/services/obsidian.ts`)**
+
+- Obsidian vault integration via URI scheme
+- Automatic file creation in specified vault folder
+- YAML frontmatter generation for metadata
+- File name sanitization and path normalization
 
 **Notification System (`src/services/notification-board.ts`)**
 
@@ -121,6 +134,9 @@ pnpm format:check # Check code formatting
 
 - **Popup (`entrypoints/popup/App.tsx`)**: Main extension interface
 - **Options (`entrypoints/options/Options.tsx`)**: Configuration settings page
+- **Export Button (`src/content-scripts/ui/export-button.ts`)**: Floating button injected into chat pages
+- **Preview Card (`src/content-scripts/ui/preview-card.ts`)**: Modal for message selection preview
+- **Selection Manager (`src/content-scripts/ui/selection-manager.ts`)**: Manages message selection state
 
 ### Data Flow
 
@@ -135,15 +151,24 @@ pnpm format:check # Check code formatting
 ### Multi-Platform Support
 
 - **ChatGPT**: DOM parsing at `chat.openai.com` and `chatgpt.com`
+- **Claude**: API-based parsing at `claude.ai` with conversation UUID extraction
 - **DeepSeek**: API-based parsing at `chat.deepseek.com`
+- **Gemini**: DOM parsing at `gemini.google.com` with HTML-to-Markdown conversion
 - **Extensible**: Factory pattern enables easy addition of new platforms
 
-### DOM Parsing Strategy (ChatGPT)
+### DOM Parsing Strategy (ChatGPT & Gemini)
 
-- **Conversation turns**: `article[data-testid^="conversation-turn-"]`
+- **Conversation turns**: `article[data-testid^="conversation-turn-"]` (ChatGPT)
 - **Message roles**: `data-message-author-role="user"` or `data-message-author-role="assistant"`
 - **Message content**: `.whitespace-pre-wrap, .markdown, .prose` selectors
 - **Chinese text handling**: Preserves CJK characters during text extraction
+- **HTML to Markdown**: Gemini uses custom HTML-to-Markdown converter for rich content
+
+### API-Based Parsing Strategy (Claude & DeepSeek)
+
+- **Claude**: Extracts conversation UUID from URL, fetches via internal API
+- **DeepSeek**: Uses platform's API endpoints for conversation data
+- **Advantages**: More reliable than DOM parsing, better structured data
 
 ### Cross-Browser Compatibility
 
@@ -154,8 +179,9 @@ pnpm format:check # Check code formatting
 ### Export Formats and Targets
 
 - **Formats**: Markdown (full formatting), JSON (structured), TXT (plain text)
-- **Targets**: Local files, Notion databases, clipboard
+- **Targets**: Local files, Notion databases, Obsidian vaults, clipboard
 - **File Handling**: Blob-based generation, Chinese filename support
+- **Obsidian Integration**: URI scheme for vault access, YAML frontmatter support
 
 ### Security Features
 
@@ -163,12 +189,19 @@ pnpm format:check # Check code formatting
 - No external data transmission - all processing local
 - Secure storage for configuration and credentials
 
+### Message Selection and Scoped Export
+
+- **Scope Options**: Export all messages, selected messages, or filtered by role
+- **Selection Manager**: Tracks which messages to include in export
+- **Preview Card**: Modal interface for reviewing selection before export
+- **Dynamic Updates**: Selection state synchronized across UI components
+
 ## Current Limitations
 
-- Limited platform support (ChatGPT, DeepSeek)
+- Limited platform support (ChatGPT, Claude, DeepSeek, Gemini)
 - Single conversation export (no batch processing)
 - No error recovery for partial DOM extraction
-- Limited rich media support (images, LaTeX formulas not preserved)
+- Limited rich media support (images not fully preserved, LaTeX formulas may have issues)
 - No automatic backup or sync functionality
 - No test coverage (unit, integration, or e2e tests)
 
@@ -239,10 +272,11 @@ Chat2Note uses the Web Extensions i18n API for multi-language support, fully com
 ### Architecture
 
 - **Translation files**: `public/_locales/{locale}/messages.json` (Web Extensions standard format)
-- **Supported languages**: English (en), Simplified Chinese (zh_CN)
+- **Supported languages**: English (en), Simplified Chinese (zh_CN), French (fr), German (de)
 - **Core module**: `src/i18n/index.ts` - Browser-compatible API wrapper
 - **React hooks**: `src/i18n/react.tsx` - `useTranslation()`, `useLocale()`
 - **Automatic detection**: Uses browser language settings
+- **Language Manager**: `src/i18n/language-manager.ts` - User preference management with auto-reload
 
 ### Usage Examples
 
@@ -283,8 +317,10 @@ export const EXPORT_TARGETS = [
 ### Adding New Translations
 
 1. Add key to `public/_locales/en/messages.json`
-2. Add Chinese translation to `public/_locales/zh_CN/messages.json`
-3. Use in code: `t('my_key')`
+2. Add translations to other locale files (`zh_CN`, `fr`, `de`)
+3. Use `pnpm i18n:check` to validate translation completeness
+4. Use `pnpm i18n:translate` to auto-translate missing keys
+5. Use in code: `t('my_key')`
 
 ### With Placeholders
 

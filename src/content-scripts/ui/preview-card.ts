@@ -1,4 +1,5 @@
 import type { ChatMessage } from '../../types/chat'
+import t, { getCurrentLocale } from '../../i18n'
 import { MessageSelectionManager } from './selection-manager'
 
 /**
@@ -78,7 +79,7 @@ export class MessagePreviewCard {
     const title = document.createElement('h2')
     title.id = 'chat2note-preview-title'
     title.className = 'chat2note-preview-title'
-    title.textContent = '选择要导出的消息'
+    title.textContent = t('preview_title_select_messages')
     header.appendChild(title)
 
     // Toolbar (select all/deselect all)
@@ -88,13 +89,13 @@ export class MessagePreviewCard {
     const selectAllBtn = document.createElement('button')
     selectAllBtn.type = 'button'
     selectAllBtn.className = 'chat2note-preview-toolbar-btn'
-    selectAllBtn.textContent = '全选'
+    selectAllBtn.textContent = t('preview_select_all')
     selectAllBtn.addEventListener('click', () => this.handleSelectAll())
 
     const deselectAllBtn = document.createElement('button')
     deselectAllBtn.type = 'button'
     deselectAllBtn.className = 'chat2note-preview-toolbar-btn'
-    deselectAllBtn.textContent = '取消全选'
+    deselectAllBtn.textContent = t('preview_deselect_all')
     deselectAllBtn.addEventListener('click', () => this.handleDeselectAll())
 
     toolbar.appendChild(selectAllBtn)
@@ -104,8 +105,10 @@ export class MessagePreviewCard {
     const messageList = document.createElement('div')
     messageList.className = 'chat2note-preview-messages'
 
+    const localeTag = (getCurrentLocale() || navigator.language || 'en-US').replace('_', '-')
+
     this.messages.forEach((message, index) => {
-      const messageItem = this.createMessageItem(message, index)
+      const messageItem = this.createMessageItem(message, index, localeTag)
       messageList.appendChild(messageItem)
     })
 
@@ -116,13 +119,13 @@ export class MessagePreviewCard {
     const cancelBtn = document.createElement('button')
     cancelBtn.type = 'button'
     cancelBtn.className = 'chat2note-preview-btn chat2note-preview-btn-cancel'
-    cancelBtn.textContent = '取消'
+    cancelBtn.textContent = t('preview_cancel')
     cancelBtn.addEventListener('click', () => this.handleCancel())
 
     const confirmBtn = document.createElement('button')
     confirmBtn.type = 'button'
     confirmBtn.className = 'chat2note-preview-btn chat2note-preview-btn-confirm'
-    confirmBtn.textContent = '确认导出'
+    confirmBtn.textContent = t('preview_confirm')
     confirmBtn.addEventListener('click', () => this.handleConfirm())
 
     footer.appendChild(cancelBtn)
@@ -145,7 +148,7 @@ export class MessagePreviewCard {
     document.body.style.overflow = 'hidden'
   }
 
-  private createMessageItem(message: ChatMessage, index: number): HTMLElement {
+  private createMessageItem(message: ChatMessage, index: number, localeTag: string): HTMLElement {
     const item = document.createElement('div')
     item.className = 'chat2note-preview-message-item'
     item.setAttribute('data-index', index.toString())
@@ -169,11 +172,12 @@ export class MessagePreviewCard {
 
     const roleLabel = document.createElement('span')
     roleLabel.className = 'chat2note-preview-role-label'
-    roleLabel.textContent = message.role === 'user' ? '用户' : '助手'
+    roleLabel.textContent =
+      message.role === 'user' ? t('preview_role_user') : t('preview_role_assistant')
 
     const timestamp = document.createElement('span')
     timestamp.className = 'chat2note-preview-timestamp'
-    timestamp.textContent = new Date(message.timestamp).toLocaleTimeString('zh-CN', {
+    timestamp.textContent = new Date(message.timestamp).toLocaleTimeString(localeTag, {
       hour: '2-digit',
       minute: '2-digit',
     })
@@ -206,7 +210,7 @@ export class MessagePreviewCard {
       const toggleBtn = document.createElement('button')
       toggleBtn.type = 'button'
       toggleBtn.className = 'chat2note-preview-toggle-btn'
-      toggleBtn.textContent = isExpanded ? '收起' : '展开'
+      toggleBtn.textContent = isExpanded ? t('preview_toggle_collapse') : t('preview_toggle_expand')
       toggleBtn.addEventListener('click', () => {
         if (this.expandedIndices.has(index)) {
           this.expandedIndices.delete(index)
@@ -245,7 +249,7 @@ export class MessagePreviewCard {
     }
 
     if (toggleBtn) {
-      toggleBtn.textContent = isExpanded ? '收起' : '展开'
+      toggleBtn.textContent = isExpanded ? t('preview_toggle_collapse') : t('preview_toggle_expand')
     }
   }
 

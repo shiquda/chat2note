@@ -12,6 +12,7 @@ import { generateStyles } from '../src/content-scripts/ui/styles'
 import { fetchDefaultExportOptions } from '../src/content-scripts/utils/config-sync'
 import { ExportHandler } from '../src/content-scripts/handlers/export-handler'
 import { createMessageListener } from '../src/content-scripts/handlers/message-handler'
+import t, { initI18n } from '../src/i18n'
 import type { ChatConversation } from '../src/types/chat'
 
 type CleanupHandle = () => void
@@ -84,6 +85,8 @@ export default defineContentScript({
       const siteName = parser.getSiteName()
       console.log(`Chat2Note: Detected ${siteName} page`)
 
+      await initI18n()
+
       // Fetch default export options
       const defaultExportOptions = await fetchDefaultExportOptions()
       const cachedDefaultOptions = { ...defaultExportOptions }
@@ -114,17 +117,58 @@ export default defineContentScript({
         }
       })
 
-      // Create placeholder container for theme application
-      const container = document.createElement('div')
-      container.id = CONTAINER_ID
+      // Helper functions for export
+      const getConversation = async (): Promise<{
+        conversation: ChatConversation | null
+        error?: string
+      }> => {
+        try {
+          const conversation = await parser.extractConversation()
+          if (!conversation) {
+            const errorMessage = t('error_no_conversation', { site: siteName })
+            notificationBoard.error(errorMessage)
+            return { conversation: null, error: errorMessage }
+          }
 
-      // Apply theme
+          return { conversation }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : t('error_unknown')
+          const errorMessage = t('error_extract_conversation', { error: message })
+          notificationBoard.error(errorMessage)
+          return { conversation: null, error: errorMessage }
+        }
+      }
+
+      const sendExportRequest = async (conversation: ChatConversation, options: any) => {
+        return chrome.runtime.sendMessage({
+          type: 'EXPORT_CONVERSATION',
+          data: conversation,
+          options,
+          site: siteName,
+        })
+      }
+
+      // Create export button UI
+      const exportButton = new ExportButton({
+        containerId: CONTAINER_ID,
+        siteName,
+        exportTargets: EXPORT_TARGETS,
+        selectionManager,
+        previewCard,
+        cachedDefaultOptions,
+        getConversation,
+        sendExportRequest,
+      })
+
+      const exportButtonElement = exportButton.getElement()
+
+      // Apply theme to the actual button element
       const storedConfig = await configStorage.getConfig()
       const themePreference = storedConfig?.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme
-      let disposeTheme = applyThemePreference(themePreference, container, {
+      let disposeTheme = applyThemePreference(themePreference, exportButtonElement, {
         onResolved: resolved => {
-          applyThemeTokens(container, resolved)
-          container.style.colorScheme = resolved
+          applyThemeTokens(exportButtonElement, resolved)
+          exportButtonElement.style.colorScheme = resolved
         },
       })
       registerCleanup(() => disposeTheme())
@@ -141,10 +185,10 @@ export default defineContentScript({
         try {
           const migrated = migrateConfig(updated)
           disposeTheme()
-          disposeTheme = applyThemePreference(migrated.appearance.theme, container, {
+          disposeTheme = applyThemePreference(migrated.appearance.theme, exportButtonElement, {
             onResolved: resolved => {
-              applyThemeTokens(container, resolved)
-              container.style.colorScheme = resolved
+              applyThemeTokens(exportButtonElement, resolved)
+              exportButtonElement.style.colorScheme = resolved
             },
           })
         } catch (error) {
@@ -155,36 +199,9 @@ export default defineContentScript({
       chrome.storage.onChanged.addListener(handleThemeStorageChange)
       registerCleanup(() => chrome.storage.onChanged.removeListener(handleThemeStorageChange))
 
-      // Helper functions for export
-      const getConversation = async (): Promise<{
-        conversation: ChatConversation | null
-        error?: string
-      }> => {
-        try {
-          const conversation = await parser.extractConversation()
-          if (!conversation) {
-            const errorMessage = 'No conversation found on ' + siteName + ' page'
-            notificationBoard.error(errorMessage)
-            return { conversation: null, error: errorMessage }
-          }
-
-          return { conversation }
-        } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error'
-          const errorMessage = 'Failed to extract conversation: ' + message
-          notificationBoard.error(errorMessage)
-          return { conversation: null, error: errorMessage }
-        }
-      }
-
-      const sendExportRequest = async (conversation: ChatConversation, options: any) => {
-        return chrome.runtime.sendMessage({
-          type: 'EXPORT_CONVERSATION',
-          data: conversation,
-          options,
-          site: siteName,
-        })
-      }
+      // Append button to document
+      document.body.appendChild(exportButtonElement)
+      registerCleanup(() => exportButton.destroy())
 
       // Create export handler
       const exportHandler = new ExportHandler(
@@ -193,23 +210,6 @@ export default defineContentScript({
         siteName,
         getConversation
       )
-
-      // Create export button UI
-      const exportButton = new ExportButton({
-        containerId: CONTAINER_ID,
-        siteName,
-        exportTargets: EXPORT_TARGETS,
-        selectionManager,
-        previewCard,
-        cachedDefaultOptions,
-        getConversation,
-        sendExportRequest,
-      })
-
-      // Replace placeholder container with actual export button
-      const exportButtonElement = exportButton.getElement()
-      document.body.appendChild(exportButtonElement)
-      registerCleanup(() => exportButton.destroy())
 
       // Setup message listener for popup and context menu
       const messageListener = createMessageListener(exportHandler)

@@ -11,7 +11,6 @@
     "message": "Configure how ChatGPT conversations are exported",
     "description": "Application subtitle in settings page"
   },
-
   "export_button": {
     "message": "Export current conversation",
     "description": "Main export button text"
@@ -50,7 +49,6 @@
     "message": "Only selected messages",
     "description": "Option to export only selected messages"
   },
-
   "advanced_options_show": {
     "message": "Show advanced options",
     "description": "Button to show advanced options"
@@ -63,7 +61,6 @@
     "message": "Include metadata",
     "description": "Checkbox label for including metadata"
   },
-
   "target_local": {
     "message": "Local file",
     "description": "Local file export target"
@@ -80,7 +77,6 @@
     "message": "Obsidian",
     "description": "Obsidian export target"
   },
-
   "format_markdown": {
     "message": "Markdown",
     "description": "Markdown format"
@@ -93,7 +89,6 @@
     "message": "Plain text",
     "description": "Plain text format"
   },
-
   "notion_hint": {
     "message": "Configure the Notion integration in Settings first.",
     "description": "Hint for Notion configuration"
@@ -110,7 +105,6 @@
     "message": "Chat2Note Settings",
     "description": "Settings page title"
   },
-
   "error_no_active_tab": {
     "message": "Unable to find the active tab for export",
     "description": "Error when active tab not found"
@@ -119,7 +113,6 @@
     "message": "Please open ChatGPT, Claude, or DeepSeek to export a conversation.",
     "description": "Error when not on supported page"
   },
-
   "notification_exporting": {
     "message": "Exporting conversation...",
     "description": "Progress notification for export"
@@ -164,7 +157,6 @@
     "message": "View in Notion",
     "description": "Link text to view exported page in Notion"
   },
-
   "how_to_use": {
     "message": "How to use",
     "description": "How-to section title"
@@ -185,7 +177,6 @@
     "message": "The conversation is exported in the selected format.",
     "description": "Fourth step in how-to guide"
   },
-
   "available_features": {
     "message": "Available features",
     "description": "Features list title"
@@ -206,7 +197,6 @@
     "message": "Markdown / JSON / TXT formats",
     "description": "Multiple formats feature"
   },
-
   "obsidian_settings": {
     "message": "Obsidian export",
     "description": "Obsidian settings section title"
@@ -305,7 +295,6 @@
     "message": "Obsidian export only supports Markdown. Please switch the format to Markdown.",
     "description": "Error shown when a non-Markdown format is selected"
   },
-
   "appearance": {
     "message": "Appearance",
     "description": "Appearance settings section"
@@ -386,7 +375,6 @@
     "message": "Dim surfaces with light text",
     "description": "Dark theme description"
   },
-
   "notion_integration": {
     "message": "Notion Integration",
     "description": "Notion integration tab title"
@@ -447,7 +435,6 @@
     "message": "Unknown",
     "description": "Unknown connection status"
   },
-
   "notion_how_to_configure": {
     "message": "How to configure the Notion integration",
     "description": "Notion configuration guide title"
@@ -476,7 +463,6 @@
     "message": "Fill in the information above and test the connection",
     "description": "Sixth step in Notion setup"
   },
-
   "export_settings": {
     "message": "Export Settings",
     "description": "Export settings tab title"
@@ -521,7 +507,6 @@
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
   },
-
   "filename_variables_title": {
     "message": "File name template variables",
     "description": "Filename variables card title"
@@ -542,7 +527,6 @@
     "message": "Timestamp",
     "description": "Timestamp variable description"
   },
-
   "config_import_export_title": {
     "message": "Configuration import & export",
     "description": "Config import/export card title"
@@ -567,7 +551,6 @@
     "message": "Files containing sensitive information will have \"-sensitive\" in the filename.",
     "description": "Config export info 5"
   },
-
   "save_settings": {
     "message": "Save settings",
     "description": "Save settings button"
@@ -592,7 +575,6 @@
     "message": "Import config",
     "description": "Import config button"
   },
-
   "notification_saving": {
     "message": "Saving settings...",
     "description": "Saving settings notification"
@@ -651,7 +633,6 @@
       }
     }
   },
-
   "confirm_reset_settings": {
     "message": "Are you sure you want to reset all settings? This cannot be undone.",
     "description": "Reset settings confirmation"
@@ -674,7 +655,6 @@
       }
     }
   },
-
   "confirm_export_sensitive": {
     "message": "Do you want to include sensitive information (like Notion API tokens) in the export?\\n\\nWARNING: Including sensitive information means the exported file will contain your API tokens.\\n   Only select this if you trust where the file will be stored and who will access it.\\n\\nClick OK to include sensitive info, or Cancel to export without sensitive info.",
     "description": "Confirm export with sensitive data"
@@ -715,7 +695,6 @@
       }
     }
   },
-
   "confirm_import_config": {
     "message": "Importing a configuration file will overwrite your current settings. Continue?\\n\\nNote: If the file contains sensitive information (API tokens), they will be securely encrypted.\\nIf the file does not contain sensitive information, any existing tokens will be cleared.",
     "description": "Confirm import config"
@@ -738,17 +717,14 @@
       }
     }
   },
-
   "loading": {
     "message": "Loading...",
     "description": "Loading status"
   },
-
   "context_menu_save_conversation": {
     "message": "保存对话",
     "description": "Context menu item to save conversation"
   },
-
   "version_info": {
     "message": "Chat2Note v$VERSION$",
     "description": "Version information",
@@ -758,5 +734,74 @@
         "example": "1.0.0"
       }
     }
+  },
+  "error_no_conversation": {
+    "message": "No conversation found on $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "\\$1",
+        "example": "ChatGPT"
+      }
+    }
+  },
+  "error_extract_conversation": {
+    "message": "Couldn't extract conversation: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "\\$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "error_unknown": {
+    "message": "Unknown error"
+  },
+  "error_no_conversation_generic": {
+    "message": "No conversation available"
+  },
+  "notification_export_selection_empty": {
+    "message": "Select at least one message before exporting"
+  },
+  "notification_export_selection_invalid": {
+    "message": "The selected messages can't be exported. Adjust your selection and try again."
+  },
+  "notification_export_success_generic": {
+    "message": "Conversation exported successfully"
+  },
+  "notification_export_failed_with_reason": {
+    "message": "Export failed: $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "\\$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "preview_title_select_messages": {
+    "message": "Choose messages to export"
+  },
+  "preview_select_all": {
+    "message": "Select all"
+  },
+  "preview_deselect_all": {
+    "message": "Clear selection"
+  },
+  "preview_cancel": {
+    "message": "Cancel"
+  },
+  "preview_confirm": {
+    "message": "Export selected"
+  },
+  "preview_toggle_expand": {
+    "message": "Show more"
+  },
+  "preview_toggle_collapse": {
+    "message": "Show less"
+  },
+  "preview_role_user": {
+    "message": "User"
+  },
+  "preview_role_assistant": {
+    "message": "Assistant"
   }
 }

@@ -11,7 +11,6 @@
     "message": "配置 ChatGPT 对话的导出方式",
     "description": "设置页面的应用副标题"
   },
-
   "export_button": {
     "message": "导出当前对话",
     "description": "主导出按钮文本"
@@ -50,7 +49,6 @@
     "message": "仅选中消息",
     "description": "仅导出选中消息选项"
   },
-
   "advanced_options_show": {
     "message": "显示高级选项",
     "description": "显示高级选项按钮"
@@ -63,7 +61,6 @@
     "message": "包含元数据",
     "description": "包含元数据复选框标签"
   },
-
   "target_local": {
     "message": "本地文件",
     "description": "本地文件导出目标"
@@ -80,7 +77,6 @@
     "message": "Obsidian",
     "description": "Obsidian 导出目标"
   },
-
   "format_markdown": {
     "message": "Markdown",
     "description": "Markdown格式"
@@ -93,7 +89,6 @@
     "message": "纯文本",
     "description": "纯文本格式"
   },
-
   "notion_hint": {
     "message": "请先在设置中配置 Notion 集成。",
     "description": "Notion配置提示"
@@ -110,7 +105,6 @@
     "message": "Chat2Note 设置",
     "description": "设置页面标题"
   },
-
   "error_no_active_tab": {
     "message": "无法找到用于导出的活动标签页",
     "description": "找不到活动标签页的错误"
@@ -119,7 +113,6 @@
     "message": "请打开 ChatGPT、Claude 或 DeepSeek 以导出对话。",
     "description": "不在支持的页面上的错误"
   },
-
   "notification_exporting": {
     "message": "正在导出对话...",
     "description": "导出的进度通知"
@@ -164,7 +157,6 @@
     "message": "在 Notion 中查看",
     "description": "在Notion中查看导出页面的链接文本"
   },
-
   "how_to_use": {
     "message": "使用方法",
     "description": "使用方法部分标题"
@@ -185,7 +177,6 @@
     "message": "对话将以选定的格式导出。",
     "description": "使用指南第四步"
   },
-
   "available_features": {
     "message": "可用功能",
     "description": "功能列表标题"
@@ -206,7 +197,6 @@
     "message": "Markdown / JSON / TXT 格式",
     "description": "多格式功能"
   },
-
   "obsidian_settings": {
     "message": "Obsidian 导出",
     "description": "Obsidian 设置标题"
@@ -305,7 +295,6 @@
     "message": "Obsidian 导出仅支持 Markdown，请切换到 Markdown 格式。",
     "description": "当选择非 Markdown 格式时的错误提示"
   },
-
   "appearance": {
     "message": "外观",
     "description": "外观设置部分"
@@ -370,7 +359,6 @@
     "message": "暗色背景与浅色文本",
     "description": "深色主题描述"
   },
-
   "notion_integration": {
     "message": "Notion 集成",
     "description": "Notion集成标签标题"
@@ -431,7 +419,6 @@
     "message": "未知",
     "description": "未知连接状态"
   },
-
   "notion_how_to_configure": {
     "message": "如何配置 Notion 集成",
     "description": "Notion配置指南标题"
@@ -460,7 +447,6 @@
     "message": "填写上述信息并测试连接",
     "description": "Notion设置第六步"
   },
-
   "export_settings": {
     "message": "导出设置",
     "description": "导出设置标签标题"
@@ -505,7 +491,6 @@
     "message": "{{title}}_{{date}}",
     "description": "文件名模板占位符"
   },
-
   "filename_variables_title": {
     "message": "文件名模板变量",
     "description": "文件名变量卡片标题"
@@ -526,7 +511,6 @@
     "message": "时间戳",
     "description": "时间戳变量描述"
   },
-
   "config_import_export_title": {
     "message": "配置导入导出",
     "description": "配置导入导出卡片标题"
@@ -551,7 +535,6 @@
     "message": "包含敏感信息的文件名中会有\"-sensitive\"标记。",
     "description": "配置导出信息5"
   },
-
   "save_settings": {
     "message": "保存设置",
     "description": "保存设置按钮"
@@ -576,7 +559,6 @@
     "message": "导入配置",
     "description": "导入配置按钮"
   },
-
   "notification_saving": {
     "message": "正在保存设置...",
     "description": "保存设置通知"
@@ -635,7 +617,6 @@
       }
     }
   },
-
   "confirm_reset_settings": {
     "message": "确定要重置所有设置吗?此操作无法撤销。",
     "description": "重置设置确认"
@@ -658,7 +639,6 @@
       }
     }
   },
-
   "confirm_export_sensitive": {
     "message": "是否在导出中包含敏感信息(如 Notion API tokens)?\\n\\n警告:包含敏感信息意味着导出的文件将包含您的 API tokens。\\n   仅当您信任文件存储位置和访问者时才选择此项。\\n\\n点击确定以包含敏感信息,或点击取消以不包含敏感信息导出。",
     "description": "确认导出敏感数据"
@@ -699,7 +679,6 @@
       }
     }
   },
-
   "confirm_import_config": {
     "message": "导入配置文件将覆盖您当前的所有设置。是否继续?\\n\\n注意:如果文件包含敏感信息(API tokens),它们将被安全加密。\\n如果文件不包含敏感信息,任何现有的tokens将被清除。",
     "description": "确认导入配置"
@@ -722,17 +701,14 @@
       }
     }
   },
-
   "loading": {
     "message": "加载中...",
     "description": "加载状态"
   },
-
   "context_menu_save_conversation": {
     "message": "保存对话",
     "description": "保存对话的右键菜单项"
   },
-
   "version_info": {
     "message": "Chat2Note v$VERSION$",
     "description": "版本信息",
@@ -742,5 +718,74 @@
         "example": "1.0.0"
       }
     }
+  },
+  "error_no_conversation": {
+    "message": "$SITE$ 页面没有检测到对话",
+    "placeholders": {
+      "site": {
+        "content": "\\$1",
+        "example": "ChatGPT"
+      }
+    }
+  },
+  "error_extract_conversation": {
+    "message": "提取对话失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "\\$1",
+        "example": "网络错误"
+      }
+    }
+  },
+  "error_unknown": {
+    "message": "未知错误"
+  },
+  "error_no_conversation_generic": {
+    "message": "当前没有可用的对话"
+  },
+  "notification_export_selection_empty": {
+    "message": "请先选择至少一条消息后再导出"
+  },
+  "notification_export_selection_invalid": {
+    "message": "选中的消息无法导出，请调整选择后重试"
+  },
+  "notification_export_success_generic": {
+    "message": "对话导出成功"
+  },
+  "notification_export_failed_with_reason": {
+    "message": "导出失败：$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "\\$1",
+        "example": "网络错误"
+      }
+    }
+  },
+  "preview_title_select_messages": {
+    "message": "选择要导出的消息"
+  },
+  "preview_select_all": {
+    "message": "全选"
+  },
+  "preview_deselect_all": {
+    "message": "清除选择"
+  },
+  "preview_cancel": {
+    "message": "取消"
+  },
+  "preview_confirm": {
+    "message": "导出所选"
+  },
+  "preview_toggle_expand": {
+    "message": "展开"
+  },
+  "preview_toggle_collapse": {
+    "message": "收起"
+  },
+  "preview_role_user": {
+    "message": "用户"
+  },
+  "preview_role_assistant": {
+    "message": "助手"
   }
 }

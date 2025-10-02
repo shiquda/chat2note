@@ -29,64 +29,68 @@ export function generateStyles(containerId: string): string {
 }
 
 #${containerId} .chat2note-main-button {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--accent-strong);
   color: var(--accent-contrast);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12px 30px var(--shadow-soft);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  position: relative;
-  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 28px var(--shadow-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  border: 1px solid var(--border-subtle);
 }
 
-#${containerId} .chat2note-main-button:hover,
-#${containerId} .chat2note-main-button:focus-visible {
-  transform: translateY(-1px) scale(1.02);
+#${containerId} .chat2note-main-button:hover {
+  transform: translateY(-1px);
   box-shadow: 0 16px 32px var(--shadow-strong);
+  filter: brightness(1.05);
 }
 
 #${containerId} .chat2note-main-button:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: 0 10px 20px var(--shadow-soft);
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+#${containerId} .chat2note-main-button:focus-visible {
+  outline: 2px solid var(--control-focus);
+  outline-offset: 3px;
 }
 
 #${containerId} .chat2note-main-svg {
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
 }
 
 #${containerId} .chat2note-options-panel {
+  margin-top: 6px;
   background: var(--bg-surface);
   color: var(--text-primary);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 10px 8px;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-width: 160px;
+  min-width: 180px;
   opacity: 0;
-  transform: translateY(10px) scale(0.95);
+  transform: translateY(6px);
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
-  box-shadow: 0 15px 35px var(--shadow-soft);
+  box-shadow: 0 18px 36px var(--shadow-soft);
   border: 1px solid var(--border-subtle);
-  backdrop-filter: blur(6px);
 }
 
 #${containerId}.chat2note-open .chat2note-options-panel {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
 #${containerId} .chat2note-option-button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   border-radius: 10px;
   padding: 8px 12px;
   color: var(--text-secondary);
@@ -99,6 +103,7 @@ export function generateStyles(containerId: string): string {
   background: var(--interactive-hover);
   transform: translateX(-2px);
   color: var(--text-primary);
+  outline: none;
 }
 
 #${containerId} .chat2note-option-button:active {
@@ -106,8 +111,9 @@ export function generateStyles(containerId: string): string {
 }
 
 #${containerId} .chat2note-option-icon {
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1;
+  color: var(--accent-strong);
 }
 
 #${containerId} .chat2note-option-label {
@@ -118,14 +124,14 @@ export function generateStyles(containerId: string): string {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-  padding: 4px 4px 0;
+  padding: 4px 4px 6px;
 }
 
 #${containerId} .chat2note-scope-button {
   border-radius: 999px;
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  background: rgba(59, 130, 246, 0.12);
-  color: #bfdbfe;
+  border: 1px solid var(--border-subtle);
+  background: var(--control-bg);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   padding: 6px 10px;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
@@ -133,14 +139,16 @@ export function generateStyles(containerId: string): string {
 
 #${containerId} .chat2note-scope-button:hover,
 #${containerId} .chat2note-scope-button:focus-visible {
-  background: rgba(59, 130, 246, 0.24);
-  border-color: rgba(96, 165, 250, 0.65);
+  background: var(--interactive-hover);
+  border-color: var(--control-focus);
+  color: var(--text-primary);
+  outline: none;
 }
 
 #${containerId} .chat2note-scope-button-active {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.55), rgba(16, 185, 129, 0.55));
-  border-color: rgba(16, 185, 129, 0.9);
-  color: #ecfeff;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-contrast);
 }
 
 #${containerId} .chat2note-sr-only {
@@ -175,59 +183,61 @@ export function generateStyles(containerId: string): string {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.45);
 }
 
 .chat2note-preview-card {
   position: relative;
-  width: 90%;
-  max-width: 700px;
+  width: min(90%, 720px);
   max-height: 85vh;
-  background: #1e293b;
-  border-radius: 16px;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  background: var(--bg-surface);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px var(--shadow-strong);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .chat2note-preview-header {
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(16, 185, 129, 0.08));
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
 }
 
 .chat2note-preview-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: #f1f5f9;
+  color: var(--text-primary);
 }
 
 .chat2note-preview-toolbar {
   padding: 12px 24px;
   display: flex;
   gap: 8px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-  background: rgba(15, 23, 42, 0.4);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
 }
 
 .chat2note-preview-toolbar-btn {
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  background: rgba(59, 130, 246, 0.12);
-  color: #bfdbfe;
+  border: 1px solid var(--border-subtle);
+  background: var(--control-bg);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.chat2note-preview-toolbar-btn:hover {
-  background: rgba(59, 130, 246, 0.24);
-  border-color: rgba(96, 165, 250, 0.65);
+.chat2note-preview-toolbar-btn:hover,
+.chat2note-preview-toolbar-btn:focus-visible {
+  background: var(--interactive-hover);
+  border-color: var(--control-focus);
+  color: var(--text-primary);
+  outline: none;
 }
 
 .chat2note-preview-messages {
@@ -235,6 +245,7 @@ export function generateStyles(containerId: string): string {
   overflow-y: auto;
   padding: 16px 24px;
   min-height: 200px;
+  background: var(--bg-surface);
 }
 
 .chat2note-preview-message-item {
@@ -243,21 +254,21 @@ export function generateStyles(containerId: string): string {
   padding: 12px;
   margin-bottom: 12px;
   border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  background: rgba(30, 41, 59, 0.5);
-  transition: all 0.2s ease;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .chat2note-preview-message-item:hover {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(148, 163, 184, 0.25);
+  background: var(--bg-subtle);
+  border-color: var(--border-strong);
 }
 
 .chat2note-preview-checkbox {
   width: 20px;
   height: 20px;
   margin-top: 4px;
-  accent-color: #10b981;
+  accent-color: var(--accent-strong);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -278,6 +289,7 @@ export function generateStyles(containerId: string): string {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
+  color: var(--accent-strong);
 }
 
 .chat2note-preview-role-icon svg {
@@ -286,27 +298,27 @@ export function generateStyles(containerId: string): string {
 }
 
 .chat2note-preview-role-user {
-  color: #60a5fa;
+  color: var(--accent-strong);
 }
 
 .chat2note-preview-role-assistant {
-  color: #10b981;
+  color: var(--control-focus);
 }
 
 .chat2note-preview-role-label {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #cbd5e1;
+  color: var(--text-primary);
 }
 
 .chat2note-preview-timestamp {
   margin-left: auto;
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--text-muted);
 }
 
 .chat2note-preview-message-content {
-  color: #e2e8f0;
+  color: var(--text-secondary);
 }
 
 .chat2note-preview-content-text {
@@ -320,65 +332,80 @@ export function generateStyles(containerId: string): string {
 .chat2note-preview-toggle-btn {
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  background: rgba(51, 65, 85, 0.6);
-  color: #94a3b8;
+  border: 1px solid var(--border-subtle);
+  background: var(--control-bg);
+  color: var(--text-secondary);
   font-size: 0.75rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.chat2note-preview-toggle-btn:hover {
-  background: rgba(71, 85, 105, 0.8);
-  color: #cbd5e1;
-  border-color: rgba(148, 163, 184, 0.4);
+.chat2note-preview-toggle-btn:hover,
+.chat2note-preview-toggle-btn:focus-visible {
+  background: var(--interactive-hover);
+  color: var(--text-primary);
+  border-color: var(--control-focus);
+  outline: none;
 }
 
 .chat2note-preview-footer {
   padding: 16px 24px;
-  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  border-top: 1px solid var(--border-subtle);
   display: flex;
   gap: 12px;
   justify-content: flex-end;
-  background: rgba(15, 23, 42, 0.4);
+  background: var(--bg-subtle);
 }
 
 .chat2note-preview-btn {
-  padding: 10px 20px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: 8px;
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.chat2note-preview-btn:focus-visible {
+  outline: none;
+  border-color: var(--control-focus);
 }
 
 .chat2note-preview-btn-cancel {
-  background: rgba(71, 85, 105, 0.5);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: var(--control-bg);
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
 }
 
 .chat2note-preview-btn-cancel:hover {
-  background: rgba(71, 85, 105, 0.8);
-  border-color: rgba(148, 163, 184, 0.5);
+  background: var(--interactive-hover);
+  color: var(--text-primary);
 }
 
 .chat2note-preview-btn-confirm {
-  background: linear-gradient(135deg, #0ea5e9, #10b981);
-  color: #ffffff;
-  border: 1px solid rgba(16, 185, 129, 0.5);
+  background: var(--accent-strong);
+  color: var(--accent-contrast);
+  border-color: var(--accent-strong);
 }
 
 .chat2note-preview-btn-confirm:hover {
-  box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 16px var(--shadow-soft);
+  filter: brightness(1.05);
+}
+
+.chat2note-preview-btn-confirm:active {
+  filter: brightness(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {
   #${containerId} .chat2note-main-button,
   #${containerId} .chat2note-options-panel,
-  #${containerId} .chat2note-option-button {
+  #${containerId} .chat2note-option-button,
+  .chat2note-preview-toolbar-btn,
+  .chat2note-preview-message-item,
+  .chat2note-preview-toggle-btn,
+  .chat2note-preview-btn {
     transition: none;
   }
 }

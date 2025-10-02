@@ -43,16 +43,70 @@ export async function initI18n(): Promise<void> {
 async function loadMessages(locale: string): Promise<void> {
   try {
     const browserAPI = globalThis.browser || globalThis.chrome
-    if (browserAPI?.runtime?.getURL) {
-      const url = browserAPI.runtime.getURL(`_locales/${locale}/messages.json`)
+    if (!browserAPI?.runtime?.getURL) {
+      console.error('[i18n] Browser API not available')
+      currentMessages = {}
+      return
+    }
+
+    const url = browserAPI.runtime.getURL(`_locales/${locale}/messages.json`)
+    console.log(`[i18n] Loading messages from: ${url}`)
+
+    // Try using fetch with better error handling
+    try {
       const response = await fetch(url)
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+      }
+
       const messages = await response.json()
       currentMessages = messages
+      console.log(
+        `[i18n] Successfully loaded ${Object.keys(messages).length} messages for locale ${locale}`
+      )
+    } catch (fetchError) {
+      console.error(
+        `[i18n] Fetch failed for locale ${locale}, trying alternative method:`,
+        fetchError
+      )
+
+      // Fallback: try using XMLHttpRequest which may have better compatibility in content scripts
+      const messages = await loadMessagesViaXHR(url)
+      currentMessages = messages
+      console.log(
+        `[i18n] Successfully loaded ${Object.keys(messages).length} messages via XHR for locale ${locale}`
+      )
     }
   } catch (error) {
-    console.warn(`[i18n] Failed to load messages for locale ${locale}:`, error)
+    console.error(`[i18n] Failed to load messages for locale ${locale}:`, error)
     currentMessages = {}
   }
+}
+
+/**
+ * Fallback method to load messages using XMLHttpRequest
+ */
+function loadMessagesViaXHR(url: string): Promise<Record<string, any>> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('GET', url, true)
+    xhr.responseType = 'json'
+
+    xhr.onload = () => {
+      if (xhr.status === 200) {
+        resolve(xhr.response)
+      } else {
+        reject(new Error(`XHR failed with status ${xhr.status}`))
+      }
+    }
+
+    xhr.onerror = () => {
+      reject(new Error('XHR network error'))
+    }
+
+    xhr.send()
+  })
 }
 
 /**

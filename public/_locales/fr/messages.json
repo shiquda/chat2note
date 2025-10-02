@@ -588,5 +588,74 @@
         "example": "1.0.0"
       }
     }
+  },
+  "error_no_conversation": {
+    "message": "Aucune conversation trouvée sur $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "\\$1",
+        "example": "ChatGPT"
+      }
+    }
+  },
+  "error_extract_conversation": {
+    "message": "Impossible d'extraire la conversation : $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "\\$1",
+        "example": "Erreur réseau"
+      }
+    }
+  },
+  "error_unknown": {
+    "message": "Erreur inconnue"
+  },
+  "error_no_conversation_generic": {
+    "message": "Aucune conversation disponible"
+  },
+  "notification_export_selection_empty": {
+    "message": "Sélectionnez au moins un message avant d'exporter"
+  },
+  "notification_export_selection_invalid": {
+    "message": "Les messages sélectionnés ne peuvent pas être exportés. Modifiez votre sélection et réessayez."
+  },
+  "notification_export_success_generic": {
+    "message": "Conversation exportée avec succès"
+  },
+  "notification_export_failed_with_reason": {
+    "message": "Échec de l'exportation : $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "\\$1",
+        "example": "Erreur réseau"
+      }
+    }
+  },
+  "preview_title_select_messages": {
+    "message": "Choisissez les messages à exporter"
+  },
+  "preview_select_all": {
+    "message": "Tout sélectionner"
+  },
+  "preview_deselect_all": {
+    "message": "Tout désélectionner"
+  },
+  "preview_cancel": {
+    "message": "Annuler"
+  },
+  "preview_confirm": {
+    "message": "Exporter la sélection"
+  },
+  "preview_toggle_expand": {
+    "message": "Afficher plus"
+  },
+  "preview_toggle_collapse": {
+    "message": "Afficher moins"
+  },
+  "preview_role_user": {
+    "message": "Utilisateur"
+  },
+  "preview_role_assistant": {
+    "message": "Assistant"
   }
 }
