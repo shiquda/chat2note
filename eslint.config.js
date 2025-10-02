@@ -56,6 +56,6 @@ export default [
   },
   prettierConfig,
   {
-    ignores: ['dist/', 'build/', '.output/', 'node_modules/', '.wxt/']
-  }
+    ignores: ['dist/', 'build/', '.output/', 'node_modules/', '.wxt/'],
+  },
 ]

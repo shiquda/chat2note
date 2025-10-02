@@ -1446,17 +1446,17 @@ export default defineContentScript({
           }
         }
 
-        if (message.type === 'HANDLE_CLIPBOARD_EXPORT') {
-          handleClipboardExport(message.content as string)
+        if ((message as any).type === 'HANDLE_CLIPBOARD_EXPORT') {
+          handleClipboardExport((message as any).content as string)
           return true
         }
 
-        if (message.type === 'EXPORT_FROM_POPUP') {
-          handleRequest(message.options as Partial<ExportOptions> | undefined)
+        if ((message as any).type === 'EXPORT_FROM_POPUP') {
+          handleRequest((message as any).options as Partial<ExportOptions> | undefined)
           return true
         }
 
-        if (message.type === 'EXPORT_FROM_CONTEXT_MENU') {
+        if ((message as any).type === 'EXPORT_FROM_CONTEXT_MENU') {
           handleRequest()
           return true
         }

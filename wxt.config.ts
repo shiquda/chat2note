@@ -6,6 +6,7 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   entrypointsDir: 'entrypoints',
   manifest: () => ({
+    default_locale: 'en',
     permissions: [
       'downloads',
       'activeTab',

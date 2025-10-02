@@ -1,18 +1,18 @@
-import { IChatParser } from './interface';
+import { IChatParser } from './interface'
 
 /**
  * 解析器工厂类
  * 负责创建和管理不同网站的解析器
  */
 export class ParserFactory {
-  private static parsers: IChatParser[] = [];
+  private static parsers: IChatParser[] = []
 
   /**
    * 注册解析器
    * @param parser 解析器实例
    */
   static registerParser(parser: IChatParser): void {
-    this.parsers.push(parser);
+    this.parsers.push(parser)
   }
 
   /**
@@ -22,11 +22,11 @@ export class ParserFactory {
   static getCurrentParser(): IChatParser | null {
     for (const parser of this.parsers) {
       if (parser.isSupportedSite()) {
-        console.log(`[${parser.getSiteName()}] Parser selected for current page`);
-        return parser;
+        console.log(`[${parser.getSiteName()}] Parser selected for current page`)
+        return parser
       }
     }
-    return null;
+    return null
   }
 
   /**
@@ -34,14 +34,14 @@ export class ParserFactory {
    * @returns IChatParser[] 解析器列表
    */
   static getAllParsers(): IChatParser[] {
-    return [...this.parsers];
+    return [...this.parsers]
   }
 
   /**
    * 清空所有解析器
    */
   static clearParsers(): void {
-    this.parsers = [];
+    this.parsers = []
   }
 
   /**
@@ -49,7 +49,7 @@ export class ParserFactory {
    * @returns boolean 如果当前页面被任何解析器支持则返回true
    */
   static isCurrentPageSupported(): boolean {
-    return this.getCurrentParser() !== null;
+    return this.getCurrentParser() !== null
   }
 
   /**
@@ -57,7 +57,7 @@ export class ParserFactory {
    * @returns string 网站名称，如果不支持则返回'Unknown'
    */
   static getCurrentSiteName(): string {
-    const parser = this.getCurrentParser();
-    return parser ? parser.getSiteName() : 'Unknown';
+    const parser = this.getCurrentParser()
+    return parser ? parser.getSiteName() : 'Unknown'
   }
 }

@@ -1,0 +1,583 @@
+{
+  "app_name": {
+    "message": "Chat2Note",
+    "description": "Application name"
+  },
+  "app_subtitle": {
+    "message": "Export AI chat conversations in multiple formats",
+    "description": "Application subtitle in popup"
+  },
+  "app_settings_subtitle": {
+    "message": "Configure how ChatGPT conversations are exported",
+    "description": "Application subtitle in settings page"
+  },
+
+  "export_button": {
+    "message": "Export current conversation",
+    "description": "Main export button text"
+  },
+  "exporting": {
+    "message": "Exporting...",
+    "description": "Export in progress status"
+  },
+  "export_destination": {
+    "message": "Export destination:",
+    "description": "Label for export target selection"
+  },
+  "file_format": {
+    "message": "File format:",
+    "description": "Label for file format selection"
+  },
+  "export_scope": {
+    "message": "Export scope:",
+    "description": "Label for export scope selection"
+  },
+  "scope_all": {
+    "message": "Entire conversation",
+    "description": "Option to export entire conversation"
+  },
+  "scope_selected": {
+    "message": "Only selected messages",
+    "description": "Option to export only selected messages"
+  },
+
+  "advanced_options_show": {
+    "message": "Show advanced options",
+    "description": "Button to show advanced options"
+  },
+  "advanced_options_hide": {
+    "message": "Hide advanced options",
+    "description": "Button to hide advanced options"
+  },
+  "include_metadata": {
+    "message": "Include metadata",
+    "description": "Checkbox label for including metadata"
+  },
+
+  "target_local": {
+    "message": "Local file",
+    "description": "Local file export target"
+  },
+  "target_notion": {
+    "message": "Notion",
+    "description": "Notion export target"
+  },
+  "target_clipboard": {
+    "message": "Clipboard",
+    "description": "Clipboard export target"
+  },
+
+  "format_markdown": {
+    "message": "Markdown",
+    "description": "Markdown format"
+  },
+  "format_json": {
+    "message": "JSON",
+    "description": "JSON format"
+  },
+  "format_plain_text": {
+    "message": "Plain text",
+    "description": "Plain text format"
+  },
+
+  "notion_hint": {
+    "message": "Configure the Notion integration in Settings first.",
+    "description": "Hint for Notion configuration"
+  },
+  "open_settings": {
+    "message": "Open settings",
+    "description": "Button to open settings page"
+  },
+  "settings": {
+    "message": "Settings",
+    "description": "Settings label"
+  },
+  "settings_title": {
+    "message": "Chat2Note Settings",
+    "description": "Settings page title"
+  },
+
+  "error_no_active_tab": {
+    "message": "Unable to find the active tab for export",
+    "description": "Error when active tab not found"
+  },
+  "error_not_supported_page": {
+    "message": "Please open ChatGPT, Claude, or DeepSeek to export a conversation.",
+    "description": "Error when not on supported page"
+  },
+
+  "notification_exporting": {
+    "message": "Exporting conversation...",
+    "description": "Progress notification for export"
+  },
+  "notification_export_success": {
+    "message": "Exported to $TARGET$ ($FORMAT$)",
+    "description": "Success notification for export",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Local file"
+      },
+      "format": {
+        "content": "$2",
+        "example": "Markdown"
+      }
+    }
+  },
+  "notification_export_failed": {
+    "message": "Export failed",
+    "description": "Error notification for export failure"
+  },
+  "notification_view_in_notion": {
+    "message": "View in Notion",
+    "description": "Link text to view exported page in Notion"
+  },
+
+  "how_to_use": {
+    "message": "How to use",
+    "description": "How-to section title"
+  },
+  "how_to_step1": {
+    "message": "Open ChatGPT in your browser.",
+    "description": "First step in how-to guide"
+  },
+  "how_to_step2": {
+    "message": "Choose the export destination and format.",
+    "description": "Second step in how-to guide"
+  },
+  "how_to_step3": {
+    "message": "Click the export button.",
+    "description": "Third step in how-to guide"
+  },
+  "how_to_step4": {
+    "message": "The conversation is exported in the selected format.",
+    "description": "Fourth step in how-to guide"
+  },
+
+  "available_features": {
+    "message": "Available features",
+    "description": "Features list title"
+  },
+  "feature_local_download": {
+    "message": "Download to local files",
+    "description": "Local download feature"
+  },
+  "feature_notion_integration": {
+    "message": "Notion database integration",
+    "description": "Notion integration feature"
+  },
+  "feature_clipboard": {
+    "message": "Copy to clipboard",
+    "description": "Clipboard feature"
+  },
+  "feature_multiple_formats": {
+    "message": "Markdown / JSON / TXT formats",
+    "description": "Multiple formats feature"
+  },
+
+  "appearance": {
+    "message": "Appearance",
+    "description": "Appearance settings section"
+  },
+  "appearance_description": {
+    "message": "Choose how Chat2Note should look across all extension pages.",
+    "description": "Appearance settings description"
+  },
+  "theme_system": {
+    "message": "System",
+    "description": "System theme option"
+  },
+  "theme_system_desc": {
+    "message": "Match operating system preference",
+    "description": "System theme description"
+  },
+  "theme_light": {
+    "message": "Light",
+    "description": "Light theme option"
+  },
+  "theme_light_desc": {
+    "message": "Bright surfaces with dark text",
+    "description": "Light theme description"
+  },
+  "theme_dark": {
+    "message": "Dark",
+    "description": "Dark theme option"
+  },
+  "theme_dark_desc": {
+    "message": "Dim surfaces with light text",
+    "description": "Dark theme description"
+  },
+
+  "notion_integration": {
+    "message": "Notion Integration",
+    "description": "Notion integration tab title"
+  },
+  "notion_integration_settings": {
+    "message": "Notion Integration Settings",
+    "description": "Notion integration settings section title"
+  },
+  "notion_enable": {
+    "message": "Enable Notion integration",
+    "description": "Checkbox to enable Notion"
+  },
+  "notion_enable_description": {
+    "message": "Enable to export conversations directly to a Notion database.",
+    "description": "Notion enable description"
+  },
+  "notion_api_token": {
+    "message": "Notion API Token",
+    "description": "Notion API token field label"
+  },
+  "notion_api_token_description": {
+    "message": "Internal Integration Token from the Notion Integrations page",
+    "description": "Notion API token description"
+  },
+  "notion_api_token_placeholder": {
+    "message": "Enter your API token",
+    "description": "Notion API token placeholder"
+  },
+  "notion_database_id": {
+    "message": "Notion Database ID",
+    "description": "Notion database ID field label"
+  },
+  "notion_database_id_description": {
+    "message": "ID of the target database, format: xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "description": "Notion database ID description"
+  },
+  "notion_database_id_placeholder": {
+    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "description": "Notion database ID placeholder"
+  },
+  "notion_test_connection": {
+    "message": "Test connection",
+    "description": "Test connection button"
+  },
+  "notion_testing": {
+    "message": "Testing...",
+    "description": "Testing connection status"
+  },
+  "notion_connected": {
+    "message": "Connected",
+    "description": "Connected status"
+  },
+  "notion_disconnected": {
+    "message": "Disconnected",
+    "description": "Disconnected status"
+  },
+  "notion_unknown": {
+    "message": "Unknown",
+    "description": "Unknown connection status"
+  },
+
+  "notion_how_to_configure": {
+    "message": "How to configure the Notion integration",
+    "description": "Notion configuration guide title"
+  },
+  "notion_setup_step1": {
+    "message": "Visit Notion Integrations",
+    "description": "First step in Notion setup"
+  },
+  "notion_setup_step2": {
+    "message": "Create a new integration and copy the \"Internal Integration Token\"",
+    "description": "Second step in Notion setup"
+  },
+  "notion_setup_step3": {
+    "message": "Create a new database in Notion or use an existing one",
+    "description": "Third step in Notion setup"
+  },
+  "notion_setup_step4": {
+    "message": "Share the database with your integration",
+    "description": "Fourth step in Notion setup"
+  },
+  "notion_setup_step5": {
+    "message": "Copy the database ID (the 32 characters in the database URL)",
+    "description": "Fifth step in Notion setup"
+  },
+  "notion_setup_step6": {
+    "message": "Fill in the information above and test the connection",
+    "description": "Sixth step in Notion setup"
+  },
+
+  "export_settings": {
+    "message": "Export Settings",
+    "description": "Export settings tab title"
+  },
+  "export_default_format": {
+    "message": "Default export format",
+    "description": "Default format setting label"
+  },
+  "export_default_format_description": {
+    "message": "Choose the default file format for exports",
+    "description": "Default format description"
+  },
+  "export_default_target": {
+    "message": "Default export destination",
+    "description": "Default target setting label"
+  },
+  "export_default_target_description": {
+    "message": "Choose the default export destination",
+    "description": "Default target description"
+  },
+  "export_default_scope": {
+    "message": "Default export scope",
+    "description": "Default scope setting label"
+  },
+  "export_default_scope_description": {
+    "message": "Choose whether to export entire conversations or only selected messages by default",
+    "description": "Default scope description"
+  },
+  "export_include_metadata_description": {
+    "message": "Include source URL and export timestamps in exported files",
+    "description": "Include metadata description"
+  },
+  "export_filename_template": {
+    "message": "File name template",
+    "description": "Filename template setting label"
+  },
+  "export_filename_template_description": {
+    "message": "Supports variables: {{title}}, {{date}}, {{time}}, {{timestamp}}",
+    "description": "Filename template description"
+  },
+  "export_filename_template_placeholder": {
+    "message": "{{title}}_{{date}}",
+    "description": "Filename template placeholder"
+  },
+
+  "filename_variables_title": {
+    "message": "File name template variables",
+    "description": "Filename variables card title"
+  },
+  "filename_var_title": {
+    "message": "Conversation title",
+    "description": "Title variable description"
+  },
+  "filename_var_date": {
+    "message": "Date (YYYY-MM-DD)",
+    "description": "Date variable description"
+  },
+  "filename_var_time": {
+    "message": "Time (HH-MM-SS)",
+    "description": "Time variable description"
+  },
+  "filename_var_timestamp": {
+    "message": "Timestamp",
+    "description": "Timestamp variable description"
+  },
+
+  "config_import_export_title": {
+    "message": "Configuration import & export",
+    "description": "Config import/export card title"
+  },
+  "config_export_info1": {
+    "message": "Exported files include schema version, app version, and the export timestamp.",
+    "description": "Config export info 1"
+  },
+  "config_export_info2": {
+    "message": "Importing a file will replace all current settings after confirmation.",
+    "description": "Config export info 2"
+  },
+  "config_export_info3": {
+    "message": "When exporting, you can choose whether to include sensitive information (API tokens).",
+    "description": "Config export info 3"
+  },
+  "config_export_info4": {
+    "message": "For security, sensitive information in imported files is automatically encrypted.",
+    "description": "Config export info 4"
+  },
+  "config_export_info5": {
+    "message": "Files containing sensitive information will have \"-sensitive\" in the filename.",
+    "description": "Config export info 5"
+  },
+
+  "save_settings": {
+    "message": "Save settings",
+    "description": "Save settings button"
+  },
+  "saving": {
+    "message": "Saving...",
+    "description": "Saving status"
+  },
+  "reload": {
+    "message": "Reload",
+    "description": "Reload button"
+  },
+  "reset_settings": {
+    "message": "Reset settings",
+    "description": "Reset settings button"
+  },
+  "export_config": {
+    "message": "Export config",
+    "description": "Export config button"
+  },
+  "import_config": {
+    "message": "Import config",
+    "description": "Import config button"
+  },
+
+  "notification_saving": {
+    "message": "Saving settings...",
+    "description": "Saving settings notification"
+  },
+  "notification_settings_saved": {
+    "message": "Settings saved successfully",
+    "description": "Settings saved notification"
+  },
+  "notification_settings_load_failed": {
+    "message": "Failed to load settings",
+    "description": "Load settings failed notification"
+  },
+  "notification_settings_save_failed": {
+    "message": "Failed to save settings: $ERROR$",
+    "description": "Save settings failed notification",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid configuration"
+      }
+    }
+  },
+  "notification_validation_failed": {
+    "message": "Configuration validation failed: $ERRORS$",
+    "description": "Validation failed notification",
+    "placeholders": {
+      "errors": {
+        "content": "$1",
+        "example": "Invalid API token"
+      }
+    }
+  },
+  "notification_notion_config_incomplete": {
+    "message": "Please complete the Notion configuration first",
+    "description": "Notion config incomplete notification"
+  },
+  "notification_notion_testing": {
+    "message": "Testing Notion connection...",
+    "description": "Testing Notion connection notification"
+  },
+  "notification_notion_test_success": {
+    "message": "Notion connection test succeeded",
+    "description": "Notion test success notification"
+  },
+  "notification_notion_test_failed": {
+    "message": "Notion connection test failed",
+    "description": "Notion test failed notification"
+  },
+  "notification_connection_test_failed": {
+    "message": "Connection test failed: $ERROR$",
+    "description": "Connection test failed notification",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+
+  "confirm_reset_settings": {
+    "message": "Are you sure you want to reset all settings? This cannot be undone.",
+    "description": "Reset settings confirmation"
+  },
+  "notification_resetting": {
+    "message": "Resetting settings...",
+    "description": "Resetting notification"
+  },
+  "notification_settings_reset": {
+    "message": "Settings have been reset",
+    "description": "Settings reset notification"
+  },
+  "notification_reset_failed": {
+    "message": "Failed to reset settings: $ERROR$",
+    "description": "Reset failed notification",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Storage error"
+      }
+    }
+  },
+
+  "confirm_export_sensitive": {
+    "message": "Do you want to include sensitive information (like Notion API tokens) in the export?\\n\\nWARNING: Including sensitive information means the exported file will contain your API tokens.\\n   Only select this if you trust where the file will be stored and who will access it.\\n\\nClick OK to include sensitive info, or Cancel to export without sensitive info.",
+    "description": "Confirm export with sensitive data"
+  },
+  "notification_exporting_config": {
+    "message": "Preparing configuration export...",
+    "description": "Exporting config notification"
+  },
+  "notification_config_exported": {
+    "message": "Configuration exported $SENSITIVITY$ as $FILENAME$",
+    "description": "Config exported notification",
+    "placeholders": {
+      "sensitivity": {
+        "content": "$1",
+        "example": "with sensitive information"
+      },
+      "filename": {
+        "content": "$2",
+        "example": "chat2note-settings.json"
+      }
+    }
+  },
+  "config_export_with_sensitive": {
+    "message": "with sensitive information",
+    "description": "Config exported with sensitive data"
+  },
+  "config_export_without_sensitive": {
+    "message": "without sensitive information",
+    "description": "Config exported without sensitive data"
+  },
+  "notification_export_config_failed": {
+    "message": "Failed to export configuration: $ERROR$",
+    "description": "Export config failed notification",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Serialization error"
+      }
+    }
+  },
+
+  "confirm_import_config": {
+    "message": "Importing a configuration file will overwrite your current settings. Continue?\\n\\nNote: If the file contains sensitive information (API tokens), they will be securely encrypted.\\nIf the file does not contain sensitive information, any existing tokens will be cleared.",
+    "description": "Confirm import config"
+  },
+  "notification_importing_config": {
+    "message": "Importing configuration...",
+    "description": "Importing config notification"
+  },
+  "notification_config_imported": {
+    "message": "Configuration imported successfully",
+    "description": "Config imported notification"
+  },
+  "notification_import_config_failed": {
+    "message": "Failed to import configuration: $ERROR$",
+    "description": "Import config failed notification",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid file format"
+      }
+    }
+  },
+
+  "loading": {
+    "message": "Loading...",
+    "description": "Loading status"
+  },
+
+  "context_menu_save_conversation": {
+    "message": "保存对话",
+    "description": "Context menu item to save conversation"
+  },
+
+  "version_info": {
+    "message": "Chat2Note v$VERSION$",
+    "description": "Version information",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.0.0"
+      }
+    }
+  }
+}

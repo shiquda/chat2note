@@ -1,6 +1,7 @@
 // UI-only constants - DO NOT import in background scripts
 import type { LucideIcon } from 'lucide-react'
 import { ClipboardList, FileDown, NotepadText } from 'lucide-react'
+import t from '../i18n'
 
 export type ExportTargetDefinition = {
   type: 'local' | 'notion' | 'clipboard'
@@ -13,17 +14,23 @@ export type ExportTargetId = ExportTargetDefinition['type']
 export const EXPORT_TARGETS = [
   {
     type: 'local',
-    label: 'Local file',
+    get label() {
+      return t('target_local')
+    },
     icon: FileDown,
   },
   {
     type: 'notion',
-    label: 'Notion',
+    get label() {
+      return t('target_notion')
+    },
     icon: NotepadText,
   },
   {
     type: 'clipboard',
-    label: 'Clipboard',
+    get label() {
+      return t('target_clipboard')
+    },
     icon: ClipboardList,
   },
 ] satisfies ReadonlyArray<ExportTargetDefinition>
@@ -31,19 +38,25 @@ export const EXPORT_TARGETS = [
 export const EXPORT_FORMATS = [
   {
     type: 'markdown' as const,
-    label: 'Markdown',
+    get label() {
+      return t('format_markdown')
+    },
     extension: 'md',
     mimeType: 'text/markdown',
   },
   {
     type: 'json' as const,
-    label: 'JSON',
+    get label() {
+      return t('format_json')
+    },
     extension: 'json',
     mimeType: 'application/json',
   },
   {
     type: 'txt' as const,
-    label: 'Plain text',
+    get label() {
+      return t('format_plain_text')
+    },
     extension: 'txt',
     mimeType: 'text/plain',
   },
@@ -51,38 +64,71 @@ export const EXPORT_FORMATS = [
 
 export const NOTION_CONFIG_HELP = {
   apiToken: {
-    label: 'Notion API Token',
-    description: 'Internal Integration Token from the Notion Integrations page',
-    placeholder: 'Enter your API token',
+    get label() {
+      return t('notion_api_token')
+    },
+    get description() {
+      return t('notion_api_token_description')
+    },
+    get placeholder() {
+      return t('notion_api_token_placeholder')
+    },
   },
   databaseId: {
-    label: 'Notion Database ID',
-    description: 'ID of the target database, format: xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-    placeholder: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+    get label() {
+      return t('notion_database_id')
+    },
+    get description() {
+      return t('notion_database_id_description')
+    },
+    get placeholder() {
+      return t('notion_database_id_placeholder')
+    },
   },
 }
 
 export const EXPORT_CONFIG_HELP = {
   defaultFormat: {
-    label: 'Default export format',
-    description: 'Choose the default file format for exports',
+    get label() {
+      return t('export_default_format')
+    },
+    get description() {
+      return t('export_default_format_description')
+    },
   },
   defaultTarget: {
-    label: 'Default export destination',
-    description: 'Choose the default export destination',
+    get label() {
+      return t('export_default_target')
+    },
+    get description() {
+      return t('export_default_target_description')
+    },
   },
   includeMetadata: {
-    label: 'Include metadata',
-    description: 'Include source URL and export timestamps in exported files',
+    get label() {
+      return t('include_metadata')
+    },
+    get description() {
+      return t('export_include_metadata_description')
+    },
   },
   defaultScope: {
-    label: 'Default export scope',
-    description:
-      'Choose whether to export entire conversations or only selected messages by default',
+    get label() {
+      return t('export_default_scope')
+    },
+    get description() {
+      return t('export_default_scope_description')
+    },
   },
   fileNameTemplate: {
-    label: 'File name template',
-    description: 'Supports variables: {{title}}, {{date}}, {{time}}, {{timestamp}}',
-    placeholder: '{{title}}_{{date}}',
+    get label() {
+      return t('export_filename_template')
+    },
+    get description() {
+      return t('export_filename_template_description')
+    },
+    get placeholder() {
+      return t('export_filename_template_placeholder')
+    },
   },
 }

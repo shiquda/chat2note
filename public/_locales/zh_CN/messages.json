@@ -1,0 +1,583 @@
+{
+  "app_name": {
+    "message": "Chat2Note",
+    "description": "应用名称"
+  },
+  "app_subtitle": {
+    "message": "导出AI对话到多种格式",
+    "description": "弹出窗口的应用副标题"
+  },
+  "app_settings_subtitle": {
+    "message": "配置 ChatGPT 对话的导出方式",
+    "description": "设置页面的应用副标题"
+  },
+
+  "export_button": {
+    "message": "导出当前对话",
+    "description": "主导出按钮文本"
+  },
+  "exporting": {
+    "message": "正在导出...",
+    "description": "导出进行中状态"
+  },
+  "export_destination": {
+    "message": "导出目标:",
+    "description": "导出目标选择标签"
+  },
+  "file_format": {
+    "message": "文件格式:",
+    "description": "文件格式选择标签"
+  },
+  "export_scope": {
+    "message": "导出范围:",
+    "description": "导出范围选择标签"
+  },
+  "scope_all": {
+    "message": "完整对话",
+    "description": "导出完整对话选项"
+  },
+  "scope_selected": {
+    "message": "仅选中消息",
+    "description": "仅导出选中消息选项"
+  },
+
+  "advanced_options_show": {
+    "message": "显示高级选项",
+    "description": "显示高级选项按钮"
+  },
+  "advanced_options_hide": {
+    "message": "隐藏高级选项",
+    "description": "隐藏高级选项按钮"
+  },
+  "include_metadata": {
+    "message": "包含元数据",
+    "description": "包含元数据复选框标签"
+  },
+
+  "target_local": {
+    "message": "本地文件",
+    "description": "本地文件导出目标"
+  },
+  "target_notion": {
+    "message": "Notion",
+    "description": "Notion导出目标"
+  },
+  "target_clipboard": {
+    "message": "剪贴板",
+    "description": "剪贴板导出目标"
+  },
+
+  "format_markdown": {
+    "message": "Markdown",
+    "description": "Markdown格式"
+  },
+  "format_json": {
+    "message": "JSON",
+    "description": "JSON格式"
+  },
+  "format_plain_text": {
+    "message": "纯文本",
+    "description": "纯文本格式"
+  },
+
+  "notion_hint": {
+    "message": "请先在设置中配置 Notion 集成。",
+    "description": "Notion配置提示"
+  },
+  "open_settings": {
+    "message": "打开设置",
+    "description": "打开设置页面按钮"
+  },
+  "settings": {
+    "message": "设置",
+    "description": "设置标签"
+  },
+  "settings_title": {
+    "message": "Chat2Note 设置",
+    "description": "设置页面标题"
+  },
+
+  "error_no_active_tab": {
+    "message": "无法找到用于导出的活动标签页",
+    "description": "找不到活动标签页的错误"
+  },
+  "error_not_supported_page": {
+    "message": "请打开 ChatGPT、Claude 或 DeepSeek 以导出对话。",
+    "description": "不在支持的页面上的错误"
+  },
+
+  "notification_exporting": {
+    "message": "正在导出对话...",
+    "description": "导出的进度通知"
+  },
+  "notification_export_success": {
+    "message": "已导出到 $TARGET$ ($FORMAT$)",
+    "description": "导出成功通知",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "本地文件"
+      },
+      "format": {
+        "content": "$2",
+        "example": "Markdown"
+      }
+    }
+  },
+  "notification_export_failed": {
+    "message": "导出失败",
+    "description": "导出失败错误通知"
+  },
+  "notification_view_in_notion": {
+    "message": "在 Notion 中查看",
+    "description": "在Notion中查看导出页面的链接文本"
+  },
+
+  "how_to_use": {
+    "message": "使用方法",
+    "description": "使用方法部分标题"
+  },
+  "how_to_step1": {
+    "message": "在浏览器中打开 ChatGPT。",
+    "description": "使用指南第一步"
+  },
+  "how_to_step2": {
+    "message": "选择导出目标和格式。",
+    "description": "使用指南第二步"
+  },
+  "how_to_step3": {
+    "message": "点击导出按钮。",
+    "description": "使用指南第三步"
+  },
+  "how_to_step4": {
+    "message": "对话将以选定的格式导出。",
+    "description": "使用指南第四步"
+  },
+
+  "available_features": {
+    "message": "可用功能",
+    "description": "功能列表标题"
+  },
+  "feature_local_download": {
+    "message": "下载到本地文件",
+    "description": "本地下载功能"
+  },
+  "feature_notion_integration": {
+    "message": "Notion 数据库集成",
+    "description": "Notion集成功能"
+  },
+  "feature_clipboard": {
+    "message": "复制到剪贴板",
+    "description": "剪贴板功能"
+  },
+  "feature_multiple_formats": {
+    "message": "Markdown / JSON / TXT 格式",
+    "description": "多格式功能"
+  },
+
+  "appearance": {
+    "message": "外观",
+    "description": "外观设置部分"
+  },
+  "appearance_description": {
+    "message": "选择 Chat2Note 在所有扩展页面中的外观。",
+    "description": "外观设置描述"
+  },
+  "theme_system": {
+    "message": "跟随系统",
+    "description": "系统主题选项"
+  },
+  "theme_system_desc": {
+    "message": "匹配操作系统偏好",
+    "description": "系统主题描述"
+  },
+  "theme_light": {
+    "message": "浅色",
+    "description": "浅色主题选项"
+  },
+  "theme_light_desc": {
+    "message": "明亮背景与深色文本",
+    "description": "浅色主题描述"
+  },
+  "theme_dark": {
+    "message": "深色",
+    "description": "深色主题选项"
+  },
+  "theme_dark_desc": {
+    "message": "暗色背景与浅色文本",
+    "description": "深色主题描述"
+  },
+
+  "notion_integration": {
+    "message": "Notion 集成",
+    "description": "Notion集成标签标题"
+  },
+  "notion_integration_settings": {
+    "message": "Notion 集成设置",
+    "description": "Notion集成设置部分标题"
+  },
+  "notion_enable": {
+    "message": "启用 Notion 集成",
+    "description": "启用Notion的复选框"
+  },
+  "notion_enable_description": {
+    "message": "启用后可直接将对话导出到 Notion 数据库。",
+    "description": "Notion启用描述"
+  },
+  "notion_api_token": {
+    "message": "Notion API Token",
+    "description": "Notion API token字段标签"
+  },
+  "notion_api_token_description": {
+    "message": "从 Notion Integrations 页面获取的内部集成令牌",
+    "description": "Notion API token描述"
+  },
+  "notion_api_token_placeholder": {
+    "message": "输入您的 API token",
+    "description": "Notion API token占位符"
+  },
+  "notion_database_id": {
+    "message": "Notion Database ID",
+    "description": "Notion数据库ID字段标签"
+  },
+  "notion_database_id_description": {
+    "message": "目标数据库的ID,格式: xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "description": "Notion数据库ID描述"
+  },
+  "notion_database_id_placeholder": {
+    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "description": "Notion数据库ID占位符"
+  },
+  "notion_test_connection": {
+    "message": "测试连接",
+    "description": "测试连接按钮"
+  },
+  "notion_testing": {
+    "message": "正在测试...",
+    "description": "测试连接中状态"
+  },
+  "notion_connected": {
+    "message": "已连接",
+    "description": "已连接状态"
+  },
+  "notion_disconnected": {
+    "message": "未连接",
+    "description": "未连接状态"
+  },
+  "notion_unknown": {
+    "message": "未知",
+    "description": "未知连接状态"
+  },
+
+  "notion_how_to_configure": {
+    "message": "如何配置 Notion 集成",
+    "description": "Notion配置指南标题"
+  },
+  "notion_setup_step1": {
+    "message": "访问 Notion Integrations",
+    "description": "Notion设置第一步"
+  },
+  "notion_setup_step2": {
+    "message": "创建新的集成并复制\\\"Internal Integration Token\\\"",
+    "description": "Notion设置第二步"
+  },
+  "notion_setup_step3": {
+    "message": "在 Notion 中创建新数据库或使用现有数据库",
+    "description": "Notion设置第三步"
+  },
+  "notion_setup_step4": {
+    "message": "将数据库共享给您的集成",
+    "description": "Notion设置第四步"
+  },
+  "notion_setup_step5": {
+    "message": "复制数据库ID(数据库URL中的32个字符)",
+    "description": "Notion设置第五步"
+  },
+  "notion_setup_step6": {
+    "message": "填写上述信息并测试连接",
+    "description": "Notion设置第六步"
+  },
+
+  "export_settings": {
+    "message": "导出设置",
+    "description": "导出设置标签标题"
+  },
+  "export_default_format": {
+    "message": "默认导出格式",
+    "description": "默认格式设置标签"
+  },
+  "export_default_format_description": {
+    "message": "选择导出的默认文件格式",
+    "description": "默认格式描述"
+  },
+  "export_default_target": {
+    "message": "默认导出目标",
+    "description": "默认目标设置标签"
+  },
+  "export_default_target_description": {
+    "message": "选择默认的导出目标",
+    "description": "默认目标描述"
+  },
+  "export_default_scope": {
+    "message": "默认导出范围",
+    "description": "默认范围设置标签"
+  },
+  "export_default_scope_description": {
+    "message": "选择默认导出完整对话还是仅导出选中消息",
+    "description": "默认范围描述"
+  },
+  "export_include_metadata_description": {
+    "message": "在导出文件中包含来源URL和导出时间戳",
+    "description": "包含元数据描述"
+  },
+  "export_filename_template": {
+    "message": "文件名模板",
+    "description": "文件名模板设置标签"
+  },
+  "export_filename_template_description": {
+    "message": "支持变量: {{title}}, {{date}}, {{time}}, {{timestamp}}",
+    "description": "文件名模板描述"
+  },
+  "export_filename_template_placeholder": {
+    "message": "{{title}}_{{date}}",
+    "description": "文件名模板占位符"
+  },
+
+  "filename_variables_title": {
+    "message": "文件名模板变量",
+    "description": "文件名变量卡片标题"
+  },
+  "filename_var_title": {
+    "message": "对话标题",
+    "description": "标题变量描述"
+  },
+  "filename_var_date": {
+    "message": "日期 (YYYY-MM-DD)",
+    "description": "日期变量描述"
+  },
+  "filename_var_time": {
+    "message": "时间 (HH-MM-SS)",
+    "description": "时间变量描述"
+  },
+  "filename_var_timestamp": {
+    "message": "时间戳",
+    "description": "时间戳变量描述"
+  },
+
+  "config_import_export_title": {
+    "message": "配置导入导出",
+    "description": "配置导入导出卡片标题"
+  },
+  "config_export_info1": {
+    "message": "导出文件包含架构版本、应用版本和导出时间戳。",
+    "description": "配置导出信息1"
+  },
+  "config_export_info2": {
+    "message": "导入文件将在确认后替换所有当前设置。",
+    "description": "配置导出信息2"
+  },
+  "config_export_info3": {
+    "message": "导出时,您可以选择是否包含敏感信息(API tokens)。",
+    "description": "配置导出信息3"
+  },
+  "config_export_info4": {
+    "message": "为安全起见,导入文件中的敏感信息会自动加密。",
+    "description": "配置导出信息4"
+  },
+  "config_export_info5": {
+    "message": "包含敏感信息的文件名中会有\"-sensitive\"标记。",
+    "description": "配置导出信息5"
+  },
+
+  "save_settings": {
+    "message": "保存设置",
+    "description": "保存设置按钮"
+  },
+  "saving": {
+    "message": "正在保存...",
+    "description": "保存中状态"
+  },
+  "reload": {
+    "message": "重新加载",
+    "description": "重新加载按钮"
+  },
+  "reset_settings": {
+    "message": "重置设置",
+    "description": "重置设置按钮"
+  },
+  "export_config": {
+    "message": "导出配置",
+    "description": "导出配置按钮"
+  },
+  "import_config": {
+    "message": "导入配置",
+    "description": "导入配置按钮"
+  },
+
+  "notification_saving": {
+    "message": "正在保存设置...",
+    "description": "保存设置通知"
+  },
+  "notification_settings_saved": {
+    "message": "设置保存成功",
+    "description": "设置保存成功通知"
+  },
+  "notification_settings_load_failed": {
+    "message": "设置加载失败",
+    "description": "加载设置失败通知"
+  },
+  "notification_settings_save_failed": {
+    "message": "设置保存失败: $ERROR$",
+    "description": "保存设置失败通知",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "配置无效"
+      }
+    }
+  },
+  "notification_validation_failed": {
+    "message": "配置验证失败: $ERRORS$",
+    "description": "验证失败通知",
+    "placeholders": {
+      "errors": {
+        "content": "$1",
+        "example": "API token无效"
+      }
+    }
+  },
+  "notification_notion_config_incomplete": {
+    "message": "请先完成 Notion 配置",
+    "description": "Notion配置不完整通知"
+  },
+  "notification_notion_testing": {
+    "message": "正在测试 Notion 连接...",
+    "description": "测试Notion连接通知"
+  },
+  "notification_notion_test_success": {
+    "message": "Notion 连接测试成功",
+    "description": "Notion测试成功通知"
+  },
+  "notification_notion_test_failed": {
+    "message": "Notion 连接测试失败",
+    "description": "Notion测试失败通知"
+  },
+  "notification_connection_test_failed": {
+    "message": "连接测试失败: $ERROR$",
+    "description": "连接测试失败通知",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "网络错误"
+      }
+    }
+  },
+
+  "confirm_reset_settings": {
+    "message": "确定要重置所有设置吗?此操作无法撤销。",
+    "description": "重置设置确认"
+  },
+  "notification_resetting": {
+    "message": "正在重置设置...",
+    "description": "重置中通知"
+  },
+  "notification_settings_reset": {
+    "message": "设置已重置",
+    "description": "设置重置通知"
+  },
+  "notification_reset_failed": {
+    "message": "设置重置失败: $ERROR$",
+    "description": "重置失败通知",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "存储错误"
+      }
+    }
+  },
+
+  "confirm_export_sensitive": {
+    "message": "是否在导出中包含敏感信息(如 Notion API tokens)?\\n\\n警告:包含敏感信息意味着导出的文件将包含您的 API tokens。\\n   仅当您信任文件存储位置和访问者时才选择此项。\\n\\n点击确定以包含敏感信息,或点击取消以不包含敏感信息导出。",
+    "description": "确认导出敏感数据"
+  },
+  "notification_exporting_config": {
+    "message": "正在准备配置导出...",
+    "description": "导出配置通知"
+  },
+  "notification_config_exported": {
+    "message": "配置已$SENSITIVITY$导出为 $FILENAME$",
+    "description": "配置导出完成通知",
+    "placeholders": {
+      "sensitivity": {
+        "content": "$1",
+        "example": "包含敏感信息"
+      },
+      "filename": {
+        "content": "$2",
+        "example": "chat2note-settings.json"
+      }
+    }
+  },
+  "config_export_with_sensitive": {
+    "message": "包含敏感信息",
+    "description": "配置导出包含敏感数据"
+  },
+  "config_export_without_sensitive": {
+    "message": "不包含敏感信息",
+    "description": "配置导出不包含敏感数据"
+  },
+  "notification_export_config_failed": {
+    "message": "配置导出失败: $ERROR$",
+    "description": "导出配置失败通知",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "序列化错误"
+      }
+    }
+  },
+
+  "confirm_import_config": {
+    "message": "导入配置文件将覆盖您当前的所有设置。是否继续?\\n\\n注意:如果文件包含敏感信息(API tokens),它们将被安全加密。\\n如果文件不包含敏感信息,任何现有的tokens将被清除。",
+    "description": "确认导入配置"
+  },
+  "notification_importing_config": {
+    "message": "正在导入配置...",
+    "description": "导入配置通知"
+  },
+  "notification_config_imported": {
+    "message": "配置导入成功",
+    "description": "配置导入完成通知"
+  },
+  "notification_import_config_failed": {
+    "message": "配置导入失败: $ERROR$",
+    "description": "导入配置失败通知",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "文件格式无效"
+      }
+    }
+  },
+
+  "loading": {
+    "message": "加载中...",
+    "description": "加载状态"
+  },
+
+  "context_menu_save_conversation": {
+    "message": "保存对话",
+    "description": "保存对话的右键菜单项"
+  },
+
+  "version_info": {
+    "message": "Chat2Note v$VERSION$",
+    "description": "版本信息",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "1.0.0"
+      }
+    }
+  }
+}

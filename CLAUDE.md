@@ -11,6 +11,7 @@ Chat2Note is a privacy-first browser extension that extracts AI chat conversatio
 - **Framework**: WXT (Web Extension Toolkit) - modern extension development framework
 - **UI**: React 19.1.1 + TypeScript 5.9.2
 - **Icons**: Lucide React 0.544.0
+- **Internationalization**: Web Extensions i18n API (Chrome & Firefox compatible)
 - **Target**: Manifest V3 (Chrome) + Manifest V2 (Firefox compatibility)
 - **Build**: Vite (built into WXT)
 - **Package Manager**: pnpm
@@ -108,6 +109,13 @@ pnpm format:check # Check code formatting
 - **Storage (`storage.ts`)**: Configuration persistence and validation
 - **Defaults (`defaults.ts`)**: Default configuration constants
 - **Serializer (`serializer.ts`)**: Configuration serialization/deserialization
+
+**Internationalization System (`src/i18n/`)**
+
+- **Core (`index.ts`)**: Browser-compatible i18n API wrapper (Chrome & Firefox)
+- **React Integration (`react.tsx`)**: React hooks (`useTranslation`, `useLocale`) and components
+- **Types (`types.ts`)**: TypeScript type definitions for type safety
+- **Locales (`public/_locales/`)**: Translation files for supported languages (en, zh_CN)
 
 **UI Components**
 
@@ -223,3 +231,75 @@ pnpm format:check # Check code formatting
 3. Test export functionality across all supported formats
 4. Verify cross-browser compatibility
 5. Check error handling and user feedback
+
+## Internationalization (i18n)
+
+Chat2Note uses the Web Extensions i18n API for multi-language support, fully compatible with both Chrome and Firefox.
+
+### Architecture
+
+- **Translation files**: `public/_locales/{locale}/messages.json` (Web Extensions standard format)
+- **Supported languages**: English (en), Simplified Chinese (zh_CN)
+- **Core module**: `src/i18n/index.ts` - Browser-compatible API wrapper
+- **React hooks**: `src/i18n/react.tsx` - `useTranslation()`, `useLocale()`
+- **Automatic detection**: Uses browser language settings
+
+### Usage Examples
+
+**In React components:**
+
+```tsx
+import { useTranslation } from '../../src/i18n/react'
+
+function MyComponent() {
+  const t = useTranslation()
+  return <h1>{t('app_name')}</h1>
+}
+```
+
+**In non-React code:**
+
+```typescript
+import t from '../src/i18n'
+
+const title = t('app_name')
+const message = t('notification_export_success', ['Local file', 'Markdown'])
+```
+
+**Dynamic constants with getters:**
+
+```typescript
+export const EXPORT_TARGETS = [
+  {
+    type: 'local',
+    get label() {
+      return t('target_local')
+    }, // Dynamically gets translation
+    icon: FileDown,
+  },
+]
+```
+
+### Adding New Translations
+
+1. Add key to `public/_locales/en/messages.json`
+2. Add Chinese translation to `public/_locales/zh_CN/messages.json`
+3. Use in code: `t('my_key')`
+
+### With Placeholders
+
+```json
+{
+  "notification_export_success": {
+    "message": "Exported to $TARGET$ ($FORMAT$)",
+    "placeholders": {
+      "target": { "content": "$1" },
+      "format": { "content": "$2" }
+    }
+  }
+}
+```
+
+Usage: `t('notification_export_success', ['Local file', 'Markdown'])`
+
+For more details, see `src/i18n/README.md`.

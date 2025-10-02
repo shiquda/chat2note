@@ -21,11 +21,13 @@ import {
 import { notificationBoard } from '../../src/services/notification-board'
 import { migrateConfig } from '../../src/config/serializer'
 import { applyThemePreference } from '../../src/utils/theme'
+import { useTranslation } from '../../src/i18n/react'
 import './App.css'
 
 const SUPPORTED_HOST_SNIPPETS = ['chat.openai.com', 'chatgpt.com', 'claude.ai', 'chat.deepseek.com']
 
 function App() {
+  const translate = useTranslation()
   const [isActiveTab, setIsActiveTab] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportOptions, setExportOptions] = useState<ExportOptions>({
@@ -103,12 +105,12 @@ function App() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
 
     if (!tab?.id) {
-      notificationBoard.error('Unable to find the active tab for export')
+      notificationBoard.error(translate('error_no_active_tab'))
       return
     }
 
     setExporting(true)
-    const progressNotice = notificationBoard.progress('Exporting conversation...')
+    const progressNotice = notificationBoard.progress(translate('notification_exporting'))
 
     try {
       const response = await chrome.tabs.sendMessage(tab.id, {
@@ -125,20 +127,28 @@ function App() {
             (f: (typeof EXPORT_FORMATS)[number]) => f.type === exportOptions.format
           )?.label ?? exportOptions.format
         const message =
-          response.result?.message ?? 'Exported to ' + targetLabel + ' (' + formatLabel + ')'
+          response.result?.message ??
+          translate('notification_export_success', [targetLabel, formatLabel])
         const linkOptions = response.result?.pageUrl
-          ? { link: { label: 'View in Notion', href: response.result.pageUrl } }
+          ? {
+              link: {
+                label: translate('notification_view_in_notion'),
+                href: response.result.pageUrl,
+              },
+            }
           : undefined
         setExporting(false)
         progressNotice.success(message, linkOptions)
       } else {
-        const errorMessage = response?.result?.error ?? 'Export failed'
+        const errorMessage = response?.result?.error ?? translate('notification_export_failed')
         progressNotice.error(errorMessage, { dismissible: true })
       }
     } catch (error) {
       console.error('Error exporting:', error)
       const message = error instanceof Error ? error.message : 'Unknown error'
-      progressNotice.error('Export failed: ' + message, { dismissible: true })
+      progressNotice.error(translate('notification_export_failed') + ': ' + message, {
+        dismissible: true,
+      })
     } finally {
       setExporting(false)
     }
@@ -159,21 +169,21 @@ function App() {
   return (
     <div className="app">
       <div className="header">
-        <h1>Chat2Note</h1>
-        <p className="subtitle">Export AI chat conversations in multiple formats</p>
+        <h1>{translate('app_name')}</h1>
+        <p className="subtitle">{translate('app_subtitle')}</p>
       </div>
 
       <div className="content">
         {!isActiveTab ? (
           <div className="error">
-            <p>Please open ChatGPT, Claude, or DeepSeek to export a conversation.</p>
+            <p>{translate('error_not_supported_page')}</p>
           </div>
         ) : (
           <div className="export-section">
             {/* Export options */}
             <div className="export-options">
               <div className="option-group">
-                <label>Export destination:</label>
+                <label>{translate('export_destination')}</label>
                 <select
                   value={exportOptions.target}
                   onChange={e =>
@@ -190,7 +200,7 @@ function App() {
               </div>
 
               <div className="option-group">
-                <label>File format:</label>
+                <label>{translate('file_format')}</label>
                 <select
                   value={exportOptions.format}
                   onChange={e =>
@@ -207,7 +217,7 @@ function App() {
               </div>
 
               <div className="option-group">
-                <label>Export scope:</label>
+                <label>{translate('export_scope')}</label>
                 <select
                   value={exportOptions.scope ?? 'all'}
                   onChange={e =>
@@ -215,13 +225,15 @@ function App() {
                   }
                   disabled={exporting}
                 >
-                  <option value="all">Entire conversation</option>
-                  <option value="selected">Only selected messages</option>
+                  <option value="all">{translate('scope_all')}</option>
+                  <option value="selected">{translate('scope_selected')}</option>
                 </select>
               </div>
 
               <button className="advanced-toggle" onClick={() => setShowAdvanced(!showAdvanced)}>
-                {showAdvanced ? 'Hide advanced options' : 'Show advanced options'}
+                {showAdvanced
+                  ? translate('advanced_options_hide')
+                  : translate('advanced_options_show')}
               </button>
             </div>
 
@@ -236,7 +248,7 @@ function App() {
                     onChange={e => updateExportOption('includeMetadata', e.target.checked)}
                     disabled={exporting}
                   />
-                  <label htmlFor="include-metadata">Include metadata</label>
+                  <label htmlFor="include-metadata">{translate('include_metadata')}</label>
                 </div>
               </div>
             )}
@@ -246,12 +258,12 @@ function App() {
               {exporting ? (
                 <>
                   <Loader2 className="icon spin" aria-hidden />
-                  <span>Exporting...</span>
+                  <span>{translate('exporting')}</span>
                 </>
               ) : (
                 <>
                   <Share className="icon" aria-hidden />
-                  <span>Export current conversation</span>
+                  <span>{translate('export_button')}</span>
                   {isNotionAvailable && (
                     <NotepadText className="icon" aria-hidden aria-label="Notion" />
                   )}
@@ -264,11 +276,11 @@ function App() {
               <div className="notion-hint">
                 <p>
                   <Info className="icon" aria-hidden />
-                  <span>Configure the Notion integration in Settings first.</span>
+                  <span>{translate('notion_hint')}</span>
                 </p>
                 <button onClick={openOptions} className="settings-button">
                   <Settings className="icon" aria-hidden />
-                  <span>Open settings</span>
+                  <span>{translate('open_settings')}</span>
                 </button>
               </div>
             )}
@@ -277,32 +289,32 @@ function App() {
 
         {/* How-to guide */}
         <div className="info">
-          <h3>How to use</h3>
+          <h3>{translate('how_to_use')}</h3>
           <ol>
-            <li>Open ChatGPT in your browser.</li>
-            <li>Choose the export destination and format.</li>
-            <li>Click the export button.</li>
-            <li>The conversation is exported in the selected format.</li>
+            <li>{translate('how_to_step1')}</li>
+            <li>{translate('how_to_step2')}</li>
+            <li>{translate('how_to_step3')}</li>
+            <li>{translate('how_to_step4')}</li>
           </ol>
 
           <div className="feature-list">
-            <h4>Available features</h4>
+            <h4>{translate('available_features')}</h4>
             <ul>
               <li>
                 <FileDown className="icon" aria-hidden />
-                <span>Download to local files</span>
+                <span>{translate('feature_local_download')}</span>
               </li>
               <li>
                 <NotepadText className="icon" aria-hidden />
-                <span>Notion database integration</span>
+                <span>{translate('feature_notion_integration')}</span>
               </li>
               <li>
                 <ClipboardList className="icon" aria-hidden />
-                <span>Copy to clipboard</span>
+                <span>{translate('feature_clipboard')}</span>
               </li>
               <li>
                 <FileText className="icon" aria-hidden />
-                <span>Markdown / JSON / TXT formats</span>
+                <span>{translate('feature_multiple_formats')}</span>
               </li>
             </ul>
           </div>
@@ -312,7 +324,7 @@ function App() {
         <div className="settings-section">
           <button onClick={openOptions} className="settings-button">
             <Settings className="icon" aria-hidden />
-            <span>Open settings</span>
+            <span>{translate('open_settings')}</span>
           </button>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { ChatConversation } from '../src/types/chat'
 import { ExportOptions } from '../src/types/export'
 import { configStorage } from '../src/config/storage'
+import t from '../src/i18n'
 
 export default defineBackground(() => {
   console.log('[Background] Chat2Note background script loaded', {
@@ -88,7 +89,7 @@ export default defineBackground(() => {
           if (clipboardResponse?.success) {
             return {
               success: true,
-              message: 'Conversation copied to clipboard successfully',
+              message: t('notification_export_success', [t('target_clipboard'), '']),
               contentLength: result.data.contentLength,
               data: { contentLength: result.data.contentLength },
             }
@@ -136,7 +137,7 @@ export default defineBackground(() => {
 
     chrome.contextMenus.create({
       id: 'chat2note-export',
-      title: '保存对话',
+      title: t('context_menu_save_conversation'),
       contexts: ['page'],
       documentUrlPatterns: SUPPORTED_CONTEXT_PATTERNS,
     })

@@ -1,9 +1,9 @@
-import { ChatConversation } from '../types/chat';
-import { NotionExportResult } from '../types/export';
-import { configStorage } from '../config/storage';
-import { CryptoUtils } from '../utils/crypto';
-import { markdownToBlocks } from '@tryfabric/martian';
-import { resolvePlatformLabel, UNKNOWN_PLATFORM_LABEL } from '../utils/platform';
+import { ChatConversation } from '../types/chat'
+import { NotionExportResult } from '../types/export'
+import { configStorage } from '../config/storage'
+import { CryptoUtils } from '../utils/crypto'
+import { markdownToBlocks } from '@tryfabric/martian'
+import { resolvePlatformLabel, UNKNOWN_PLATFORM_LABEL } from '../utils/platform'
 
 /**
  * 转换LaTeX公式格式
@@ -22,73 +22,74 @@ export function convertMathFormula(input: string): string {
 
 // 自定义 Notion 客户端，使用浏览器 fetch API
 class NotionClient {
-  private apiToken: string;
+  private apiToken: string
 
   constructor(apiToken: string) {
-    this.apiToken = apiToken;
+    this.apiToken = apiToken
   }
 
   async request(endpoint: string, options: any = {}) {
-    const url = `https://api.notion.com/v1/${endpoint}`;
+    const url = `https://api.notion.com/v1/${endpoint}`
 
     const response = await fetch(url, {
       ...options,
       headers: {
-        'Authorization': `Bearer ${this.apiToken}`,
+        Authorization: `Bearer ${this.apiToken}`,
         'Content-Type': 'application/json',
         'Notion-Version': '2022-06-28',
         ...options.headers,
       },
-    });
+    })
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(`Notion API error: ${response.status} ${error}`);
+      const error = await response.text()
+      throw new Error(`Notion API error: ${response.status} ${error}`)
     }
 
-    return response.json();
+    return response.json()
   }
 
   users() {
     return {
       me: () => this.request('users/me'),
-    };
+    }
   }
 
   pages() {
     return {
-      create: (data: any) => this.request('pages', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      }),
-    };
+      create: (data: any) =>
+        this.request('pages', {
+          method: 'POST',
+          body: JSON.stringify(data),
+        }),
+    }
   }
 
   databases() {
     return {
       retrieve: (databaseId: string) => this.request(`databases/${databaseId}`),
-    };
+    }
   }
 }
 
 export interface NotionPageProperties {
-  title: string;
-  content: string;
-  url?: string;
-  exportedAt?: string;
-  messageType?: string;
-  platform?: string;
+  title: string
+  content: string
+  url?: string
+  exportedAt?: string
+  messageType?: string
+  platform?: string
 }
 
 export interface NotionServiceConfig {
-  apiToken: string;
-  databaseId: string;
+  apiToken: string
+  databaseId: string
 }
 
 export class NotionService {
-  private client: NotionClient | null = null;
-  private config: NotionServiceConfig | null = null;
-  private databaseProperties: Record<string, { type: string }> | null = null;
+  private client: NotionClient | null = null
+  private config: NotionServiceConfig | null = null
+  private databaseProperties: Record<string, { type: string }> | null = null
 
   constructor() {
     // 构造函数
@@ -96,69 +97,73 @@ export class NotionService {
 
   private async ensureDatabaseSchema(force = false): Promise<void> {
     if (!this.client || !this.config) {
-      throw new Error('Notion service not initialized');
+      throw new Error('Notion service not initialized')
     }
 
     if (!force && this.databaseProperties) {
-      return;
+      return
     }
 
     try {
-      const database = await this.client.databases().retrieve(this.config.databaseId);
-      this.databaseProperties = (database as any)?.properties ?? {};
+      const database = await this.client.databases().retrieve(this.config.databaseId)
+      this.databaseProperties = (database as any)?.properties ?? {}
     } catch (error) {
-      console.error('Failed to load Notion database schema:', error);
-      this.databaseProperties = {};
+      console.error('Failed to load Notion database schema:', error)
+      this.databaseProperties = {}
     }
   }
 
   private getTitlePropertyName(): string {
     if (!this.databaseProperties) {
-      return 'title';
+      return 'title'
     }
 
-    const entry = Object.entries(this.databaseProperties).find(([, schema]) => schema?.type === 'title');
+    const entry = Object.entries(this.databaseProperties).find(
+      ([, schema]) => schema?.type === 'title'
+    )
     if (entry) {
-      return entry[0];
+      return entry[0]
     }
 
-    console.warn('Notion database title property not found, defaulting to "title"');
-    return 'title';
+    console.warn('Notion database title property not found, defaulting to "title"')
+    return 'title'
   }
 
   private getPropertyKey(preferredName: string, expectedType: string): string | undefined {
     if (!this.databaseProperties) {
-      return undefined;
+      return undefined
     }
 
-    const preferred = this.databaseProperties[preferredName];
+    const preferred = this.databaseProperties[preferredName]
     if (preferred?.type === expectedType) {
-      return preferredName;
+      return preferredName
     }
 
-    const matches = Object.entries(this.databaseProperties).filter(([, schema]) => schema?.type === expectedType);
+    const matches = Object.entries(this.databaseProperties).filter(
+      ([, schema]) => schema?.type === expectedType
+    )
     if (matches.length === 1) {
-      return matches[0][0];
+      return matches[0][0]
     }
 
-    return undefined;
+    return undefined
   }
   /**
    * 初始化Notion服务
    */
   async initialize(config: NotionServiceConfig): Promise<void> {
     try {
-      this.config = config;
-      this.client = new NotionClient(config.apiToken);
+      this.config = config
+      this.client = new NotionClient(config.apiToken)
 
       // 测试连接
-      await this.testConnection();
+      await this.testConnection()
 
-      await this.ensureDatabaseSchema(true);
+      await this.ensureDatabaseSchema(true)
     } catch (error) {
-      console.error('Failed to initialize Notion service:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      throw new Error(`Failed to initialize Notion service: ${errorMessage}`);
+      console.error('Failed to initialize Notion service:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+      throw new Error(`Failed to initialize Notion service: ${errorMessage}`)
     }
   }
 
@@ -167,17 +172,17 @@ export class NotionService {
    */
   async testConnection(): Promise<boolean> {
     if (!this.client) {
-      throw new Error('Notion client not initialized');
+      throw new Error('Notion client not initialized')
     }
 
     try {
-      const response = await this.client.users().me();
-      console.log('Notion connection test successful:', response);
-      return true;
+      const response = await this.client.users().me()
+      console.log('Notion connection test successful:', response)
+      return true
     } catch (error) {
-      console.error('Notion connection test failed:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      throw new Error(`Failed to connect to Notion API: ${errorMessage}`);
+      console.error('Notion connection test failed:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+      throw new Error(`Failed to connect to Notion API: ${errorMessage}`)
     }
   }
 
@@ -187,27 +192,27 @@ export class NotionService {
   async exportConversation(
     conversation: ChatConversation,
     options: {
-      includeMetadata?: boolean;
-      format?: 'markdown' | 'plain';
+      includeMetadata?: boolean
+      format?: 'markdown' | 'plain'
     } = {}
   ): Promise<NotionExportResult> {
     if (!this.client || !this.config) {
-      throw new Error('Notion service not initialized');
+      throw new Error('Notion service not initialized')
     }
 
     try {
-      const { includeMetadata = true, format = 'markdown' } = options;
+      const { includeMetadata = true, format = 'markdown' } = options
 
       // 准备页面属性
-      const pageProperties = this.preparePageProperties(conversation, includeMetadata);
+      const pageProperties = this.preparePageProperties(conversation, includeMetadata)
 
       // 准备页面内容
-      const pageContent = this.preparePageContent(conversation, format);
+      const pageContent = this.preparePageContent(conversation, format)
 
       // 创建Notion页面
-      const page = await this.createPage(pageProperties, pageContent);
+      const page = await this.createPage(pageProperties, pageContent)
 
-      const pageUrl = `https://www.notion.so/${page.id.replace(/-/g, '')}`;
+      const pageUrl = `https://www.notion.so/${page.id.replace(/-/g, '')}`
 
       return {
         success: true,
@@ -218,14 +223,14 @@ export class NotionService {
           id: page.id,
           url: pageUrl,
           title: conversation.title,
-        }
-      };
+        },
+      }
     } catch (error) {
-      console.error('Failed to export conversation to Notion:', error);
+      console.error('Failed to export conversation to Notion:', error)
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error occurred',
-      };
+      }
     }
   }
 
@@ -236,35 +241,38 @@ export class NotionService {
     conversation: ChatConversation,
     includeMetadata: boolean
   ): NotionPageProperties {
-    const platformLabel = resolvePlatformLabel(conversation);
-    const hasKnownPlatform = platformLabel !== UNKNOWN_PLATFORM_LABEL;
+    const platformLabel = resolvePlatformLabel(conversation)
+    const hasKnownPlatform = platformLabel !== UNKNOWN_PLATFORM_LABEL
 
     const properties: NotionPageProperties = {
       title: conversation.title,
       content: this.generateConversationSummary(conversation),
-    };
-
-    if (includeMetadata) {
-      properties.url = conversation.url;
-      properties.exportedAt = new Date(conversation.extractedAt).toISOString();
-      properties.platform = platformLabel;
-      properties.messageType = conversation.messages.length > 0
-        ? (hasKnownPlatform ? `${platformLabel} Conversation` : 'Chat Conversation')
-        : 'Empty Conversation';
     }
 
-    return properties;
+    if (includeMetadata) {
+      properties.url = conversation.url
+      properties.exportedAt = new Date(conversation.extractedAt).toISOString()
+      properties.platform = platformLabel
+      properties.messageType =
+        conversation.messages.length > 0
+          ? hasKnownPlatform
+            ? `${platformLabel} Conversation`
+            : 'Chat Conversation'
+          : 'Empty Conversation'
+    }
+
+    return properties
   }
 
   /**
    * 生成对话摘要
    */
   private generateConversationSummary(conversation: ChatConversation): string {
-    const messageCount = conversation.messages.length;
-    const userMessages = conversation.messages.filter(m => m.role === 'user').length;
-    const assistantMessages = conversation.messages.filter(m => m.role === 'assistant').length;
+    const messageCount = conversation.messages.length
+    const userMessages = conversation.messages.filter(m => m.role === 'user').length
+    const assistantMessages = conversation.messages.filter(m => m.role === 'assistant').length
 
-    return `${messageCount} messages (${userMessages} user, ${assistantMessages} assistant)`;
+    return `${messageCount} messages (${userMessages} user, ${assistantMessages} assistant)`
   }
 
   /**
@@ -276,10 +284,10 @@ export class NotionService {
   ): Array<any> {
     if (format === 'markdown') {
       // 使用martian库处理完整的markdown内容
-      return this.prepareMarkdownContent(conversation);
+      return this.prepareMarkdownContent(conversation)
     } else {
       // 纯文本格式保持原有逻辑
-      return this.preparePlainContent(conversation);
+      return this.preparePlainContent(conversation)
     }
   }
 
@@ -288,35 +296,35 @@ export class NotionService {
    */
   private prepareMarkdownContent(conversation: ChatConversation): Array<any> {
     // 构建完整的markdown文档
-    let markdownContent = `# ${conversation.title}\n\n`;
-    const platformLabel = resolvePlatformLabel(conversation);
+    let markdownContent = `# ${conversation.title}\n\n`
+    const platformLabel = resolvePlatformLabel(conversation)
 
     // 添加元数据
-    markdownContent += `## Conversation Details\n\n`;
-    markdownContent += `**Source:** [${conversation.url}](${conversation.url})\n\n`;
-    markdownContent += `**Platform:** ${platformLabel}\n\n`;
-    markdownContent += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`;
-    markdownContent += `---\n\n`;
+    markdownContent += `## Conversation Details\n\n`
+    markdownContent += `**Source:** [${conversation.url}](${conversation.url})\n\n`
+    markdownContent += `**Platform:** ${platformLabel}\n\n`
+    markdownContent += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`
+    markdownContent += `---\n\n`
 
     // 添加对话内容
-    conversation.messages.forEach((message) => {
-      const role = message.role === 'user' ? 'User' : 'Assistant';
-      markdownContent += `## ${role}\n\n`;
+    conversation.messages.forEach(message => {
+      const role = message.role === 'user' ? 'User' : 'Assistant'
+      markdownContent += `## ${role}\n\n`
       // 转换LaTeX公式格式
-      const processedContent = convertMathFormula(message.content);
-      markdownContent += `${processedContent}\n\n`;
-    });
+      const processedContent = convertMathFormula(message.content)
+      markdownContent += `${processedContent}\n\n`
+    })
 
     // 使用martian库将完整的markdown转换为Notion blocks
-    return this.parseMarkdownToBlocks(markdownContent);
+    return this.parseMarkdownToBlocks(markdownContent)
   }
 
   /**
    * 准备纯文本格式的内容
    */
   private preparePlainContent(conversation: ChatConversation): Array<any> {
-    const content: Array<any> = [];
-    const platformLabel = resolvePlatformLabel(conversation);
+    const content: Array<any> = []
+    const platformLabel = resolvePlatformLabel(conversation)
 
     // 添加标题
     content.push({
@@ -325,7 +333,7 @@ export class NotionService {
       heading_1: {
         rich_text: [{ type: 'text', text: { content: conversation.title } }],
       },
-    });
+    })
 
     // 添加元数据
     content.push({
@@ -334,7 +342,7 @@ export class NotionService {
       heading_2: {
         rich_text: [{ type: 'text', text: { content: 'Conversation Details' } }],
       },
-    });
+    })
 
     content.push({
       object: 'block',
@@ -345,7 +353,7 @@ export class NotionService {
           { type: 'text', text: { content: conversation.url, link: { url: conversation.url } } },
         ],
       },
-    });
+    })
 
     content.push({
       object: 'block',
@@ -356,7 +364,7 @@ export class NotionService {
           { type: 'text', text: { content: platformLabel } },
         ],
       },
-    });
+    })
 
     content.push({
       object: 'block',
@@ -367,18 +375,18 @@ export class NotionService {
           { type: 'text', text: { content: new Date(conversation.extractedAt).toLocaleString() } },
         ],
       },
-    });
+    })
 
     // 添加分隔线
     content.push({
       object: 'block',
       type: 'divider',
       divider: {},
-    });
+    })
 
     // 添加对话内容
-    conversation.messages.forEach((message) => {
-      const role = message.role === 'user' ? 'User' : 'Assistant';
+    conversation.messages.forEach(message => {
+      const role = message.role === 'user' ? 'User' : 'Assistant'
 
       // 添加消息标题
       content.push({
@@ -387,20 +395,20 @@ export class NotionService {
         heading_2: {
           rich_text: [{ type: 'text', text: { content: role } }],
         },
-      });
+      })
 
       // 添加消息内容（纯文本），转换LaTeX公式格式
-      const processedContent = convertMathFormula(message.content);
+      const processedContent = convertMathFormula(message.content)
       content.push({
         object: 'block',
         type: 'paragraph',
         paragraph: {
           rich_text: [{ type: 'text', text: { content: processedContent } }],
         },
-      });
-    });
+      })
+    })
 
-    return content;
+    return content
   }
 
   /**
@@ -409,88 +417,93 @@ export class NotionService {
   private parseMarkdownToBlocks(markdown: string): Array<any> {
     try {
       // 使用martian库进行专业的markdown到Notion blocks转换
-      const blocks = markdownToBlocks(markdown);
-      return blocks;
+      const blocks = markdownToBlocks(markdown)
+      return blocks
     } catch (error) {
-      console.error('Failed to convert markdown to Notion blocks:', error);
+      console.error('Failed to convert markdown to Notion blocks:', error)
       // 如果martian转换失败，提供一个基本的fallback
-      return [{
-        object: 'block',
-        type: 'paragraph',
-        paragraph: {
-          rich_text: [{ type: 'text', text: { content: markdown } }],
+      return [
+        {
+          object: 'block',
+          type: 'paragraph',
+          paragraph: {
+            rich_text: [{ type: 'text', text: { content: markdown } }],
+          },
         },
-      }];
+      ]
     }
   }
 
   /**
    * 创建Notion页面
    */
-  private async createPage(
-    properties: NotionPageProperties,
-    content: Array<any>
-  ) {
+  private async createPage(properties: NotionPageProperties, content: Array<any>) {
     if (!this.client || !this.config) {
-      throw new Error('Notion service not initialized');
+      throw new Error('Notion service not initialized')
     }
 
     try {
-      await this.ensureDatabaseSchema();
+      await this.ensureDatabaseSchema()
 
-      const titlePropertyName = this.getTitlePropertyName();
+      const titlePropertyName = this.getTitlePropertyName()
       const pagePropertiesPayload: Record<string, any> = {
         [titlePropertyName]: {
           type: 'title',
           title: [{ type: 'text', text: { content: properties.title } }],
         },
-      };
+      }
 
       if (properties.url) {
-        const urlPropertyName = this.getPropertyKey('URL', 'url');
+        const urlPropertyName = this.getPropertyKey('URL', 'url')
         if (urlPropertyName) {
           pagePropertiesPayload[urlPropertyName] = {
             type: 'url',
             url: properties.url,
-          };
+          }
         } else {
-          console.warn('URL property not found in Notion database schema, skipping URL field.');
+          console.warn('URL property not found in Notion database schema, skipping URL field.')
         }
       }
 
       if (properties.exportedAt) {
-        const datePropertyName = this.getPropertyKey('Exported At', 'date');
+        const datePropertyName = this.getPropertyKey('Exported At', 'date')
         if (datePropertyName) {
           pagePropertiesPayload[datePropertyName] = {
             type: 'date',
             date: { start: properties.exportedAt },
-          };
+          }
         } else {
-          console.warn('Date property not found in Notion database schema, skipping exported timestamp field.');
+          console.warn(
+            'Date property not found in Notion database schema, skipping exported timestamp field.'
+          )
         }
       }
 
       if (properties.platform) {
-        const platformPropertyName = this.getPropertyKey('Platform', 'select');
+        const platformPropertyName = this.getPropertyKey('Platform', 'select')
         if (platformPropertyName) {
           pagePropertiesPayload[platformPropertyName] = {
             type: 'select',
             select: { name: properties.platform },
-          };
+          }
         } else {
-          console.warn('Platform property not found in Notion database schema, skipping platform field.');
+          console.warn(
+            'Platform property not found in Notion database schema, skipping platform field.'
+          )
         }
       }
 
       if (properties.messageType) {
-        const selectPropertyName = this.getPropertyKey('Type', 'select');
+        const selectPropertyName = this.getPropertyKey('Type', 'select')
         if (selectPropertyName) {
           pagePropertiesPayload[selectPropertyName] = {
             type: 'select',
             select: { name: properties.messageType },
-          };
+          }
         } else {
-          console.warn('Select property not found in Notion database schema, skipping message type field.');
+          console.warn(
+            'Select property not found in Notion database schema, skipping message type field.'
+          )
         }
       }
 
@@ -501,12 +514,12 @@ export class NotionService {
         },
         properties: pagePropertiesPayload,
         children: content,
-      });
+      })
 
-      return page;
+      return page
     } catch (error) {
-      console.error('Failed to create Notion page:', error);
-      throw new Error('Failed to create Notion page');
+      console.error('Failed to create Notion page:', error)
+      throw new Error('Failed to create Notion page')
     }
   }
 
@@ -515,16 +528,16 @@ export class NotionService {
    */
   async checkDatabaseAccess(): Promise<boolean> {
     if (!this.client || !this.config) {
-      throw new Error('Notion service not initialized');
+      throw new Error('Notion service not initialized')
     }
 
     try {
-      const database = await this.client.databases().retrieve(this.config.databaseId);
-      console.log('Database access verified:', database.id);
-      return true;
+      const database = await this.client.databases().retrieve(this.config.databaseId)
+      console.log('Database access verified:', database.id)
+      return true
     } catch (error) {
-      console.error('Database access check failed:', error);
-      return false;
+      console.error('Database access check failed:', error)
+      return false
     }
   }
 
@@ -533,30 +546,29 @@ export class NotionService {
    */
   static async createFromStorage(): Promise<NotionService | null> {
     try {
-      const config = await configStorage.getConfig();
+      const config = await configStorage.getConfig()
       if (!config || !config.notion.enabled) {
-        return null;
+        return null
       }
 
-      const apiToken = await CryptoUtils.getApiToken();
+      const apiToken = await CryptoUtils.getApiToken()
       if (!apiToken || !config.notion.databaseId) {
-        return null;
+        return null
       }
 
-      const service = new NotionService();
+      const service = new NotionService()
       await service.initialize({
         apiToken,
         databaseId: config.notion.databaseId,
-      });
+      })
 
-      return service;
+      return service
     } catch (error) {
-      console.error('Failed to create Notion service from storage:', error);
-      return null;
+      console.error('Failed to create Notion service from storage:', error)
+      return null
     }
   }
 }
 
 // 导出单例实例
-export const notionService = new NotionService();
-
+export const notionService = new NotionService()
