@@ -19,5 +19,6 @@ export const DEFAULT_CONFIG: AppConfig = {
   },
   appearance: {
     theme: 'system',
+    language: 'auto',
   },
 }

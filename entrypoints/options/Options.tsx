@@ -17,8 +17,9 @@ import {
   Sun,
   Undo2,
   XCircle,
+  Globe,
 } from 'lucide-react'
-import { AppConfig } from '../../src/types/config'
+import type { AppConfig } from '../../src/types/config'
 import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
 import { NotionService } from '../../src/services/notion'
@@ -32,8 +33,49 @@ import {
 } from '../../src/config/ui-constants'
 import { APP_VERSION } from '../../src/utils/version'
 import { applyThemePreference } from '../../src/utils/theme'
+import { useTranslation } from '../../src/i18n/react'
+import t from '../../src/i18n'
+import { setStoredLanguage } from '../../src/i18n/language-manager'
 
 const ENCRYPTED_PLACEHOLDER = '***encrypted***'
+
+const LANGUAGE_CHOICES: Array<{
+  value: AppConfig['appearance']['language']
+  label: string
+  description: string
+  Icon: typeof Globe
+}> = [
+  {
+    value: 'auto',
+    get label() {
+      return t('language_auto')
+    },
+    get description() {
+      return t('language_auto_desc')
+    },
+    Icon: Globe,
+  },
+  {
+    value: 'en',
+    get label() {
+      return t('language_en')
+    },
+    get description() {
+      return t('language_en_desc')
+    },
+    Icon: Globe,
+  },
+  {
+    value: 'zh_CN',
+    get label() {
+      return t('language_zh_cn')
+    },
+    get description() {
+      return t('language_zh_cn_desc')
+    },
+    Icon: Globe,
+  },
+]
 
 const THEME_CHOICES: Array<{
   value: AppConfig['appearance']['theme']
@@ -43,25 +85,38 @@ const THEME_CHOICES: Array<{
 }> = [
   {
     value: 'system',
-    label: 'System',
-    description: 'Match operating system preference',
+    get label() {
+      return t('theme_system')
+    },
+    get description() {
+      return t('theme_system_desc')
+    },
     Icon: Monitor,
   },
   {
     value: 'light',
-    label: 'Light',
-    description: 'Bright surfaces with dark text',
+    get label() {
+      return t('theme_light')
+    },
+    get description() {
+      return t('theme_light_desc')
+    },
     Icon: Sun,
   },
   {
     value: 'dark',
-    label: 'Dark',
-    description: 'Dim surfaces with light text',
+    get label() {
+      return t('theme_dark')
+    },
+    get description() {
+      return t('theme_dark_desc')
+    },
     Icon: Moon,
   },
 ]
 
 export default function Options() {
+  const translate = useTranslation()
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -117,20 +172,20 @@ export default function Options() {
         await checkConnection()
       }
     } catch {
-      notificationBoard.error('Failed to load settings')
+      notificationBoard.error(translate('notification_settings_load_failed'))
     } finally {
       setLoading(false)
     }
   }
 
   const saveConfig = async () => {
-    const savingNotice = notificationBoard.progress('Saving settings...')
+    const savingNotice = notificationBoard.progress(translate('notification_saving'))
     try {
       setSaving(true)
 
       const validation = await configStorage.validateConfig(config)
       if (!validation.isValid) {
-        const message = 'Configuration validation failed: ' + validation.errors.join(', ')
+        const message = translate('notification_validation_failed', [validation.errors.join(', ')])
         savingNotice.error(message, { dismissible: true })
         return
       }
@@ -163,7 +218,7 @@ export default function Options() {
       }
 
       await configStorage.saveConfig(configToSave)
-      savingNotice.success('Settings saved successfully')
+      savingNotice.success(translate('notification_settings_saved'))
 
       if (config.notion.enabled) {
         await checkConnection()
@@ -172,7 +227,9 @@ export default function Options() {
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      savingNotice.error('Failed to save settings: ' + message, { dismissible: true })
+      savingNotice.error(translate('notification_settings_save_failed', [message]), {
+        dismissible: true,
+      })
     } finally {
       setSaving(false)
     }
@@ -180,11 +237,11 @@ export default function Options() {
 
   const testConnection = async () => {
     if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
-      notificationBoard.error('Please complete the Notion configuration first')
+      notificationBoard.error(translate('notification_notion_config_incomplete'))
       return
     }
 
-    const testingNotice = notificationBoard.progress('Testing Notion connection...')
+    const testingNotice = notificationBoard.progress(translate('notification_notion_testing'))
     try {
       setTesting(true)
 
@@ -197,15 +254,17 @@ export default function Options() {
       const isConnected = await service.testConnection()
       if (isConnected) {
         setConnectionStatus('connected')
-        testingNotice.success('Notion connection test succeeded')
+        testingNotice.success(translate('notification_notion_test_success'))
       } else {
         setConnectionStatus('disconnected')
-        testingNotice.error('Notion connection test failed', { dismissible: true })
+        testingNotice.error(translate('notification_notion_test_failed'), { dismissible: true })
       }
     } catch (error) {
       setConnectionStatus('disconnected')
       const message = error instanceof Error ? error.message : 'Unknown error'
-      testingNotice.error('Connection test failed: ' + message, { dismissible: true })
+      testingNotice.error(translate('notification_connection_test_failed', [message]), {
+        dismissible: true,
+      })
     } finally {
       setTesting(false)
     }
@@ -226,35 +285,30 @@ export default function Options() {
   }
 
   const resetConfig = async () => {
-    const confirmed = confirm('Are you sure you want to reset all settings? This cannot be undone.')
+    const confirmed = confirm(translate('confirm_reset_settings'))
     if (!confirmed) {
       return
     }
 
-    const resetNotice = notificationBoard.progress('Resetting settings...')
+    const resetNotice = notificationBoard.progress(translate('notification_resetting'))
     try {
       await configStorage.resetConfig()
       await CryptoUtils.clearApiToken()
       setConfig(DEFAULT_CONFIG)
       setHasRealToken(false)
       setConnectionStatus('disconnected')
-      resetNotice.success('Settings have been reset')
+      resetNotice.success(translate('notification_settings_reset'))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      resetNotice.error('Failed to reset settings: ' + message, { dismissible: true })
+      resetNotice.error(translate('notification_reset_failed', [message]), { dismissible: true })
     }
   }
 
   const handleExportConfig = async () => {
     // 询问用户是否包含敏感信息
-    const includeSensitive = confirm(
-      'Do you want to include sensitive information (like Notion API tokens) in the export?\n\n' +
-        'WARNING: Including sensitive information means the exported file will contain your API tokens.\n' +
-        '   Only select this if you trust where the file will be stored and who will access it.\n\n' +
-        'Click OK to include sensitive info, or Cancel to export without sensitive info.'
-    )
+    const includeSensitive = confirm(translate('confirm_export_sensitive'))
 
-    const exportingNotice = notificationBoard.progress('Preparing configuration export...')
+    const exportingNotice = notificationBoard.progress(translate('notification_exporting_config'))
 
     try {
       const serialized = (await configStorage.exportConfig({
@@ -279,12 +333,14 @@ export default function Options() {
       window.setTimeout(() => URL.revokeObjectURL(url), 0)
 
       const sensitiveInfo = includeSensitive
-        ? 'with sensitive information'
-        : 'without sensitive information'
-      exportingNotice.success(`Configuration exported ${sensitiveInfo} as ${fileName}`)
+        ? translate('config_export_with_sensitive')
+        : translate('config_export_without_sensitive')
+      exportingNotice.success(translate('notification_config_exported', [sensitiveInfo, fileName]))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      exportingNotice.error('Failed to export configuration: ' + message, { dismissible: true })
+      exportingNotice.error(translate('notification_export_config_failed', [message]), {
+        dismissible: true,
+      })
     }
   }
 
@@ -300,16 +356,12 @@ export default function Options() {
       return
     }
 
-    const confirmed = confirm(
-      'Importing a configuration file will overwrite your current settings. Continue?\n\n' +
-        'Note: If the file contains sensitive information (API tokens), they will be securely encrypted.\n' +
-        'If the file does not contain sensitive information, any existing tokens will be cleared.'
-    )
+    const confirmed = confirm(translate('confirm_import_config'))
     if (!confirmed) {
       return
     }
 
-    const importingNotice = notificationBoard.progress('Importing configuration...')
+    const importingNotice = notificationBoard.progress(translate('notification_importing_config'))
 
     try {
       const content = await file.text()
@@ -322,10 +374,12 @@ export default function Options() {
         setConnectionStatus('disconnected')
       }
 
-      importingNotice.success('Configuration imported successfully')
+      importingNotice.success(translate('notification_config_imported'))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      importingNotice.error('Failed to import configuration: ' + message, { dismissible: true })
+      importingNotice.error(translate('notification_import_config_failed', [message]), {
+        dismissible: true,
+      })
     }
   }
 
@@ -347,11 +401,16 @@ export default function Options() {
     }))
   }
 
-  const updateAppearance = (updates: Partial<AppConfig['appearance']>) => {
+  const updateAppearance = async (updates: Partial<AppConfig['appearance']>) => {
     setConfig(prev => ({
       ...prev,
       appearance: { ...prev.appearance, ...updates },
     }))
+
+    // If language is being updated, apply it immediately
+    if (updates.language) {
+      await setStoredLanguage(updates.language)
+    }
   }
 
   if (loading) {
@@ -362,7 +421,7 @@ export default function Options() {
             className="loading"
             style={{ width: '32px', height: '32px', margin: '0 auto' }}
           ></div>
-          <p>Loading...</p>
+          <p>{translate('loading')}</p>
         </div>
       </div>
     )
@@ -373,20 +432,44 @@ export default function Options() {
       <header className="header">
         <h1>
           <NotebookPen className="icon" aria-hidden />
-          <span>Chat2Note Settings</span>
+          <span>{translate('settings_title')}</span>
         </h1>
         <p>
           <Settings className="icon" aria-hidden />
-          <span>Configure how ChatGPT conversations are exported</span>
+          <span>{translate('app_settings_subtitle')}</span>
         </p>
       </header>
 
       <section className="section theme-section">
         <h2>
           <SlidersHorizontal className="icon" aria-hidden />
-          <span>Appearance</span>
+          <span>{translate('appearance')}</span>
         </h2>
-        <p className="help-text">Choose how Chat2Note should look across all extension pages.</p>
+        <p className="help-text">{translate('appearance_description')}</p>
+
+        {/* Language Selection */}
+        <div className="form-group">
+          <label htmlFor="language-select">
+            <Globe className="icon" aria-hidden style={{ marginRight: '8px' }} />
+            {translate('language_settings')}
+          </label>
+          <select
+            id="language-select"
+            className="form-control"
+            value={config.appearance.language}
+            onChange={e =>
+              updateAppearance({ language: e.target.value as AppConfig['appearance']['language'] })
+            }
+          >
+            {LANGUAGE_CHOICES.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Theme Selection */}
         <div className="theme-options">
           {THEME_CHOICES.map(({ value, label, description, Icon }) => {
             const isSelected = config.appearance.theme === value
@@ -414,14 +497,14 @@ export default function Options() {
           onClick={() => setActiveTab('notion')}
         >
           <NotebookPen className="icon" aria-hidden />
-          <span>Notion Integration</span>
+          <span>{translate('notion_integration')}</span>
         </button>
         <button
           className={`tab ${activeTab === 'export' ? 'active' : ''}`}
           onClick={() => setActiveTab('export')}
         >
           <SlidersHorizontal className="icon" aria-hidden />
-          <span>Export Settings</span>
+          <span>{translate('export_settings')}</span>
         </button>
       </div>
 
@@ -430,24 +513,24 @@ export default function Options() {
         <div className="section">
           <h2>
             <NotebookPen className="icon" aria-hidden />
-            <span>Notion Integration Settings</span>
+            <span>{translate('notion_integration_settings')}</span>
             <span className={`status ${connectionStatus}`}>
               {connectionStatus === 'connected' && (
                 <>
                   <CheckCircle2 className="icon" aria-hidden />
-                  <span>Connected</span>
+                  <span>{translate('notion_connected')}</span>
                 </>
               )}
               {connectionStatus === 'disconnected' && (
                 <>
                   <XCircle className="icon" aria-hidden />
-                  <span>Disconnected</span>
+                  <span>{translate('notion_disconnected')}</span>
                 </>
               )}
               {connectionStatus === 'unknown' && (
                 <>
                   <HelpCircle className="icon" aria-hidden />
-                  <span>Unknown</span>
+                  <span>{translate('notion_unknown')}</span>
                 </>
               )}
             </span>
@@ -461,11 +544,9 @@ export default function Options() {
                 checked={config.notion.enabled}
                 onChange={e => updateNotionConfig({ enabled: e.target.checked })}
               />
-              <label htmlFor="notion-enabled">Enable Notion integration</label>
+              <label htmlFor="notion-enabled">{translate('notion_enable')}</label>
             </div>
-            <p className="help-text">
-              Enable to export conversations directly to a Notion database.
-            </p>
+            <p className="help-text">{translate('notion_enable_description')}</p>
           </div>
 
           {config.notion.enabled && (
@@ -505,13 +586,13 @@ export default function Options() {
                   >
                     {testing ? (
                       <>
-                        <Loader2 className="icon spin" aria-hidden />
-                        <span>Testing...</span>
+                        <Loader2 className="icon" aria-hidden />
+                        <span>{translate('notion_testing')}</span>
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="icon" aria-hidden />
-                        <span>Test connection</span>
+                        <span>{translate('notion_test_connection')}</span>
                       </>
                     )}
                   </button>
@@ -521,26 +602,15 @@ export default function Options() {
           )}
 
           <div className="card">
-            <div className="card-header">How to configure the Notion integration</div>
+            <div className="card-header">{translate('notion_how_to_configure')}</div>
             <div className="card-body">
               <ol>
-                <li>
-                  Visit{' '}
-                  <a
-                    href="https://www.notion.so/my-integrations"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Notion Integrations
-                  </a>
-                </li>
-                <li>
-                  Create a new integration and copy the &quot;Internal Integration Token&quot;
-                </li>
-                <li>Create a new database in Notion or use an existing one</li>
-                <li>Share the database with your integration</li>
-                <li>Copy the database ID (the 32 characters in the database URL)</li>
-                <li>Fill in the information above and test the connection</li>
+                <li>{translate('notion_setup_step1')}</li>
+                <li>{translate('notion_setup_step2')}</li>
+                <li>{translate('notion_setup_step3')}</li>
+                <li>{translate('notion_setup_step4')}</li>
+                <li>{translate('notion_setup_step5')}</li>
+                <li>{translate('notion_setup_step6')}</li>
               </ol>
             </div>
           </div>
@@ -552,7 +622,7 @@ export default function Options() {
         <div className="section">
           <h2>
             <FileDown className="icon" aria-hidden />
-            <span>Export Settings</span>
+            <span>{translate('export_settings')}</span>
           </h2>
 
           <div className="form-group">
@@ -634,44 +704,34 @@ export default function Options() {
           </div>
 
           <div className="card">
-            <div className="card-header">File name template variables</div>
+            <div className="card-header">{translate('filename_variables_title')}</div>
             <div className="card-body">
               <ul>
                 <li>
-                  <code>{'{{title}}'}</code> - Conversation title
+                  <code>{'{{title}}'}</code> - {translate('filename_var_title')}
                 </li>
                 <li>
-                  <code>{'{{date}}'}</code> - Date (YYYY-MM-DD)
+                  <code>{'{{date}}'}</code> - {translate('filename_var_date')}
                 </li>
                 <li>
-                  <code>{'{{time}}'}</code> - Time (HH-MM-SS)
+                  <code>{'{{time}}'}</code> - {translate('filename_var_time')}
                 </li>
                 <li>
-                  <code>{'{{timestamp}}'}</code> - Timestamp
+                  <code>{'{{timestamp}}'}</code> - {translate('filename_var_timestamp')}
                 </li>
               </ul>
             </div>
           </div>
 
           <div className="card">
-            <div className="card-header">Configuration import & export</div>
+            <div className="card-header">{translate('config_import_export_title')}</div>
             <div className="card-body">
               <ul>
-                <li>
-                  Exported files include schema version, app version, and the export timestamp.
-                </li>
-                <li>Importing a file will replace all current settings after confirmation.</li>
-                <li>
-                  When exporting, you can choose whether to include sensitive information (API
-                  tokens).
-                </li>
-                <li>
-                  For security, sensitive information in imported files is automatically encrypted.
-                </li>
-                <li>
-                  Files containing sensitive information will have &quot;-sensitive&quot; in the
-                  filename.
-                </li>
+                <li>{translate('config_export_info1')}</li>
+                <li>{translate('config_export_info2')}</li>
+                <li>{translate('config_export_info3')}</li>
+                <li>{translate('config_export_info4')}</li>
+                <li>{translate('config_export_info5')}</li>
               </ul>
             </div>
           </div>
@@ -685,33 +745,33 @@ export default function Options() {
             {saving ? (
               <>
                 <Loader2 className="icon spin" aria-hidden />
-                <span>Saving...</span>
+                <span>{translate('saving')}</span>
               </>
             ) : (
               <>
                 <Save className="icon" aria-hidden />
-                <span>Save settings</span>
+                <span>{translate('save_settings')}</span>
               </>
             )}
           </button>
           <button className="button secondary" onClick={loadConfig} disabled={saving}>
             <RefreshCw className="icon" aria-hidden />
-            <span>Reload</span>
+            <span>{translate('reload')}</span>
           </button>
           <button className="button danger" onClick={resetConfig} disabled={saving}>
             <Undo2 className="icon" aria-hidden />
-            <span>Reset settings</span>
+            <span>{translate('reset_settings')}</span>
           </button>
         </div>
 
         <div className="button-group" style={{ marginTop: '12px' }}>
           <button className="button" onClick={handleExportConfig} disabled={saving}>
             <FileOutput className="icon" aria-hidden />
-            <span>Export config</span>
+            <span>{translate('export_config')}</span>
           </button>
           <button className="button" onClick={triggerImportDialog} disabled={saving}>
             <FileInput className="icon" aria-hidden />
-            <span>Import config</span>
+            <span>{translate('import_config')}</span>
           </button>
           <input
             ref={fileInputRef}
@@ -724,7 +784,7 @@ export default function Options() {
       </div>
 
       <div className="version-info">
-        <p>Chat2Note v{APP_VERSION}</p>
+        <p>{translate('version_info', [APP_VERSION])}</p>
       </div>
     </div>
   )

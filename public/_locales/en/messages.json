@@ -183,6 +183,38 @@
     "message": "Choose how Chat2Note should look across all extension pages.",
     "description": "Appearance settings description"
   },
+  "language_settings": {
+    "message": "Language",
+    "description": "Language settings label"
+  },
+  "language_settings_description": {
+    "message": "Choose your preferred language for the extension interface.",
+    "description": "Language settings description"
+  },
+  "language_auto": {
+    "message": "Auto (Follow browser)",
+    "description": "Auto language option"
+  },
+  "language_auto_desc": {
+    "message": "Automatically match browser language",
+    "description": "Auto language description"
+  },
+  "language_en": {
+    "message": "English",
+    "description": "English language option"
+  },
+  "language_en_desc": {
+    "message": "Display interface in English",
+    "description": "English language description"
+  },
+  "language_zh_cn": {
+    "message": "简体中文",
+    "description": "Simplified Chinese language option"
+  },
+  "language_zh_cn_desc": {
+    "message": "以简体中文显示界面",
+    "description": "Simplified Chinese language description"
+  },
   "theme_system": {
     "message": "System",
     "description": "System theme option"

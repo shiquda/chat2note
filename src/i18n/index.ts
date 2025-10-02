@@ -1,51 +1,94 @@
 /**
  * i18n Core Module
  * Cross-browser compatible internationalization support for Chrome and Firefox
+ * Supports user-selectable language preferences
  */
 
-import type { I18nAPI, TranslationKey, Substitutions } from './types'
+import type { TranslationKey, Substitutions } from './types'
+import { getEffectiveLocale } from './language-manager'
+
+// Translation messages cache
+let currentMessages: Record<string, any> = {}
+let currentLocale: string = 'en'
 
 /**
- * Get the browser's i18n API (compatible with Chrome and Firefox)
+ * Initialize i18n system
+ * Loads messages based on user preference
  */
-function getI18nAPI(): I18nAPI {
-  // Firefox uses browser.i18n, Chrome uses chrome.i18n
-  const api = globalThis.browser?.i18n || globalThis.chrome?.i18n
+export async function initI18n(): Promise<void> {
+  try {
+    // Get user's language preference
+    const browserAPI = globalThis.browser || globalThis.chrome
+    if (browserAPI?.storage) {
+      const result = await browserAPI.storage.sync.get('chat2note-language-preference')
+      const preference = result['chat2note-language-preference'] || 'auto'
+      currentLocale = getEffectiveLocale(preference)
+    } else {
+      currentLocale = getEffectiveLocale('auto')
+    }
 
-  if (!api) {
-    console.warn('[i18n] Browser i18n API not available, using fallback')
-    return createFallbackAPI()
+    // Load translation messages for the determined locale
+    await loadMessages(currentLocale)
+  } catch (error) {
+    console.error('[i18n] Failed to initialize:', error)
+    // Fallback to English
+    currentLocale = 'en'
+    await loadMessages('en')
   }
-
-  return api as I18nAPI
 }
 
 /**
- * Fallback API for environments without browser extension context
- * Useful for testing or development
+ * Load messages for a specific locale
  */
-function createFallbackAPI(): I18nAPI {
-  return {
-    getMessage: (messageName: string) => messageName,
-    getUILanguage: () => 'en',
-    detectLanguage: async () => ({ languages: [{ language: 'en', percentage: 100 }] }),
+async function loadMessages(locale: string): Promise<void> {
+  try {
+    const browserAPI = globalThis.browser || globalThis.chrome
+    if (browserAPI?.runtime?.getURL) {
+      const url = browserAPI.runtime.getURL(`_locales/${locale}/messages.json`)
+      const response = await fetch(url)
+      const messages = await response.json()
+      currentMessages = messages
+    }
+  } catch (error) {
+    console.warn(`[i18n] Failed to load messages for locale ${locale}:`, error)
+    currentMessages = {}
   }
 }
 
 /**
  * Main translation function
  * @param key - Translation key
- * @param substitutions - Optional substitution values
+ * @param substitutions - Optional substitution values (can be string, array, or object)
  * @returns Translated message
  */
 export function t(key: TranslationKey, substitutions?: Substitutions): string {
-  const api = getI18nAPI()
-  const message = api.getMessage(key, substitutions)
+  const messageEntry = currentMessages[key]
 
-  // If no translation found, return the key for debugging
-  if (!message) {
+  if (!messageEntry || !messageEntry.message) {
     console.warn(`[i18n] Missing translation for key: ${key}`)
     return key
+  }
+
+  let message = messageEntry.message
+
+  // Handle substitutions
+  if (substitutions) {
+    if (Array.isArray(substitutions)) {
+      // Array substitutions: replace $1$, $2$, etc.
+      substitutions.forEach((value, index) => {
+        const placeholder = `$${index + 1}$`
+        message = message.replace(new RegExp(placeholder.replace(/\$/g, '\\$'), 'g'), String(value))
+      })
+    } else if (typeof substitutions === 'object') {
+      // Object substitutions: replace $KEY$ with corresponding value
+      Object.entries(substitutions as Record<string, string | number>).forEach(([key, value]) => {
+        const placeholder = `$${key.toUpperCase()}$`
+        message = message.replace(new RegExp(placeholder.replace(/\$/g, '\\$'), 'g'), String(value))
+      })
+    } else {
+      // Single string substitution: replace $1$
+      message = message.replace(/\$1\$/g, String(substitutions))
+    }
   }
 
   return message
@@ -53,20 +96,18 @@ export function t(key: TranslationKey, substitutions?: Substitutions): string {
 
 /**
  * Get the current UI language
- * @returns Language code (e.g., 'en', 'zh-CN')
+ * @returns Language code (e.g., 'en', 'zh_CN')
  */
 export function getCurrentLocale(): string {
-  const api = getI18nAPI()
-  return api.getUILanguage()
+  return currentLocale
 }
 
 /**
  * Get the base language code without region
- * Example: 'zh-CN' -> 'zh', 'en-US' -> 'en'
+ * Example: 'zh_CN' -> 'zh', 'en' -> 'en'
  */
 export function getBaseLanguage(): string {
-  const locale = getCurrentLocale()
-  return locale.split('-')[0]
+  return currentLocale.split('_')[0]
 }
 
 /**

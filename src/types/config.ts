@@ -14,6 +14,7 @@ export interface ExportConfig {
 
 export interface AppearanceConfig {
   theme: 'dark' | 'light' | 'system'
+  language: 'auto' | 'en' | 'zh_CN'
 }
 
 export interface AppConfig {

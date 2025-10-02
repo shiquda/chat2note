@@ -76,6 +76,10 @@ export function migrateConfig(stored: any): AppConfig {
     appearanceSource.theme ?? stored.themePreference ?? stored.theme
   ).toLowerCase()
 
+  const languageCandidate = normalizeString(
+    appearanceSource.language ?? stored.languagePreference ?? stored.language
+  ).toLowerCase()
+
   const migratedConfig: AppConfig = {
     version: DEFAULT_CONFIG.version,
     notion: {
@@ -106,6 +110,9 @@ export function migrateConfig(stored: any): AppConfig {
       theme: allowedThemes.includes(themeCandidate as any)
         ? (themeCandidate as AppConfig['appearance']['theme'])
         : DEFAULT_CONFIG.appearance.theme,
+      language: ['auto', 'en', 'zh_cn'].includes(languageCandidate)
+        ? (languageCandidate as AppConfig['appearance']['language'])
+        : DEFAULT_CONFIG.appearance.language,
     },
   }
 

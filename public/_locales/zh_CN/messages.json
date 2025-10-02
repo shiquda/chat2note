@@ -183,6 +183,38 @@
     "message": "选择 Chat2Note 在所有扩展页面中的外观。",
     "description": "外观设置描述"
   },
+  "language_settings": {
+    "message": "语言",
+    "description": "语言设置标签"
+  },
+  "language_settings_description": {
+    "message": "选择扩展界面的首选语言。",
+    "description": "语言设置描述"
+  },
+  "language_auto": {
+    "message": "自动(跟随浏览器)",
+    "description": "自动语言选项"
+  },
+  "language_auto_desc": {
+    "message": "自动匹配浏览器语言",
+    "description": "自动语言描述"
+  },
+  "language_en": {
+    "message": "English",
+    "description": "英语选项"
+  },
+  "language_en_desc": {
+    "message": "Display interface in English",
+    "description": "英语描述"
+  },
+  "language_zh_cn": {
+    "message": "简体中文",
+    "description": "简体中文选项"
+  },
+  "language_zh_cn_desc": {
+    "message": "以简体中文显示界面",
+    "description": "简体中文描述"
+  },
   "theme_system": {
     "message": "跟随系统",
     "description": "系统主题选项"
