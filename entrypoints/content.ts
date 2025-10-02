@@ -1,10 +1,9 @@
 import { ParserRegistry } from '../src/content-scripts/parsers/registry'
-import { IChatParser } from '../src/content-scripts/parsers/interface'
 import { notificationBoard } from '../src/services/notification-board'
 import { DEFAULT_CONFIG } from '../src/config/defaults'
 import { EXPORT_TARGETS, type ExportTargetDefinition } from '../src/config/ui-constants'
 import { ExportOptions } from '../src/types/export'
-import { ChatConversation } from '../src/types/chat'
+import { ChatConversation, ChatMessage } from '../src/types/chat'
 import { configStorage, CONFIG_STORAGE_KEY } from '../src/config/storage'
 import { migrateConfig } from '../src/config/serializer'
 import { applyThemePreference, applyThemeTokens } from '../src/utils/theme'
@@ -64,31 +63,17 @@ const fetchDefaultExportOptions = async (): Promise<ExportOptions> => {
   return { ...FALLBACK_EXPORT_OPTIONS }
 }
 
-type SelectionChangeHandler = (selectedCount: number) => void
-
-interface ContainerMeta {
-  wrapper: HTMLElement
-  checkbox: HTMLInputElement
-  cleanup: Array<() => void>
-}
-
+/**
+ * 简化的消息选择管理器
+ * 基于索引进行选择管理，不再直接操作 DOM
+ */
 class MessageSelectionManager {
-  private parser: IChatParser
-  private containers: Element[] = []
-  private containerMeta = new Map<Element, ContainerMeta>()
-  private selectedContainers = new Set<Element>()
+  private selectedIndices = new Set<number>()
   private scope: ExportOptions['scope'] = 'all'
-  private selectionChangeHandlers = new Set<SelectionChangeHandler>()
-
-  constructor(parser: IChatParser) {
-    this.parser = parser
-    this.syncContainers()
-  }
 
   setScope(scope: ExportOptions['scope'] = 'all'): void {
     const nextScope = scope ?? 'all'
     if (this.scope === nextScope) {
-      this.updateSelectorVisibility()
       return
     }
 
@@ -97,62 +82,50 @@ class MessageSelectionManager {
     if (this.scope === 'all') {
       this.clearSelection()
     }
-
-    this.updateSelectorVisibility()
   }
 
   getScope(): ExportOptions['scope'] {
     return this.scope ?? 'all'
   }
 
-  syncContainers(): void {
-    const containers = this.parser.getMessageContainers() ?? []
-    const nextContainers = Array.from(containers)
-    const nextSet = new Set(nextContainers)
-
-    for (const [container, meta] of this.containerMeta.entries()) {
-      if (!nextSet.has(container)) {
-        this.detachContainer(container, meta)
-        this.selectedContainers.delete(container)
-        this.containerMeta.delete(container)
-      }
-    }
-
-    nextContainers.forEach((container, index) => {
-      this.attachContainer(container, index)
-    })
-
-    this.containers = nextContainers
-    this.updateSelectorVisibility()
+  clearSelection(): void {
+    this.selectedIndices.clear()
   }
 
-  clearSelection(): void {
-    if (!this.selectedContainers.size) {
-      this.emitSelectionChange()
-      return
+  selectAll(count: number): void {
+    this.selectedIndices.clear()
+    for (let i = 0; i < count; i++) {
+      this.selectedIndices.add(i)
     }
+  }
 
-    for (const container of Array.from(this.selectedContainers)) {
-      this.updateContainerSelection(container, false)
+  toggleSelection(index: number): void {
+    if (this.selectedIndices.has(index)) {
+      this.selectedIndices.delete(index)
+    } else {
+      this.selectedIndices.add(index)
     }
+  }
 
-    this.emitSelectionChange()
+  setSelection(indices: number[]): void {
+    this.selectedIndices.clear()
+    indices.forEach(i => this.selectedIndices.add(i))
+  }
+
+  isSelected(index: number): boolean {
+    return this.selectedIndices.has(index)
   }
 
   hasSelection(): boolean {
-    return this.selectedContainers.size > 0
+    return this.selectedIndices.size > 0
   }
 
   getSelectedCount(): number {
-    return this.selectedContainers.size
+    return this.selectedIndices.size
   }
 
-  onSelectionChange(handler: SelectionChangeHandler): () => void {
-    this.selectionChangeHandlers.add(handler)
-    handler(this.getSelectedCount())
-    return () => {
-      this.selectionChangeHandlers.delete(handler)
-    }
+  getSelectedIndices(): number[] {
+    return Array.from(this.selectedIndices).sort((a, b) => a - b)
   }
 
   filterConversation(conversation: ChatConversation): ChatConversation {
@@ -160,159 +133,339 @@ class MessageSelectionManager {
       return conversation
     }
 
-    this.syncContainers()
-
-    const selectedMessageIndices = new Set<number>()
-    for (const container of this.selectedContainers) {
-      const indexAttr = container.getAttribute?.('data-chat2note-message-index')
-      if (!indexAttr) continue
-      const parsed = Number.parseInt(indexAttr, 10)
-      if (!Number.isNaN(parsed)) {
-        selectedMessageIndices.add(parsed)
-      }
-    }
-
-    if (!selectedMessageIndices.size) {
+    if (!this.selectedIndices.size) {
       return { ...conversation, messages: [] }
     }
 
     const filteredMessages = conversation.messages.filter((_, index) =>
-      selectedMessageIndices.has(index)
+      this.selectedIndices.has(index)
     )
 
     return { ...conversation, messages: filteredMessages }
   }
 
   destroy(): void {
-    for (const [container, meta] of this.containerMeta.entries()) {
-      this.detachContainer(container, meta)
-    }
-    this.containerMeta.clear()
-    this.selectedContainers.clear()
-    this.containers = []
-    this.selectionChangeHandlers.clear()
+    this.selectedIndices.clear()
+  }
+}
+
+/**
+ * 预览卡片组件
+ * 用于显示消息列表并支持多选
+ */
+class MessagePreviewCard {
+  private static readonly PREVIEW_CARD_ID = 'chat2note-preview-card'
+  private static readonly MESSAGE_COLLAPSE_THRESHOLD = 150
+
+  private container: HTMLElement | null = null
+  private messages: ChatMessage[] = []
+  private expandedIndices = new Set<number>()
+  private onConfirm: ((selectedIndices: number[]) => void) | null = null
+  private onCancel: (() => void) | null = null
+  private selectionManager: MessageSelectionManager
+
+  constructor(selectionManager: MessageSelectionManager) {
+    this.selectionManager = selectionManager
   }
 
-  private attachContainer(container: Element, index: number): void {
-    if (!(container instanceof HTMLElement)) {
-      return
-    }
+  show(
+    messages: ChatMessage[],
+    onConfirm: (selectedIndices: number[]) => void,
+    onCancel: () => void
+  ): void {
+    this.messages = messages
+    this.onConfirm = onConfirm
+    this.onCancel = onCancel
+    this.expandedIndices.clear()
 
-    let meta = this.containerMeta.get(container)
-    if (!meta) {
-      container.classList.add('chat2note-message-selectable')
-      const wrapper = document.createElement('label')
-      wrapper.className = 'chat2note-selection-toggle'
-      wrapper.setAttribute('data-chat2note-selector', 'true')
+    // 默认全选
+    this.selectionManager.selectAll(messages.length)
 
-      const checkbox = document.createElement('input')
-      checkbox.type = 'checkbox'
-      checkbox.className = 'chat2note-selection-checkbox'
-      checkbox.tabIndex = -1
-
-      const stopPropagation = (event: Event) => {
-        event.stopPropagation()
-      }
-
-      const handleChange = () => {
-        this.updateContainerSelection(container, checkbox.checked, false)
-        this.emitSelectionChange()
-      }
-
-      wrapper.addEventListener('click', stopPropagation)
-      checkbox.addEventListener('click', stopPropagation)
-      checkbox.addEventListener('change', handleChange)
-
-      wrapper.appendChild(checkbox)
-      container.insertAdjacentElement('afterbegin', wrapper)
-
-      meta = {
-        wrapper,
-        checkbox,
-        cleanup: [
-          () => wrapper.removeEventListener('click', stopPropagation),
-          () => checkbox.removeEventListener('click', stopPropagation),
-          () => checkbox.removeEventListener('change', handleChange),
-        ],
-      }
-      this.containerMeta.set(container, meta)
-    }
-
-    container.setAttribute('data-chat2note-container-index', index.toString())
-
-    const isSelected = this.selectedContainers.has(container)
-    this.updateContainerSelection(container, isSelected)
+    this.render()
   }
 
-  private detachContainer(container: Element, meta: ContainerMeta): void {
-    if (container instanceof HTMLElement) {
-      container.classList.remove(
-        'chat2note-message-selectable',
-        'chat2note-selection-enabled',
-        'chat2note-message-selected'
-      )
-      container.removeAttribute('data-chat2note-container-index')
+  hide(): void {
+    if (this.container && this.container.parentNode) {
+      this.container.parentNode.removeChild(this.container)
+    }
+    this.container = null
+    this.messages = []
+    this.expandedIndices.clear()
+    this.onConfirm = null
+    this.onCancel = null
+  }
+
+  private render(): void {
+    // 移除已存在的卡片
+    const existing = document.getElementById(MessagePreviewCard.PREVIEW_CARD_ID)
+    if (existing) {
+      existing.remove()
     }
 
-    meta.cleanup.forEach(cleanup => {
-      try {
-        cleanup()
-      } catch (error) {
-        console.warn('Chat2Note: Failed to cleanup selection listener', error)
-      }
+    // 创建模态框容器
+    this.container = document.createElement('div')
+    this.container.id = MessagePreviewCard.PREVIEW_CARD_ID
+    this.container.className = 'chat2note-preview-modal'
+    this.container.setAttribute('role', 'dialog')
+    this.container.setAttribute('aria-modal', 'true')
+    this.container.setAttribute('aria-labelledby', 'chat2note-preview-title')
+
+    // 创建遮罩
+    const backdrop = document.createElement('div')
+    backdrop.className = 'chat2note-preview-backdrop'
+    backdrop.addEventListener('click', () => this.handleCancel())
+
+    // 创建卡片内容
+    const card = document.createElement('div')
+    card.className = 'chat2note-preview-card'
+    card.addEventListener('click', e => e.stopPropagation())
+
+    // 标题
+    const header = document.createElement('div')
+    header.className = 'chat2note-preview-header'
+    const title = document.createElement('h2')
+    title.id = 'chat2note-preview-title'
+    title.className = 'chat2note-preview-title'
+    title.textContent = '选择要导出的消息'
+    header.appendChild(title)
+
+    // 工具栏（全选/取消全选）
+    const toolbar = document.createElement('div')
+    toolbar.className = 'chat2note-preview-toolbar'
+
+    const selectAllBtn = document.createElement('button')
+    selectAllBtn.type = 'button'
+    selectAllBtn.className = 'chat2note-preview-toolbar-btn'
+    selectAllBtn.textContent = '全选'
+    selectAllBtn.addEventListener('click', () => this.handleSelectAll())
+
+    const deselectAllBtn = document.createElement('button')
+    deselectAllBtn.type = 'button'
+    deselectAllBtn.className = 'chat2note-preview-toolbar-btn'
+    deselectAllBtn.textContent = '取消全选'
+    deselectAllBtn.addEventListener('click', () => this.handleDeselectAll())
+
+    toolbar.appendChild(selectAllBtn)
+    toolbar.appendChild(deselectAllBtn)
+
+    // 消息列表容器
+    const messageList = document.createElement('div')
+    messageList.className = 'chat2note-preview-messages'
+
+    this.messages.forEach((message, index) => {
+      const messageItem = this.createMessageItem(message, index)
+      messageList.appendChild(messageItem)
     })
 
-    meta.wrapper.remove()
+    // 底部按钮
+    const footer = document.createElement('div')
+    footer.className = 'chat2note-preview-footer'
+
+    const cancelBtn = document.createElement('button')
+    cancelBtn.type = 'button'
+    cancelBtn.className = 'chat2note-preview-btn chat2note-preview-btn-cancel'
+    cancelBtn.textContent = '取消'
+    cancelBtn.addEventListener('click', () => this.handleCancel())
+
+    const confirmBtn = document.createElement('button')
+    confirmBtn.type = 'button'
+    confirmBtn.className = 'chat2note-preview-btn chat2note-preview-btn-confirm'
+    confirmBtn.textContent = '确认导出'
+    confirmBtn.addEventListener('click', () => this.handleConfirm())
+
+    footer.appendChild(cancelBtn)
+    footer.appendChild(confirmBtn)
+
+    // 组装卡片
+    card.appendChild(header)
+    card.appendChild(toolbar)
+    card.appendChild(messageList)
+    card.appendChild(footer)
+
+    // 组装模态框
+    this.container.appendChild(backdrop)
+    this.container.appendChild(card)
+
+    // 添加到页面
+    document.body.appendChild(this.container)
+
+    // 阻止背景滚动
+    document.body.style.overflow = 'hidden'
   }
 
-  private updateContainerSelection(
-    container: Element,
-    selected: boolean,
-    syncCheckbox = true
-  ): void {
-    if (selected) {
-      this.selectedContainers.add(container)
+  private createMessageItem(message: ChatMessage, index: number): HTMLElement {
+    const item = document.createElement('div')
+    item.className = 'chat2note-preview-message-item'
+    item.setAttribute('data-index', index.toString())
+
+    // 复选框
+    const checkbox = document.createElement('input')
+    checkbox.type = 'checkbox'
+    checkbox.className = 'chat2note-preview-checkbox'
+    checkbox.checked = this.selectionManager.isSelected(index)
+    checkbox.addEventListener('change', () => {
+      this.selectionManager.toggleSelection(index)
+    })
+
+    // 消息头部（角色 + 图标）
+    const messageHeader = document.createElement('div')
+    messageHeader.className = 'chat2note-preview-message-header'
+
+    const roleIcon = document.createElement('span')
+    roleIcon.className = `chat2note-preview-role-icon chat2note-preview-role-${message.role}`
+    roleIcon.innerHTML = this.getRoleIcon(message.role)
+
+    const roleLabel = document.createElement('span')
+    roleLabel.className = 'chat2note-preview-role-label'
+    roleLabel.textContent = message.role === 'user' ? '用户' : '助手'
+
+    const timestamp = document.createElement('span')
+    timestamp.className = 'chat2note-preview-timestamp'
+    timestamp.textContent = new Date(message.timestamp).toLocaleTimeString('zh-CN', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+
+    messageHeader.appendChild(roleIcon)
+    messageHeader.appendChild(roleLabel)
+    messageHeader.appendChild(timestamp)
+
+    // 消息内容
+    const contentWrapper = document.createElement('div')
+    contentWrapper.className = 'chat2note-preview-message-content'
+
+    const needsCollapse = message.content.length > MessagePreviewCard.MESSAGE_COLLAPSE_THRESHOLD
+    const isExpanded = this.expandedIndices.has(index)
+
+    const content = document.createElement('div')
+    content.className = 'chat2note-preview-content-text'
+
+    if (needsCollapse && !isExpanded) {
+      content.textContent =
+        message.content.slice(0, MessagePreviewCard.MESSAGE_COLLAPSE_THRESHOLD) + '...'
     } else {
-      this.selectedContainers.delete(container)
+      content.textContent = message.content
     }
 
-    if (container instanceof HTMLElement) {
-      container.classList.toggle('chat2note-message-selected', selected)
+    contentWrapper.appendChild(content)
+
+    // 折叠/展开按钮
+    if (needsCollapse) {
+      const toggleBtn = document.createElement('button')
+      toggleBtn.type = 'button'
+      toggleBtn.className = 'chat2note-preview-toggle-btn'
+      toggleBtn.textContent = isExpanded ? '收起' : '展开'
+      toggleBtn.addEventListener('click', () => {
+        if (this.expandedIndices.has(index)) {
+          this.expandedIndices.delete(index)
+        } else {
+          this.expandedIndices.add(index)
+        }
+        this.updateMessageItem(item, message, index)
+      })
+      contentWrapper.appendChild(toggleBtn)
     }
 
-    if (!syncCheckbox) {
-      return
+    // 组装消息项
+    const messageContent = document.createElement('div')
+    messageContent.className = 'chat2note-preview-message-main'
+    messageContent.appendChild(messageHeader)
+    messageContent.appendChild(contentWrapper)
+
+    item.appendChild(checkbox)
+    item.appendChild(messageContent)
+
+    return item
+  }
+
+  private updateMessageItem(item: HTMLElement, message: ChatMessage, index: number): void {
+    const isExpanded = this.expandedIndices.has(index)
+    const content = item.querySelector('.chat2note-preview-content-text')
+    const toggleBtn = item.querySelector('.chat2note-preview-toggle-btn')
+
+    if (content) {
+      if (isExpanded) {
+        content.textContent = message.content
+      } else {
+        content.textContent =
+          message.content.slice(0, MessagePreviewCard.MESSAGE_COLLAPSE_THRESHOLD) + '...'
+      }
     }
 
-    const meta = this.containerMeta.get(container)
-    if (meta) {
-      meta.checkbox.checked = selected
+    if (toggleBtn) {
+      toggleBtn.textContent = isExpanded ? '收起' : '展开'
     }
   }
 
-  private updateSelectorVisibility(): void {
-    const showSelectors = (this.scope ?? 'all') === 'selected'
-    for (const [container, meta] of this.containerMeta.entries()) {
-      if (container instanceof HTMLElement) {
-        container.classList.toggle('chat2note-selection-enabled', showSelectors)
-      }
-
-      meta.wrapper.classList.toggle('chat2note-selection-toggle-visible', showSelectors)
-      meta.checkbox.tabIndex = showSelectors ? 0 : -1
-      if (!showSelectors) {
-        meta.checkbox.checked = this.selectedContainers.has(container)
-      }
+  private getRoleIcon(role: 'user' | 'assistant'): string {
+    if (role === 'user') {
+      // User icon
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>`
+    } else {
+      // Assistant/bot icon
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+        <circle cx="12" cy="5" r="2"></circle>
+        <path d="M12 7v4"></path>
+        <line x1="8" y1="16" x2="8" y2="16"></line>
+        <line x1="16" y1="16" x2="16" y2="16"></line>
+      </svg>`
     }
   }
 
-  private emitSelectionChange(): void {
-    const count = this.getSelectedCount()
-    for (const handler of this.selectionChangeHandlers) {
-      try {
-        handler(count)
-      } catch (error) {
-        console.warn('Chat2Note: Selection change handler failed', error)
-      }
+  private handleSelectAll(): void {
+    this.selectionManager.selectAll(this.messages.length)
+    this.updateCheckboxes()
+  }
+
+  private handleDeselectAll(): void {
+    this.selectionManager.clearSelection()
+    this.updateCheckboxes()
+  }
+
+  private updateCheckboxes(): void {
+    if (!this.container) return
+
+    const checkboxes = this.container.querySelectorAll<HTMLInputElement>(
+      '.chat2note-preview-checkbox'
+    )
+    checkboxes.forEach((checkbox, index) => {
+      checkbox.checked = this.selectionManager.isSelected(index)
+    })
+  }
+
+  private handleConfirm(): void {
+    const selectedIndices = this.selectionManager.getSelectedIndices()
+    console.log('[PreviewCard] Confirm clicked, selected indices:', selectedIndices)
+
+    // 先保存回调，再清理
+    const confirmCallback = this.onConfirm
+
+    document.body.style.overflow = ''
+    this.hide()
+
+    if (confirmCallback) {
+      console.log('[PreviewCard] Calling onConfirm callback')
+      confirmCallback(selectedIndices)
+    } else {
+      console.warn('[PreviewCard] onConfirm callback is null')
+    }
+  }
+
+  private handleCancel(): void {
+    console.log('[PreviewCard] Cancel clicked')
+
+    // 先保存回调，再清理
+    const cancelCallback = this.onCancel
+
+    document.body.style.overflow = ''
+    this.hide()
+
+    if (cancelCallback) {
+      cancelCallback()
     }
   }
 }
@@ -381,9 +534,12 @@ export default defineContentScript({
       cachedDefaultOptions.scope = cachedDefaultOptions.scope ?? 'all'
       let currentScope: ExportOptions['scope'] = cachedDefaultOptions.scope ?? 'all'
 
-      const selectionManager = new MessageSelectionManager(parser)
+      const selectionManager = new MessageSelectionManager()
       selectionManager.setScope(currentScope)
       registerCleanup(() => selectionManager.destroy())
+
+      const previewCard = new MessagePreviewCard(selectionManager)
+      registerCleanup(() => previewCard.hide())
 
       const styleContent = `
 #${CONTAINER_ID} {
@@ -524,75 +680,6 @@ export default defineContentScript({
   color: #ecfeff;
 }
 
-#${CONTAINER_ID} .chat2note-clear-selection {
-  margin-top: 6px;
-  width: 100%;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.58);
-  color: rgba(226, 232, 240, 0.86);
-  font-size: 0.78rem;
-  padding: 6px 10px;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-#${CONTAINER_ID} .chat2note-clear-selection:not(:disabled):hover,
-#${CONTAINER_ID} .chat2note-clear-selection:not(:disabled):focus-visible {
-  background: rgba(30, 64, 175, 0.38);
-  border-color: rgba(96, 165, 250, 0.65);
-  color: #f8fafc;
-}
-
-#${CONTAINER_ID} .chat2note-clear-selection:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-#${CONTAINER_ID} .chat2note-clear-selection:disabled:hover {
-  background: rgba(15, 23, 42, 0.58);
-  border-color: rgba(148, 163, 184, 0.22);
-}
-
-.chat2note-message-selectable {
-  position: relative;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.chat2note-message-selectable.chat2note-selection-enabled:hover {
-  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.28);
-}
-
-.chat2note-message-selected {
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.65) !important;
-  border-radius: 12px;
-}
-
-.chat2note-selection-toggle {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: rgba(17, 24, 39, 0.82);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
-  z-index: 2147483646;
-}
-
-.chat2note-selection-toggle-visible {
-  display: flex;
-}
-
-.chat2note-selection-checkbox {
-  width: 18px;
-  height: 18px;
-  accent-color: #10b981;
-  cursor: pointer;
-}
-
 #${CONTAINER_ID} .chat2note-sr-only {
   position: absolute;
   width: 1px;
@@ -603,6 +690,226 @@ export default defineContentScript({
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* 预览卡片样式 */
+.chat2note-preview-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+}
+
+.chat2note-preview-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.chat2note-preview-card {
+  position: relative;
+  width: 90%;
+  max-width: 700px;
+  max-height: 85vh;
+  background: #1e293b;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.chat2note-preview-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(16, 185, 129, 0.08));
+}
+
+.chat2note-preview-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.chat2note-preview-toolbar {
+  padding: 12px 24px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.chat2note-preview-toolbar-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: rgba(59, 130, 246, 0.12);
+  color: #bfdbfe;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chat2note-preview-toolbar-btn:hover {
+  background: rgba(59, 130, 246, 0.24);
+  border-color: rgba(96, 165, 250, 0.65);
+}
+
+.chat2note-preview-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+  min-height: 200px;
+}
+
+.chat2note-preview-message-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(30, 41, 59, 0.5);
+  transition: all 0.2s ease;
+}
+
+.chat2note-preview-message-item:hover {
+  background: rgba(30, 41, 59, 0.8);
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.chat2note-preview-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  accent-color: #10b981;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chat2note-preview-message-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat2note-preview-message-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chat2note-preview-role-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.chat2note-preview-role-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.chat2note-preview-role-user {
+  color: #60a5fa;
+}
+
+.chat2note-preview-role-assistant {
+  color: #10b981;
+}
+
+.chat2note-preview-role-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.chat2note-preview-timestamp {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.chat2note-preview-message-content {
+  color: #e2e8f0;
+}
+
+.chat2note-preview-content-text {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-bottom: 8px;
+}
+
+.chat2note-preview-toggle-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(51, 65, 85, 0.6);
+  color: #94a3b8;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chat2note-preview-toggle-btn:hover {
+  background: rgba(71, 85, 105, 0.8);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.chat2note-preview-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.chat2note-preview-btn {
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.chat2note-preview-btn-cancel {
+  background: rgba(71, 85, 105, 0.5);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.chat2note-preview-btn-cancel:hover {
+  background: rgba(71, 85, 105, 0.8);
+  border-color: rgba(148, 163, 184, 0.5);
+}
+
+.chat2note-preview-btn-confirm {
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  color: #ffffff;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+}
+
+.chat2note-preview-btn-confirm:hover {
+  box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+  transform: translateY(-1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -755,9 +1062,7 @@ export default defineContentScript({
           }
           currentScope = scope ?? 'all'
           selectionManager.setScope(currentScope)
-          selectionManager.syncContainers()
           updateScopeButtons()
-          updateClearSelectionState()
         })
         return button
       }
@@ -768,18 +1073,7 @@ export default defineContentScript({
       scopeToggleGroup.appendChild(scopeButtons.all)
       scopeToggleGroup.appendChild(scopeButtons.selected)
 
-      const clearSelectionButton = document.createElement('button')
-      clearSelectionButton.type = 'button'
-      clearSelectionButton.className = 'chat2note-clear-selection'
-      clearSelectionButton.textContent = '清空选择'
-      clearSelectionButton.addEventListener('click', event => {
-        event.preventDefault()
-        selectionManager.clearSelection()
-        updateClearSelectionState()
-      })
-
       optionsPanel.appendChild(scopeToggleGroup)
-      optionsPanel.appendChild(clearSelectionButton)
 
       const updateScopeButtons = () => {
         ;(['all', 'selected'] as const).forEach(scope => {
@@ -788,18 +1082,7 @@ export default defineContentScript({
         })
       }
 
-      const updateClearSelectionState = () => {
-        clearSelectionButton.disabled =
-          currentScope !== 'selected' || !selectionManager.hasSelection()
-      }
-
-      const detachSelectionChange = selectionManager.onSelectionChange(() => {
-        updateClearSelectionState()
-      })
-      registerCleanup(detachSelectionChange)
-
       updateScopeButtons()
-      updateClearSelectionState()
 
       const prepareExportPayload = async (
         overrides?: Partial<ExportOptions>
@@ -812,10 +1095,8 @@ export default defineContentScript({
       > => {
         const resolvedScope = overrides?.scope ?? currentScope
         selectionManager.setScope(resolvedScope)
-        selectionManager.syncContainers()
         currentScope = resolvedScope ?? 'all'
         updateScopeButtons()
-        updateClearSelectionState()
 
         const { conversation, error } = await getConversation()
         if (!conversation) {
@@ -824,6 +1105,7 @@ export default defineContentScript({
 
         let conversationToExport = conversation
         if (resolvedScope === 'selected') {
+          // 在"仅导出所选"模式下，使用已选择的消息或返回错误
           if (!selectionManager.hasSelection()) {
             const message = '请选择至少一条消息后再导出'
             notificationBoard.info(message)
@@ -850,7 +1132,6 @@ export default defineContentScript({
         currentScope = resolvedOptions.scope ?? 'all'
         cachedDefaultOptions.scope = currentScope
         updateScopeButtons()
-        updateClearSelectionState()
 
         return {
           payload: {
@@ -861,31 +1142,112 @@ export default defineContentScript({
       }
 
       const runExportFlow = async (overrides?: Partial<ExportOptions>) => {
-        const preparation = await prepareExportPayload(overrides)
-        if (!preparation?.payload) {
+        const resolvedScope = overrides?.scope ?? currentScope
+
+        // 获取对话数据
+        const { conversation, error } = await getConversation()
+        if (!conversation) {
+          const message = error ?? 'No conversation available'
+          notificationBoard.error(message)
           return
         }
 
-        const { conversation, options } = preparation.payload
+        // 如果是"仅导出所选"模式，显示预览卡片
+        if (resolvedScope === 'selected') {
+          console.log(
+            '[Export] Showing preview card with',
+            conversation.messages.length,
+            'messages'
+          )
+          previewCard.show(
+            conversation.messages,
+            async selectedIndices => {
+              console.log('[Export] Preview card confirmed with indices:', selectedIndices)
+              // 用户确认后执行导出
+              if (selectedIndices.length === 0) {
+                notificationBoard.info('请选择至少一条消息后再导出')
+                return
+              }
 
-        console.log('[' + siteName + '] Extracted conversation:', conversation)
-        const progressNotice = notificationBoard.progress(
-          'Exporting conversation from ' + siteName + '...'
-        )
+              // 过滤选中的消息
+              const filteredMessages = conversation.messages.filter((_, index) =>
+                selectedIndices.includes(index)
+              )
 
-        try {
-          const response = await sendExportRequest(conversation, options)
+              console.log('[Export] Filtered messages count:', filteredMessages.length)
 
-          if (response?.success) {
-            const message = response.result?.message ?? 'Conversation exported successfully'
-            progressNotice.success(message)
-          } else {
-            const errorMessage = response?.result?.error ?? 'Export failed'
-            progressNotice.error(errorMessage, { dismissible: true })
+              const conversationToExport: ChatConversation = {
+                ...conversation,
+                messages: filteredMessages,
+              }
+
+              const options: ExportOptions = {
+                ...cachedDefaultOptions,
+                scope: 'selected',
+                ...overrides,
+              }
+
+              if (typeof options.includeMetadata !== 'boolean') {
+                options.includeMetadata = cachedDefaultOptions.includeMetadata ?? true
+              }
+
+              console.log('[' + siteName + '] Extracted conversation:', conversationToExport)
+              console.log('[' + siteName + '] Export options:', options)
+              const progressNotice = notificationBoard.progress(
+                'Exporting conversation from ' + siteName + '...'
+              )
+
+              try {
+                console.log('[Export] Sending export request...')
+                const response = await sendExportRequest(conversationToExport, options)
+                console.log('[Export] Export response:', response)
+
+                if (response?.success) {
+                  const message = response.result?.message ?? 'Conversation exported successfully'
+                  progressNotice.success(message)
+                } else {
+                  const errorMessage = response?.result?.error ?? 'Export failed'
+                  progressNotice.error(errorMessage, { dismissible: true })
+                }
+              } catch (error) {
+                console.error('[Export] Export error:', error)
+                const message = error instanceof Error ? error.message : 'Unknown error'
+                progressNotice.error('Export failed: ' + message, { dismissible: true })
+              }
+            },
+            () => {
+              // 用户取消
+              console.log('[' + siteName + '] Export cancelled by user')
+            }
+          )
+        } else {
+          // "整段导出"模式，直接导出
+          const preparation = await prepareExportPayload(overrides)
+          if (!preparation?.payload) {
+            return
           }
-        } catch (error) {
-          const message = error instanceof Error ? error.message : 'Unknown error'
-          progressNotice.error('Export failed: ' + message, { dismissible: true })
+
+          const { conversation: conversationToExport, options } = preparation.payload
+
+          console.log('[' + siteName + '] Extracted conversation:', conversationToExport)
+          const progressNotice = notificationBoard.progress(
+            'Exporting conversation from ' + siteName + '...'
+          )
+
+          try {
+            const response = await sendExportRequest(conversationToExport, options)
+
+            if (response?.success) {
+              const message = response.result?.message ?? 'Conversation exported successfully'
+              progressNotice.success(message)
+            } else {
+              const errorMessage = response?.result?.error ?? 'Export failed'
+              progressNotice.error(errorMessage, { dismissible: true })
+            }
+          } catch (error) {
+            const message = error instanceof Error ? error.message : 'Unknown error'
+            progressNotice.error('Export failed: ' + message, { dismissible: true })
+          }
         }
       }
 
@@ -1028,9 +1390,9 @@ export default defineContentScript({
       })
 
       const messageListener = (
-        message: any,
+        message: unknown,
         sender: chrome.runtime.MessageSender,
-        sendResponse: (response: any) => void
+        sendResponse: (response: unknown) => void
       ) => {
         const handleRequest = async (overrides?: Partial<ExportOptions>) => {
           try {
