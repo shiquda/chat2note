@@ -5,7 +5,7 @@
 
 const LANGUAGE_STORAGE_KEY = 'chat2note-language-preference'
 
-export type SupportedLanguage = 'auto' | 'en' | 'zh_CN'
+export type SupportedLanguage = 'auto' | 'en' | 'zh_CN' | 'fr' | 'de'
 
 /**
  * Get the stored language preference
@@ -63,6 +63,12 @@ export function getEffectiveLocale(preference: SupportedLanguage = 'auto'): stri
       // Map browser language to supported locales
       if (uiLang.startsWith('zh')) {
         return 'zh_CN'
+      }
+      if (uiLang.startsWith('fr')) {
+        return 'fr'
+      }
+      if (uiLang.startsWith('de')) {
+        return 'de'
       }
       return 'en'
     }
