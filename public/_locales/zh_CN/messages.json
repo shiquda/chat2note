@@ -16,6 +16,16 @@
     "message": "导出当前对话",
     "description": "主导出按钮文本"
   },
+  "aria_export_to": {
+    "message": "导出到 $TARGET$",
+    "description": "导出目标按钮的无障碍标签",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Notion"
+      }
+    }
+  },
   "exporting": {
     "message": "正在导出...",
     "description": "导出进行中状态"

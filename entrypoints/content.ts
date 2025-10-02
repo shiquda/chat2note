@@ -1299,7 +1299,7 @@ export default defineContentScript({
         optionButton.className = 'chat2note-option-button'
         optionButton.setAttribute('role', 'menuitem')
         optionButton.setAttribute('data-target', target.type)
-        optionButton.setAttribute('aria-label', `导出到 ${target.label}`)
+        optionButton.setAttribute('aria-label', t('aria_export_to', [target.label]))
 
         // 动态创建图标元素，而不是使用innerHTML字符串
         const iconContainer = document.createElement('span')

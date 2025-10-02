@@ -16,6 +16,16 @@
     "message": "Export current conversation",
     "description": "Main export button text"
   },
+  "aria_export_to": {
+    "message": "Export to $TARGET$",
+    "description": "Accessibility label for export target buttons",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Notion"
+      }
+    }
+  },
   "exporting": {
     "message": "Exporting...",
     "description": "Export in progress status"
