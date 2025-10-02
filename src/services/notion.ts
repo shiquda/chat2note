@@ -79,6 +79,9 @@ export interface NotionPageProperties {
   exportedAt?: string
   messageType?: string
   platform?: string
+  messageCount?: number
+  userMessageCount?: number
+  assistantMessageCount?: number
 }
 
 export interface NotionServiceConfig {
@@ -129,14 +132,21 @@ export class NotionService {
     return 'title'
   }
 
-  private getPropertyKey(preferredName: string, expectedType: string): string | undefined {
+  private getPropertyKey(
+    preferredName: string | string[],
+    expectedType: string
+  ): string | undefined {
     if (!this.databaseProperties) {
       return undefined
     }
 
-    const preferred = this.databaseProperties[preferredName]
-    if (preferred?.type === expectedType) {
-      return preferredName
+    const preferredNames = Array.isArray(preferredName) ? preferredName : [preferredName]
+
+    for (const name of preferredNames) {
+      const preferred = this.databaseProperties[name]
+      if (preferred?.type === expectedType) {
+        return name
+      }
     }
 
     const matches = Object.entries(this.databaseProperties).filter(
@@ -243,10 +253,20 @@ export class NotionService {
   ): NotionPageProperties {
     const platformLabel = resolvePlatformLabel(conversation)
     const hasKnownPlatform = platformLabel !== UNKNOWN_PLATFORM_LABEL
+    const messageCount = conversation.messages.length
+    const userMessageCount = conversation.messages.filter(m => m.role === 'user').length
+    const assistantMessageCount = conversation.messages.filter(m => m.role === 'assistant').length
 
     const properties: NotionPageProperties = {
       title: conversation.title,
-      content: this.generateConversationSummary(conversation),
+      content: this.generateConversationSummary({
+        messageCount,
+        userMessageCount,
+        assistantMessageCount,
+      }),
+      messageCount,
+      userMessageCount,
+      assistantMessageCount,
     }
 
     if (includeMetadata) {
@@ -267,12 +287,13 @@ export class NotionService {
   /**
    * 生成对话摘要
    */
-  private generateConversationSummary(conversation: ChatConversation): string {
-    const messageCount = conversation.messages.length
-    const userMessages = conversation.messages.filter(m => m.role === 'user').length
-    const assistantMessages = conversation.messages.filter(m => m.role === 'assistant').length
-
-    return `${messageCount} messages (${userMessages} user, ${assistantMessages} assistant)`
+  private generateConversationSummary(counts: {
+    messageCount: number
+    userMessageCount: number
+    assistantMessageCount: number
+  }): string {
+    const { messageCount, userMessageCount, assistantMessageCount } = counts
+    return `${messageCount} messages (${userMessageCount} user, ${assistantMessageCount} assistant)`
   }
 
   /**
@@ -454,7 +475,7 @@ export class NotionService {
       }
 
       if (properties.url) {
-        const urlPropertyName = this.getPropertyKey('URL', 'url')
+        const urlPropertyName = this.getPropertyKey(['Source', 'URL'], 'url')
         if (urlPropertyName) {
           pagePropertiesPayload[urlPropertyName] = {
             type: 'url',
@@ -466,7 +487,10 @@ export class NotionService {
       }
 
       if (properties.exportedAt) {
-        const datePropertyName = this.getPropertyKey('Exported At', 'date')
+        const datePropertyName = this.getPropertyKey(
+          ['Exported At', 'Exported at', 'Created'],
+          'date'
+        )
         if (datePropertyName) {
           pagePropertiesPayload[datePropertyName] = {
             type: 'date',
@@ -480,7 +504,7 @@ export class NotionService {
       }
 
       if (properties.platform) {
-        const platformPropertyName = this.getPropertyKey('Platform', 'select')
+        const platformPropertyName = this.getPropertyKey(['Platform', 'Source Platform'], 'select')
         if (platformPropertyName) {
           pagePropertiesPayload[platformPropertyName] = {
             type: 'select',
@@ -494,7 +518,7 @@ export class NotionService {
       }
 
       if (properties.messageType) {
-        const selectPropertyName = this.getPropertyKey('Type', 'select')
+        const selectPropertyName = this.getPropertyKey(['Type', 'Category'], 'select')
         if (selectPropertyName) {
           pagePropertiesPayload[selectPropertyName] = {
             type: 'select',
@@ -503,6 +527,74 @@ export class NotionService {
         } else {
           console.warn(
             'Select property not found in Notion database schema, skipping message type field.'
+          )
+        }
+      }
+
+      if (properties.content) {
+        const summaryPropertyName = this.getPropertyKey(
+          ['Summary', 'Description', 'Content'],
+          'rich_text'
+        )
+        if (summaryPropertyName) {
+          pagePropertiesPayload[summaryPropertyName] = {
+            type: 'rich_text',
+            rich_text: [{ type: 'text', text: { content: properties.content } }],
+          }
+        } else {
+          console.warn(
+            'Rich text property not found in Notion database schema, skipping summary field.'
+          )
+        }
+      }
+
+      if (typeof properties.messageCount === 'number') {
+        const messageCountPropertyName = this.getPropertyKey(
+          ['Message Count', 'Messages'],
+          'number'
+        )
+        if (messageCountPropertyName) {
+          pagePropertiesPayload[messageCountPropertyName] = {
+            type: 'number',
+            number: properties.messageCount,
+          }
+        } else {
+          console.warn(
+            'Number property not found in Notion database schema, skipping message count field.'
+          )
+        }
+      }
+
+      if (typeof properties.userMessageCount === 'number') {
+        const userCountPropertyName = this.getPropertyKey(
+          ['User Messages', 'User Message Count'],
+          'number'
+        )
+        if (userCountPropertyName) {
+          pagePropertiesPayload[userCountPropertyName] = {
+            type: 'number',
+            number: properties.userMessageCount,
+          }
+        } else {
+          console.warn(
+            'Number property not found in Notion database schema, skipping user message count field.'
+          )
+        }
+      }
+
+      if (typeof properties.assistantMessageCount === 'number') {
+        const assistantCountPropertyName = this.getPropertyKey(
+          ['Assistant Messages', 'Assistant Message Count'],
+          'number'
+        )
+        if (assistantCountPropertyName) {
+          pagePropertiesPayload[assistantCountPropertyName] = {
+            type: 'number',
+            number: properties.assistantMessageCount,
+          }
+        } else {
+          console.warn(
+            'Number property not found in Notion database schema, skipping assistant message count field.'
           )
         }
       }
