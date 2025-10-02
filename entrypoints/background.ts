@@ -1,12 +1,17 @@
 import { ChatConversation } from '../src/types/chat'
 import { ExportOptions } from '../src/types/export'
 import { configStorage } from '../src/config/storage'
-import t from '../src/i18n'
+import t, { initI18n } from '../src/i18n'
 
 export default defineBackground(() => {
   console.log('[Background] Chat2Note background script loaded', {
     id: chrome?.runtime?.id || 'unknown',
   })
+
+  // Initialize i18n system
+  initI18n()
+    .then(() => console.log('[Background] i18n initialized'))
+    .catch(error => console.error('[Background] i18n init failed:', error))
 
   // Initialize configuration storage
   configStorage

@@ -118,14 +118,14 @@
     "description": "导出的进度通知"
   },
   "notification_export_success": {
-    "message": "已导出到 $TARGET$ ($FORMAT$)",
+    "message": "已导出到 $1$ ($2$)",
     "description": "导出成功通知",
     "placeholders": {
-      "target": {
+      "1": {
         "content": "$1",
         "example": "本地文件"
       },
-      "format": {
+      "2": {
         "content": "$2",
         "example": "Markdown"
       }

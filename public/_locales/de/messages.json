@@ -114,14 +114,14 @@
     "description": "Error when not on supported page"
   },
   "notification_export_success": {
-    "message": "Export nach $TARGET$ ($FORMAT$) erfolgreich",
+    "message": "Export nach $1$ ($2$) erfolgreich",
     "description": "Success notification for export",
     "placeholders": {
-      "target": {
+      "1": {
         "content": "$1",
         "example": "Local file"
       },
-      "format": {
+      "2": {
         "content": "$2",
         "example": "Markdown"
       }

@@ -100,14 +100,14 @@
     "description": "Progress notification for export"
   },
   "notification_export_success": {
-    "message": "Exporté vers $TARGET$ ($FORMAT$)",
+    "message": "Exporté vers $1$ ($2$)",
     "description": "Success notification for export",
     "placeholders": {
-      "target": {
+      "1": {
         "content": "$1",
         "example": "Local file"
       },
-      "format": {
+      "2": {
         "content": "$2",
         "example": "Markdown"
       }
