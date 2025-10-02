@@ -1,0 +1,515 @@
+import { CheckCircle2, FileDown, Globe, Settings, Loader2, Upload, Undo2 } from 'lucide-react'
+import { useTranslation } from '../../../src/i18n/react'
+import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
+import type { AppConfig } from '../../../src/types/config'
+
+interface ContentAreaProps {
+  activeSection: string
+  config: AppConfig
+  onConfigUpdate: (updates: Partial<AppConfig>) => void
+  connectionStatus: {
+    notion: 'unknown' | 'connected' | 'disconnected'
+    obsidian: 'unknown' | 'connected' | 'disconnected'
+    siyuan: 'unknown' | 'connected' | 'disconnected'
+  }
+  onSaveConfig?: () => void
+  onResetConfig: () => void
+  onTestConnection: (software: string) => void
+  onExportConfig: () => void
+  onImportConfig: (event: React.ChangeEvent<HTMLInputElement>) => void
+  testing: boolean
+  saving: boolean
+}
+
+export default function ContentArea({
+  activeSection,
+  config,
+  onConfigUpdate,
+  connectionStatus,
+  onSaveConfig: _onSaveConfig,
+  onResetConfig,
+  onTestConnection,
+  onExportConfig,
+  onImportConfig,
+  testing,
+  saving,
+}: ContentAreaProps) {
+  const t = useTranslation()
+
+  const renderNotionConfig = () => {
+    const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'notion')
+    if (!software) return null
+
+    return (
+      <div className="content-panel">
+        <div className="panel-header">
+          <software.icon className="panel-icon" />
+          <h2 className="panel-title">{t('notion_integration_settings')}</h2>
+          <div className={`status ${connectionStatus.notion || 'unknown'}`}>
+            {connectionStatus.notion === 'connected' && (
+              <>
+                <CheckCircle2 className="status-icon" />
+                <span>{t('notion_connected')}</span>
+              </>
+            )}
+            {connectionStatus.notion === 'disconnected' && <span>{t('notion_disconnected')}</span>}
+            {connectionStatus.notion === 'unknown' && <span>{t('notion_unknown')}</span>}
+          </div>
+        </div>
+
+        <div className="panel-content">
+          <div className="form-group">
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="notion-enabled"
+                checked={config.notion.enabled}
+                onChange={e =>
+                  onConfigUpdate({
+                    notion: { ...config.notion, enabled: e.target.checked },
+                  })
+                }
+              />
+              <label htmlFor="notion-enabled">{t('notion_enable')}</label>
+            </div>
+            <p className="help-text">{t('notion_enable_description')}</p>
+          </div>
+
+          {config.notion.enabled && (
+            <>
+              <div className="form-group">
+                <label htmlFor="notion-api-token">{t('notion_api_token')}</label>
+                <p className="description">{t('notion_api_token_description')}</p>
+                <input
+                  type="password"
+                  id="notion-api-token"
+                  className="form-control"
+                  placeholder={t('notion_api_token_placeholder')}
+                  value={config.notion.apiToken}
+                  onChange={e =>
+                    onConfigUpdate({
+                      notion: { ...config.notion, apiToken: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="notion-database-id">{t('notion_database_id')}</label>
+                <p className="description">{t('notion_database_id_description')}</p>
+                <input
+                  type="text"
+                  id="notion-database-id"
+                  className="form-control"
+                  placeholder={t('notion_database_id_placeholder')}
+                  value={config.notion.databaseId}
+                  onChange={e =>
+                    onConfigUpdate({
+                      notion: { ...config.notion, databaseId: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <button
+                  className="button"
+                  onClick={() => onTestConnection('notion')}
+                  disabled={testing || !config.notion.apiToken || !config.notion.databaseId}
+                >
+                  {testing ? (
+                    <>
+                      <Loader2 className="icon spin" />
+                      <span>{t('notion_testing')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="icon" />
+                      <span>{t('notion_test_connection')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const renderObsidianConfig = () => {
+    const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'obsidian')
+    if (!software) return null
+
+    const obsidianPathPreview = config.obsidian.vaultName?.trim()
+      ? `${config.obsidian.folderPath?.trim() || 'root'}/${t('obsidian_sample_note_title')}.md`
+      : t('obsidian_vault_placeholder')
+
+    return (
+      <div className="content-panel">
+        <div className="panel-header">
+          <software.icon className="panel-icon" />
+          <h2 className="panel-title">{t('obsidian_settings')}</h2>
+        </div>
+
+        <div className="panel-content">
+          <div className="form-group">
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="obsidian-enabled"
+                checked={config.obsidian.enabled}
+                onChange={e =>
+                  onConfigUpdate({
+                    obsidian: { ...config.obsidian, enabled: e.target.checked },
+                  })
+                }
+              />
+              <label htmlFor="obsidian-enabled">{t('obsidian_enable')}</label>
+            </div>
+            <p className="help-text">{t('obsidian_enable_description')}</p>
+          </div>
+
+          {config.obsidian.enabled && (
+            <>
+              <div className="form-group">
+                <label htmlFor="obsidian-vault-name">{t('obsidian_vault_name_label')}</label>
+                <p className="description">{t('obsidian_vault_name_description')}</p>
+                <input
+                  type="text"
+                  id="obsidian-vault-name"
+                  className="form-control"
+                  value={config.obsidian.vaultName}
+                  onChange={e =>
+                    onConfigUpdate({
+                      obsidian: { ...config.obsidian, vaultName: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="obsidian-folder-path">{t('obsidian_vault_folder_label')}</label>
+                <p className="description">{t('obsidian_vault_folder_description')}</p>
+                <input
+                  type="text"
+                  id="obsidian-folder-path"
+                  className="form-control"
+                  value={config.obsidian.folderPath}
+                  onChange={e =>
+                    onConfigUpdate({
+                      obsidian: { ...config.obsidian, folderPath: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="obsidian-open-mode">{t('obsidian_open_mode_label')}</label>
+                <p className="description">{t('obsidian_open_mode_description')}</p>
+                <select
+                  id="obsidian-open-mode"
+                  className="form-control"
+                  value={config.obsidian.openMode}
+                  onChange={e =>
+                    onConfigUpdate({
+                      obsidian: {
+                        ...config.obsidian,
+                        openMode: e.target.value as AppConfig['obsidian']['openMode'],
+                      },
+                    })
+                  }
+                >
+                  <option value="note">{t('obsidian_open_mode_note')}</option>
+                  <option value="vault">{t('obsidian_open_mode_app')}</option>
+                  <option value="none">{t('obsidian_open_mode_none')}</option>
+                </select>
+              </div>
+
+              <div className="form-group checkbox-group">
+                <input
+                  type="checkbox"
+                  id="obsidian-strict-markdown"
+                  checked={config.obsidian.strictMarkdown}
+                  onChange={e =>
+                    onConfigUpdate({
+                      obsidian: { ...config.obsidian, strictMarkdown: e.target.checked },
+                    })
+                  }
+                />
+                <label htmlFor="obsidian-strict-markdown">
+                  {t('obsidian_enforce_markdown_label')}
+                </label>
+              </div>
+              <p className="description">{t('obsidian_enforce_markdown_description')}</p>
+
+              <div className="hint">
+                <p>{t('obsidian_target_hint')}</p>
+                <p>{obsidianPathPreview}</p>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const renderExportConfig = () => (
+    <div className="content-panel">
+      <div className="panel-header">
+        <FileDown className="panel-icon" />
+        <h2 className="panel-title">{t('export_settings')}</h2>
+      </div>
+
+      <div className="panel-content">
+        <div className="form-group">
+          <label htmlFor="default-format">{t('export_default_format')}</label>
+          <p className="description">{t('export_default_format_description')}</p>
+          <select
+            id="default-format"
+            className="form-control"
+            value={config.export.defaultFormat}
+            onChange={e =>
+              onConfigUpdate({
+                export: {
+                  ...config.export,
+                  defaultFormat: e.target.value as AppConfig['export']['defaultFormat'],
+                },
+              })
+            }
+          >
+            <option value="markdown">Markdown (.md)</option>
+            <option value="json">JSON (.json)</option>
+            <option value="txt">Plain Text (.txt)</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="default-target">{t('export_default_target')}</label>
+          <p className="description">{t('export_default_target_description')}</p>
+          <select
+            id="default-target"
+            className="form-control"
+            value={config.export.defaultTarget}
+            onChange={e =>
+              onConfigUpdate({
+                export: {
+                  ...config.export,
+                  defaultTarget: e.target.value as AppConfig['export']['defaultTarget'],
+                },
+              })
+            }
+          >
+            {NOTEBOOK_SOFTWARES.map(software => (
+              <option key={software.id} value={software.id}>
+                {software.name}
+              </option>
+            ))}
+            <option value="local">{t('target_local')}</option>
+            <option value="clipboard">{t('target_clipboard')}</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="default-scope">{t('export_default_scope')}</label>
+          <p className="description">{t('export_default_scope_description')}</p>
+          <select
+            id="default-scope"
+            className="form-control"
+            value={config.export.defaultScope ?? 'all'}
+            onChange={e =>
+              onConfigUpdate({
+                export: {
+                  ...config.export,
+                  defaultScope: e.target.value as AppConfig['export']['defaultScope'],
+                },
+              })
+            }
+          >
+            <option value="all">{t('scope_all')}</option>
+            <option value="selected">{t('scope_selected')}</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <div className="checkbox-group">
+            <input
+              type="checkbox"
+              id="include-metadata"
+              checked={config.export.includeMetadata}
+              onChange={e =>
+                onConfigUpdate({
+                  export: { ...config.export, includeMetadata: e.target.checked },
+                })
+              }
+            />
+            <label htmlFor="include-metadata">{t('include_metadata')}</label>
+          </div>
+          <p className="help-text">{t('export_include_metadata_description')}</p>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="filename-template">{t('export_filename_template')}</label>
+          <p className="description">{t('export_filename_template_description')}</p>
+          <input
+            type="text"
+            id="filename-template"
+            className="form-control"
+            placeholder={t('export_filename_template_placeholder')}
+            value={config.export.fileNameTemplate}
+            onChange={e =>
+              onConfigUpdate({
+                export: { ...config.export, fileNameTemplate: e.target.value },
+              })
+            }
+          />
+        </div>
+      </div>
+    </div>
+  )
+
+  const renderAppearanceConfig = () => (
+    <div className="content-panel">
+      <div className="panel-header">
+        <Globe className="panel-icon" />
+        <h2 className="panel-title">{t('appearance')}</h2>
+      </div>
+
+      <div className="panel-content">
+        <p className="help-text">{t('appearance_description')}</p>
+
+        <div className="form-group">
+          <label htmlFor="language-select">{t('language_settings')}</label>
+          <select
+            id="language-select"
+            className="form-control"
+            value={config.appearance.language}
+            onChange={e =>
+              onConfigUpdate({
+                appearance: {
+                  ...config.appearance,
+                  language: e.target.value as AppConfig['appearance']['language'],
+                },
+              })
+            }
+          >
+            <option value="auto">{t('language_auto')}</option>
+            <option value="en">{t('language_en')}</option>
+            <option value="zh_CN">{t('language_zh_cn')}</option>
+            <option value="fr">{t('language_fr')}</option>
+            <option value="de">{t('language_de')}</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label>{t('theme_settings')}</label>
+          <div className="theme-options">
+            {[
+              { value: 'system', label: t('theme_system'), desc: t('theme_system_desc') },
+              { value: 'light', label: t('theme_light'), desc: t('theme_light_desc') },
+              { value: 'dark', label: t('theme_dark'), desc: t('theme_dark_desc') },
+            ].map(theme => (
+              <button
+                key={theme.value}
+                type="button"
+                className={`theme-option ${config.appearance.theme === theme.value ? 'selected' : ''}`}
+                onClick={() =>
+                  onConfigUpdate({
+                    appearance: {
+                      ...config.appearance,
+                      theme: theme.value as AppConfig['appearance']['theme'],
+                    },
+                  })
+                }
+              >
+                <span className="theme-label">{theme.label}</span>
+                <span className="theme-description">{theme.desc}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
+  const renderAdvancedConfig = () => (
+    <div className="content-panel">
+      <div className="panel-header">
+        <Settings className="panel-icon" />
+        <h2 className="panel-title">{t('advanced_settings')}</h2>
+      </div>
+
+      <div className="panel-content">
+        <div className="card">
+          <div className="card-header">{t('config_import_export_title')}</div>
+          <div className="card-body">
+            <ul>
+              <li>{t('config_export_info1')}</li>
+              <li>{t('config_export_info2')}</li>
+              <li>{t('config_export_info3')}</li>
+              <li>{t('config_export_info4')}</li>
+              <li>{t('config_export_info5')}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">{t('config_import_export_actions')}</label>
+          <div className="button-group">
+            <button className="button primary" onClick={onExportConfig} disabled={saving}>
+              <FileDown className="icon" />
+              <span>{t('export_config')}</span>
+            </button>
+            <label className="button primary">
+              <Upload className="icon" />
+              <span>{t('import_config')}</span>
+              <input
+                type="file"
+                accept=".json"
+                style={{ display: 'none' }}
+                onChange={onImportConfig}
+                disabled={saving}
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="card warning">
+          <div className="card-header">{t('config_danger_zone')}</div>
+          <div className="card-body">
+            <p className="warning-text">{t('config_reset_warning')}</p>
+            <div className="button-group">
+              <button className="button danger" onClick={onResetConfig} disabled={saving}>
+                <Undo2 className="icon" />
+                <span>{t('reset_settings')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
+  const renderContent = () => {
+    switch (activeSection) {
+      case 'notion':
+        return renderNotionConfig()
+      case 'obsidian':
+        return renderObsidianConfig()
+      case 'export':
+        return renderExportConfig()
+      case 'appearance':
+        return renderAppearanceConfig()
+      case 'advanced':
+        return renderAdvancedConfig()
+      default:
+        return renderExportConfig()
+    }
+  }
+
+  return (
+    <main className="content-area">
+      <div className="content-container">{renderContent()}</div>
+    </main>
+  )
+}

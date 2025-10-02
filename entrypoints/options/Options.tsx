@@ -1,140 +1,20 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import type { ChangeEvent } from 'react'
-import {
-  CheckCircle2,
-  FileDown,
-  FileInput,
-  FileOutput,
-  HelpCircle,
-  Loader2,
-  Monitor,
-  NotebookPen,
-  Vault,
-  RefreshCw,
-  Save,
-  Settings,
-  SlidersHorizontal,
-  Moon,
-  Sun,
-  Undo2,
-  XCircle,
-  Globe,
-} from 'lucide-react'
+import { Loader2, Save, Undo2 } from 'lucide-react'
 import type { AppConfig } from '../../src/types/config'
 import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
 import { NotionService } from '../../src/services/notion'
 import { notificationBoard } from '../../src/services/notification-board'
 import { DEFAULT_CONFIG } from '../../src/config/defaults'
-import {
-  NOTION_CONFIG_HELP,
-  EXPORT_CONFIG_HELP,
-  EXPORT_TARGETS,
-  EXPORT_FORMATS,
-} from '../../src/config/ui-constants'
-import { APP_VERSION } from '../../src/utils/version'
 import { applyThemePreference } from '../../src/utils/theme'
 import { useTranslation } from '../../src/i18n/react'
-import t from '../../src/i18n'
+import { initI18n } from '../../src/i18n'
 import { setStoredLanguage } from '../../src/i18n/language-manager'
+import Sidebar from './components/Sidebar'
+import ContentArea from './components/ContentArea'
 
 const ENCRYPTED_PLACEHOLDER = '***encrypted***'
-
-const LANGUAGE_CHOICES: Array<{
-  value: AppConfig['appearance']['language']
-  label: string
-  description: string
-  Icon: typeof Globe
-}> = [
-  {
-    value: 'auto',
-    get label() {
-      return t('language_auto')
-    },
-    get description() {
-      return t('language_auto_desc')
-    },
-    Icon: Globe,
-  },
-  {
-    value: 'en',
-    get label() {
-      return t('language_en')
-    },
-    get description() {
-      return t('language_en_desc')
-    },
-    Icon: Globe,
-  },
-  {
-    value: 'zh_CN',
-    get label() {
-      return t('language_zh_cn')
-    },
-    get description() {
-      return t('language_zh_cn_desc')
-    },
-    Icon: Globe,
-  },
-  {
-    value: 'fr',
-    get label() {
-      return t('language_fr')
-    },
-    get description() {
-      return t('language_fr_desc')
-    },
-    Icon: Globe,
-  },
-  {
-    value: 'de',
-    get label() {
-      return t('language_de')
-    },
-    get description() {
-      return t('language_de_desc')
-    },
-    Icon: Globe,
-  },
-]
-
-const THEME_CHOICES: Array<{
-  value: AppConfig['appearance']['theme']
-  label: string
-  description: string
-  Icon: typeof Monitor
-}> = [
-  {
-    value: 'system',
-    get label() {
-      return t('theme_system')
-    },
-    get description() {
-      return t('theme_system_desc')
-    },
-    Icon: Monitor,
-  },
-  {
-    value: 'light',
-    get label() {
-      return t('theme_light')
-    },
-    get description() {
-      return t('theme_light_desc')
-    },
-    Icon: Sun,
-  },
-  {
-    value: 'dark',
-    get label() {
-      return t('theme_dark')
-    },
-    get description() {
-      return t('theme_dark_desc')
-    },
-    Icon: Moon,
-  },
-]
 
 export default function Options() {
   const t = useTranslation()
@@ -142,10 +22,12 @@ export default function Options() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
-  const [activeTab, setActiveTab] = useState<'notion' | 'export'>('notion')
-  const [connectionStatus, setConnectionStatus] = useState<
-    'unknown' | 'connected' | 'disconnected'
-  >('unknown')
+  const [activeSection, setActiveSection] = useState<string>('export')
+  const [connectionStatus, setConnectionStatus] = useState({
+    notion: 'unknown' as 'unknown' | 'connected' | 'disconnected',
+    obsidian: 'unknown' as 'unknown' | 'connected' | 'disconnected',
+    siyuan: 'unknown' as 'unknown' | 'connected' | 'disconnected',
+  })
   const [hasRealToken, setHasRealToken] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -155,7 +37,15 @@ export default function Options() {
   }, [config.appearance.theme])
 
   useEffect(() => {
-    loadConfig()
+    // Initialize i18n first, then load config
+    initI18n()
+      .then(() => {
+        loadConfig()
+      })
+      .catch(error => {
+        console.error('Failed to initialize i18n:', error)
+        loadConfig() // Still load config even if i18n fails
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -165,6 +55,9 @@ export default function Options() {
       const savedConfig = await configStorage.getConfig()
       if (savedConfig) {
         setConfig(savedConfig)
+
+        // Sync language setting to language manager (silent mode to avoid page reload)
+        await setStoredLanguage(savedConfig.appearance.language, { silent: true })
       }
 
       const storedToken = await CryptoUtils.getApiToken()
@@ -192,6 +85,9 @@ export default function Options() {
       if (savedConfig?.notion.enabled) {
         // Use setTimeout to make it non-blocking
         setTimeout(() => checkConnection(), 100)
+      }
+      if (savedConfig?.obsidian.enabled) {
+        setConnectionStatus(prev => ({ ...prev, obsidian: 'connected' }))
       }
     } catch {
       notificationBoard.error(t('notification_settings_load_failed'))
@@ -245,7 +141,12 @@ export default function Options() {
       if (config.notion.enabled) {
         await checkConnection()
       } else {
-        setConnectionStatus('disconnected')
+        setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
+      }
+      if (config.obsidian.enabled) {
+        setConnectionStatus(prev => ({ ...prev, obsidian: 'connected' }))
+      } else {
+        setConnectionStatus(prev => ({ ...prev, obsidian: 'disconnected' }))
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
@@ -257,38 +158,50 @@ export default function Options() {
     }
   }
 
-  const testConnection = async () => {
-    if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
-      notificationBoard.error(t('notification_notion_config_incomplete'))
-      return
-    }
-
-    const testingNotice = notificationBoard.progress(t('notification_notion_testing'))
-    try {
-      setTesting(true)
-
-      const service = new NotionService()
-      await service.initialize({
-        apiToken: config.notion.apiToken,
-        databaseId: config.notion.databaseId,
-      })
-
-      const isConnected = await service.testConnection()
-      if (isConnected) {
-        setConnectionStatus('connected')
-        testingNotice.success(t('notification_notion_test_success'))
-      } else {
-        setConnectionStatus('disconnected')
-        testingNotice.error(t('notification_notion_test_failed'), { dismissible: true })
+  const testConnection = async (software: string) => {
+    if (software === 'notion') {
+      if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
+        notificationBoard.error(t('notification_notion_config_incomplete'))
+        return
       }
-    } catch (error) {
-      setConnectionStatus('disconnected')
-      const message = error instanceof Error ? error.message : 'Unknown error'
-      testingNotice.error(t('notification_connection_test_failed', [message]), {
-        dismissible: true,
-      })
-    } finally {
-      setTesting(false)
+
+      const testingNotice = notificationBoard.progress(t('notification_notion_testing'))
+      try {
+        setTesting(true)
+
+        const service = new NotionService()
+        await service.initialize({
+          apiToken: config.notion.apiToken,
+          databaseId: config.notion.databaseId,
+        })
+
+        const isConnected = await service.testConnection()
+        if (isConnected) {
+          setConnectionStatus(prev => ({ ...prev, notion: 'connected' }))
+          testingNotice.success(t('notification_notion_test_success'))
+        } else {
+          setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
+          testingNotice.error(t('notification_notion_test_failed'), { dismissible: true })
+        }
+      } catch (error) {
+        setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
+        const message = error instanceof Error ? error.message : 'Unknown error'
+        testingNotice.error(t('notification_connection_test_failed', [message]), {
+          dismissible: true,
+        })
+      } finally {
+        setTesting(false)
+      }
+    } else if (software === 'obsidian') {
+      // Obsidian uses URI scheme, so connection status is based on configuration
+      setConnectionStatus(prev => ({
+        ...prev,
+        obsidian: config.obsidian.enabled ? 'connected' : 'disconnected',
+      }))
+      notificationBoard.info(t('obsidian_connection_note'))
+    } else if (software === 'siyuan') {
+      // TODO: Implement SiYuan connection testing
+      notificationBoard.info(t('siyuan_connection_coming_soon'))
     }
   }
 
@@ -297,12 +210,15 @@ export default function Options() {
       const service = await NotionService.createFromStorage()
       if (service) {
         const isConnected = await service.testConnection()
-        setConnectionStatus(isConnected ? 'connected' : 'disconnected')
+        setConnectionStatus(prev => ({
+          ...prev,
+          notion: isConnected ? 'connected' : 'disconnected',
+        }))
       } else {
-        setConnectionStatus('disconnected')
+        setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
       }
     } catch {
-      setConnectionStatus('disconnected')
+      setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
     }
   }
 
@@ -318,7 +234,11 @@ export default function Options() {
       await CryptoUtils.clearApiToken()
       setConfig(DEFAULT_CONFIG)
       setHasRealToken(false)
-      setConnectionStatus('disconnected')
+      setConnectionStatus({
+        notion: 'disconnected',
+        obsidian: 'disconnected',
+        siyuan: 'disconnected',
+      })
       resetNotice.success(t('notification_settings_reset'))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
@@ -366,10 +286,6 @@ export default function Options() {
     }
   }
 
-  const triggerImportDialog = () => {
-    fileInputRef.current?.click()
-  }
-
   const handleImportConfig = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -390,11 +306,11 @@ export default function Options() {
       const importedConfig = await configStorage.importConfig(content)
       setConfig(importedConfig)
 
-      if (importedConfig.notion.enabled) {
-        setConnectionStatus('unknown')
-      } else {
-        setConnectionStatus('disconnected')
-      }
+      setConnectionStatus({
+        notion: importedConfig.notion.enabled ? 'unknown' : 'disconnected',
+        obsidian: importedConfig.obsidian.enabled ? 'connected' : 'disconnected',
+        siyuan: importedConfig.siyuan.enabled ? 'unknown' : 'disconnected',
+      })
 
       importingNotice.success(t('notification_config_imported'))
     } catch (error) {
@@ -405,29 +321,8 @@ export default function Options() {
     }
   }
 
-  // const updateConfig = (updates: Partial<AppConfig>) => {
-  //   setConfig(prev => ({ ...prev, ...updates }));
-  // };
-
-  const updateNotionConfig = (updates: Partial<AppConfig['notion']>) => {
-    setConfig(prev => ({
-      ...prev,
-      notion: { ...prev.notion, ...updates },
-    }))
-  }
-
-  const updateExportConfig = (updates: Partial<AppConfig['export']>) => {
-    setConfig(prev => ({
-      ...prev,
-      export: { ...prev.export, ...updates },
-    }))
-  }
-
-  const updateObsidianConfig = (updates: Partial<AppConfig['obsidian']>) => {
-    setConfig(prev => ({
-      ...prev,
-      obsidian: { ...prev.obsidian, ...updates },
-    }))
+  const updateConfig = (updates: Partial<AppConfig>) => {
+    setConfig(prev => ({ ...prev, ...updates }))
   }
 
   useEffect(() => {
@@ -441,29 +336,6 @@ export default function Options() {
       }))
     }
   }, [config.export.defaultTarget, config.export.defaultFormat, config.obsidian.strictMarkdown])
-
-  const obsidianPathPreview = useMemo(() => {
-    const vault = config.obsidian.vaultName?.trim()
-    const folder = config.obsidian.folderPath?.trim()
-    const folderSegment = folder && folder.length > 0 ? folder : t('obsidian_folder_root')
-    const noteTitle = t('obsidian_sample_note_title')
-    return t('obsidian_note_path_hint', [
-      `${folderSegment}/${noteTitle}.md`,
-      vault && vault.length > 0 ? vault : t('obsidian_vault_placeholder'),
-    ])
-  }, [config.obsidian.folderPath, config.obsidian.vaultName])
-
-  const updateAppearance = async (updates: Partial<AppConfig['appearance']>) => {
-    setConfig(prev => ({
-      ...prev,
-      appearance: { ...prev.appearance, ...updates },
-    }))
-
-    // If language is being updated, apply it immediately
-    if (updates.language) {
-      await setStoredLanguage(updates.language)
-    }
-  }
 
   if (loading) {
     return (
@@ -481,468 +353,63 @@ export default function Options() {
 
   return (
     <div className="container">
-      <header className="header">
-        <h1>
-          <NotebookPen className="icon" aria-hidden />
-          <span>{t('settings_title')}</span>
-        </h1>
-        <p>
-          <Settings className="icon" aria-hidden />
-          <span>{t('app_settings_subtitle')}</span>
-        </p>
-      </header>
+      <Sidebar
+        activeSection={activeSection}
+        onSectionChange={setActiveSection}
+        connectionStatus={connectionStatus}
+        config={config}
+      />
 
-      <section className="section theme-section">
-        <h2>
-          <SlidersHorizontal className="icon" aria-hidden />
-          <span>{t('appearance')}</span>
-        </h2>
-        <p className="help-text">{t('appearance_description')}</p>
+      <ContentArea
+        activeSection={activeSection}
+        config={config}
+        onConfigUpdate={updateConfig}
+        connectionStatus={connectionStatus}
+        onSaveConfig={saveConfig}
+        onResetConfig={resetConfig}
+        onTestConnection={testConnection}
+        onExportConfig={handleExportConfig}
+        onImportConfig={handleImportConfig}
+        testing={testing}
+        saving={saving}
+      />
 
-        {/* Language Selection */}
-        <div className="form-group">
-          <label htmlFor="language-select">
-            <Globe className="icon" aria-hidden style={{ marginRight: '8px' }} />
-            {t('language_settings')}
-          </label>
-          <select
-            id="language-select"
-            className="form-control"
-            value={config.appearance.language}
-            onChange={e =>
-              updateAppearance({ language: e.target.value as AppConfig['appearance']['language'] })
-            }
-          >
-            {LANGUAGE_CHOICES.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json"
+        style={{ display: 'none' }}
+        onChange={handleImportConfig}
+      />
 
-        {/* Theme Selection */}
-        <div className="theme-options">
-          {THEME_CHOICES.map(({ value, label, description, Icon }) => {
-            const isSelected = config.appearance.theme === value
-            return (
-              <button
-                key={value}
-                type="button"
-                className={`theme-option ${isSelected ? 'selected' : ''}`}
-                onClick={() => updateAppearance({ theme: value })}
-                aria-pressed={isSelected}
-              >
-                <Icon className="icon" aria-hidden />
-                <span className="theme-label">{label}</span>
-                <span className="theme-description">{description}</span>
-              </button>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* Tabs */}
-      <div className="tabs">
-        <button
-          className={`tab ${activeTab === 'notion' ? 'active' : ''}`}
-          onClick={() => setActiveTab('notion')}
-        >
-          <NotebookPen className="icon" aria-hidden />
-          <span>{t('notion_integration')}</span>
-        </button>
-        <button
-          className={`tab ${activeTab === 'export' ? 'active' : ''}`}
-          onClick={() => setActiveTab('export')}
-        >
-          <SlidersHorizontal className="icon" aria-hidden />
-          <span>{t('export_settings')}</span>
-        </button>
-      </div>
-
-      {/* Notion configuration */}
-      {activeTab === 'notion' && (
-        <div className="section">
-          <h2>
-            <NotebookPen className="icon" aria-hidden />
-            <span>{t('notion_integration_settings')}</span>
-            <span className={`status ${connectionStatus}`}>
-              {connectionStatus === 'connected' && (
-                <>
-                  <CheckCircle2 className="icon" aria-hidden />
-                  <span>{t('notion_connected')}</span>
-                </>
-              )}
-              {connectionStatus === 'disconnected' && (
-                <>
-                  <XCircle className="icon" aria-hidden />
-                  <span>{t('notion_disconnected')}</span>
-                </>
-              )}
-              {connectionStatus === 'unknown' && (
-                <>
-                  <HelpCircle className="icon" aria-hidden />
-                  <span>{t('notion_unknown')}</span>
-                </>
-              )}
+      {/* Global save button bar */}
+      <div className="global-save-bar">
+        <div className="save-status">
+          {config.version !== DEFAULT_CONFIG.version && (
+            <span className="version-info">
+              {t('config_version_info', [config.version, DEFAULT_CONFIG.version])}
             </span>
-          </h2>
-
-          <div className="form-group">
-            <div className="checkbox-group">
-              <input
-                type="checkbox"
-                id="notion-enabled"
-                checked={config.notion.enabled}
-                onChange={e => updateNotionConfig({ enabled: e.target.checked })}
-              />
-              <label htmlFor="notion-enabled">{t('notion_enable')}</label>
-            </div>
-            <p className="help-text">{t('notion_enable_description')}</p>
-          </div>
-
-          {config.notion.enabled && (
-            <>
-              <div className="form-group">
-                <label htmlFor="notion-api-token">{NOTION_CONFIG_HELP.apiToken.label}</label>
-                <p className="description">{NOTION_CONFIG_HELP.apiToken.description}</p>
-                <input
-                  type="password"
-                  id="notion-api-token"
-                  className="form-control"
-                  placeholder={NOTION_CONFIG_HELP.apiToken.placeholder}
-                  value={config.notion.apiToken}
-                  onChange={e => updateNotionConfig({ apiToken: e.target.value })}
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="notion-database-id">{NOTION_CONFIG_HELP.databaseId.label}</label>
-                <p className="description">{NOTION_CONFIG_HELP.databaseId.description}</p>
-                <input
-                  type="text"
-                  id="notion-database-id"
-                  className="form-control"
-                  placeholder={NOTION_CONFIG_HELP.databaseId.placeholder}
-                  value={config.notion.databaseId}
-                  onChange={e => updateNotionConfig({ databaseId: e.target.value })}
-                />
-              </div>
-
-              <div className="form-group">
-                <div className="button-group">
-                  <button
-                    className="button"
-                    onClick={testConnection}
-                    disabled={testing || !config.notion.apiToken || !config.notion.databaseId}
-                  >
-                    {testing ? (
-                      <>
-                        <Loader2 className="icon" aria-hidden />
-                        <span>{t('notion_testing')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="icon" aria-hidden />
-                        <span>{t('notion_test_connection')}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </>
           )}
-
-          <div className="card">
-            <div className="card-header">{t('notion_how_to_configure')}</div>
-            <div className="card-body">
-              <ol>
-                <li>{t('notion_setup_step1')}</li>
-                <li>{t('notion_setup_step2')}</li>
-                <li>{t('notion_setup_step3')}</li>
-                <li>{t('notion_setup_step4')}</li>
-                <li>{t('notion_setup_step5')}</li>
-                <li>{t('notion_setup_step6')}</li>
-              </ol>
-            </div>
-          </div>
         </div>
-      )}
-
-      {/* Export configuration */}
-      {activeTab === 'export' && (
-        <div className="section">
-          <h2>
-            <FileDown className="icon" aria-hidden />
-            <span>{t('export_settings')}</span>
-          </h2>
-
-          <div className="form-group">
-            <label htmlFor="default-format">{EXPORT_CONFIG_HELP.defaultFormat.label}</label>
-            <p className="description">{EXPORT_CONFIG_HELP.defaultFormat.description}</p>
-            <select
-              id="default-format"
-              className="form-control"
-              value={config.export.defaultFormat}
-              onChange={e =>
-                updateExportConfig({
-                  defaultFormat: e.target.value as AppConfig['export']['defaultFormat'],
-                })
-              }
-            >
-              {EXPORT_FORMATS.map(format => {
-                const shouldLockDefaultFormat =
-                  config.export.defaultTarget === 'obsidian' && config.obsidian.strictMarkdown
-                const disabled = shouldLockDefaultFormat && format.type !== 'markdown'
-                return (
-                  <option key={format.type} value={format.type} disabled={disabled}>
-                    {format.label} (.{format.extension})
-                  </option>
-                )
-              })}
-            </select>
-            {config.export.defaultTarget === 'obsidian' && config.obsidian.strictMarkdown && (
-              <p className="description">{t('obsidian_format_locked')}</p>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="default-target">{EXPORT_CONFIG_HELP.defaultTarget.label}</label>
-            <p className="description">{EXPORT_CONFIG_HELP.defaultTarget.description}</p>
-            <select
-              id="default-target"
-              className="form-control"
-              value={config.export.defaultTarget}
-              onChange={e => {
-                const nextTarget = e.target.value as AppConfig['export']['defaultTarget']
-                updateExportConfig({
-                  defaultTarget: nextTarget,
-                  ...(nextTarget === 'obsidian' ? { defaultFormat: 'markdown' } : {}),
-                })
-              }}
-            >
-              {EXPORT_TARGETS.map(target => (
-                <option key={target.type} value={target.type}>
-                  {target.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="default-scope">{EXPORT_CONFIG_HELP.defaultScope.label}</label>
-            <p className="description">{EXPORT_CONFIG_HELP.defaultScope.description}</p>
-            <select
-              id="default-scope"
-              className="form-control"
-              value={config.export.defaultScope ?? 'all'}
-              onChange={e =>
-                updateExportConfig({
-                  defaultScope: e.target.value as AppConfig['export']['defaultScope'],
-                })
-              }
-            >
-              <option value="all">{t('scope_all')}</option>
-              <option value="selected">{t('scope_selected')}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <div className="checkbox-group">
-              <input
-                type="checkbox"
-                id="include-metadata"
-                checked={config.export.includeMetadata}
-                onChange={e => updateExportConfig({ includeMetadata: e.target.checked })}
-              />
-              <label htmlFor="include-metadata">{EXPORT_CONFIG_HELP.includeMetadata.label}</label>
-            </div>
-            <p className="help-text">{EXPORT_CONFIG_HELP.includeMetadata.description}</p>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="filename-template">{EXPORT_CONFIG_HELP.fileNameTemplate.label}</label>
-            <p className="description">{EXPORT_CONFIG_HELP.fileNameTemplate.description}</p>
-            <input
-              type="text"
-              id="filename-template"
-              className="form-control"
-              placeholder={EXPORT_CONFIG_HELP.fileNameTemplate.placeholder}
-              value={config.export.fileNameTemplate}
-              onChange={e => updateExportConfig({ fileNameTemplate: e.target.value })}
-            />
-          </div>
-
-          <div className="card">
-            <div className="card-header">
-              <Vault className="icon" aria-hidden />
-              <span>{t('obsidian_settings')}</span>
-            </div>
-            <div className="card-body">
-              <p className="description">{t('obsidian_settings_description')}</p>
-
-              <div className="form-group">
-                <div className="checkbox-group">
-                  <input
-                    type="checkbox"
-                    id="obsidian-enabled"
-                    checked={config.obsidian.enabled}
-                    onChange={e => updateObsidianConfig({ enabled: e.target.checked })}
-                  />
-                  <label htmlFor="obsidian-enabled">{t('obsidian_enable')}</label>
-                </div>
-                <p className="help-text">{t('obsidian_enable_description')}</p>
-              </div>
-
-              {config.obsidian.enabled && (
-                <>
-                  <div className="form-group">
-                    <label htmlFor="obsidian-vault-name">{t('obsidian_vault_name_label')}</label>
-                    <p className="description">{t('obsidian_vault_name_description')}</p>
-                    <input
-                      type="text"
-                      id="obsidian-vault-name"
-                      className="form-control"
-                      value={config.obsidian.vaultName}
-                      onChange={e => updateObsidianConfig({ vaultName: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="obsidian-folder-path">{t('obsidian_vault_folder_label')}</label>
-                    <p className="description">{t('obsidian_vault_folder_description')}</p>
-                    <input
-                      type="text"
-                      id="obsidian-folder-path"
-                      className="form-control"
-                      value={config.obsidian.folderPath}
-                      onChange={e => updateObsidianConfig({ folderPath: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="form-group">
-                    <label htmlFor="obsidian-open-mode">{t('obsidian_open_mode_label')}</label>
-                    <p className="description">{t('obsidian_open_mode_description')}</p>
-                    <select
-                      id="obsidian-open-mode"
-                      className="form-control"
-                      value={config.obsidian.openMode}
-                      onChange={e =>
-                        updateObsidianConfig({
-                          openMode: e.target.value as AppConfig['obsidian']['openMode'],
-                        })
-                      }
-                    >
-                      <option value="note">{t('obsidian_open_mode_note')}</option>
-                      <option value="vault">{t('obsidian_open_mode_app')}</option>
-                      <option value="none">{t('obsidian_open_mode_none')}</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group checkbox-group">
-                    <input
-                      type="checkbox"
-                      id="obsidian-strict-markdown"
-                      checked={config.obsidian.strictMarkdown}
-                      onChange={e => updateObsidianConfig({ strictMarkdown: e.target.checked })}
-                    />
-                    <label htmlFor="obsidian-strict-markdown">
-                      {t('obsidian_enforce_markdown_label')}
-                    </label>
-                  </div>
-                  <p className="description">{t('obsidian_enforce_markdown_description')}</p>
-
-                  <div className="hint">
-                    <p>{obsidianPathPreview}</p>
-                    <p>{t('obsidian_target_hint')}</p>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-header">{t('filename_variables_title')}</div>
-            <div className="card-body">
-              <ul>
-                <li>
-                  <code>{'{{title}}'}</code> - {t('filename_var_title')}
-                </li>
-                <li>
-                  <code>{'{{date}}'}</code> - {t('filename_var_date')}
-                </li>
-                <li>
-                  <code>{'{{time}}'}</code> - {t('filename_var_time')}
-                </li>
-                <li>
-                  <code>{'{{timestamp}}'}</code> - {t('filename_var_timestamp')}
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-header">{t('config_import_export_title')}</div>
-            <div className="card-body">
-              <ul>
-                <li>{t('config_export_info1')}</li>
-                <li>{t('config_export_info2')}</li>
-                <li>{t('config_export_info3')}</li>
-                <li>{t('config_export_info4')}</li>
-                <li>{t('config_export_info5')}</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Save buttons */}
-      <div className="section">
         <div className="button-group">
-          <button className="button success" onClick={saveConfig} disabled={saving}>
+          <button className="button primary" onClick={saveConfig} disabled={saving}>
             {saving ? (
               <>
-                <Loader2 className="icon spin" aria-hidden />
+                <Loader2 className="icon spin" />
                 <span>{t('saving')}</span>
               </>
             ) : (
               <>
-                <Save className="icon" aria-hidden />
+                <Save className="icon" />
                 <span>{t('save_settings')}</span>
               </>
             )}
           </button>
-          <button className="button secondary" onClick={loadConfig} disabled={saving}>
-            <RefreshCw className="icon" aria-hidden />
-            <span>{t('reload')}</span>
-          </button>
-          <button className="button danger" onClick={resetConfig} disabled={saving}>
-            <Undo2 className="icon" aria-hidden />
+          <button className="button secondary" onClick={resetConfig} disabled={saving}>
+            <Undo2 className="icon" />
             <span>{t('reset_settings')}</span>
           </button>
         </div>
-
-        <div className="button-group" style={{ marginTop: '12px' }}>
-          <button className="button" onClick={handleExportConfig} disabled={saving}>
-            <FileOutput className="icon" aria-hidden />
-            <span>{t('export_config')}</span>
-          </button>
-          <button className="button" onClick={triggerImportDialog} disabled={saving}>
-            <FileInput className="icon" aria-hidden />
-            <span>{t('import_config')}</span>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            style={{ display: 'none' }}
-            onChange={handleImportConfig}
-          />
-        </div>
-      </div>
-
-      <div className="version-info">
-        <p>{t('version_info', [APP_VERSION])}</p>
       </div>
     </div>
   )
