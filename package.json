@@ -2,7 +2,7 @@
   "name": "chat2note",
   "description": "将 ChatGPT 对话导出为 Markdown 文件的浏览器扩展",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -19,6 +19,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
+    "i18n:check": "tsx scripts/check-i18n.ts",
+    "i18n:translate": "tsx scripts/translate-i18n.ts",
     "postinstall": "wxt prepare",
     "prepare": "husky"
   },
@@ -42,6 +44,7 @@
     "@eslint/js": "^9.36.0",
     "@types/chrome": "^0.1.12",
     "@types/crypto-js": "^4.2.2",
+    "@types/node": "^22.10.5",
     "@types/react": "^19.1.12",
     "@types/react-dom": "^19.1.9",
     "@typescript-eslint/eslint-plugin": "^8.44.1",
@@ -55,6 +58,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.1",
     "prettier": "^3.6.2",
+    "tsx": "^4.19.2",
     "typescript": "^5.9.2",
     "wxt": "^0.20.6"
   }

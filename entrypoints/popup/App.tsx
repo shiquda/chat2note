@@ -27,7 +27,7 @@ import './App.css'
 const SUPPORTED_HOST_SNIPPETS = ['chat.openai.com', 'chatgpt.com', 'claude.ai', 'chat.deepseek.com']
 
 function App() {
-  const translate = useTranslation()
+  const t = useTranslation()
   const [isActiveTab, setIsActiveTab] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportOptions, setExportOptions] = useState<ExportOptions>({
@@ -105,12 +105,12 @@ function App() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
 
     if (!tab?.id) {
-      notificationBoard.error(translate('error_no_active_tab'))
+      notificationBoard.error(t('error_no_active_tab'))
       return
     }
 
     setExporting(true)
-    const progressNotice = notificationBoard.progress(translate('notification_exporting'))
+    const progressNotice = notificationBoard.progress(t('notification_exporting'))
 
     try {
       const response = await chrome.tabs.sendMessage(tab.id, {
@@ -127,12 +127,11 @@ function App() {
             (f: (typeof EXPORT_FORMATS)[number]) => f.type === exportOptions.format
           )?.label ?? exportOptions.format
         const message =
-          response.result?.message ??
-          translate('notification_export_success', [targetLabel, formatLabel])
+          response.result?.message ?? t('notification_export_success', [targetLabel, formatLabel])
         const linkOptions = response.result?.pageUrl
           ? {
               link: {
-                label: translate('notification_view_in_notion'),
+                label: t('notification_view_in_notion'),
                 href: response.result.pageUrl,
               },
             }
@@ -140,13 +139,13 @@ function App() {
         setExporting(false)
         progressNotice.success(message, linkOptions)
       } else {
-        const errorMessage = response?.result?.error ?? translate('notification_export_failed')
+        const errorMessage = response?.result?.error ?? t('notification_export_failed')
         progressNotice.error(errorMessage, { dismissible: true })
       }
     } catch (error) {
       console.error('Error exporting:', error)
       const message = error instanceof Error ? error.message : 'Unknown error'
-      progressNotice.error(translate('notification_export_failed') + ': ' + message, {
+      progressNotice.error(t('notification_export_failed') + ': ' + message, {
         dismissible: true,
       })
     } finally {
@@ -169,21 +168,21 @@ function App() {
   return (
     <div className="app">
       <div className="header">
-        <h1>{translate('app_name')}</h1>
-        <p className="subtitle">{translate('app_subtitle')}</p>
+        <h1>{t('app_name')}</h1>
+        <p className="subtitle">{t('app_subtitle')}</p>
       </div>
 
       <div className="content">
         {!isActiveTab ? (
           <div className="error">
-            <p>{translate('error_not_supported_page')}</p>
+            <p>{t('error_not_supported_page')}</p>
           </div>
         ) : (
           <div className="export-section">
             {/* Export options */}
             <div className="export-options">
               <div className="option-group">
-                <label>{translate('export_destination')}</label>
+                <label>{t('export_destination')}</label>
                 <select
                   value={exportOptions.target}
                   onChange={e =>
@@ -200,7 +199,7 @@ function App() {
               </div>
 
               <div className="option-group">
-                <label>{translate('file_format')}</label>
+                <label>{t('file_format')}</label>
                 <select
                   value={exportOptions.format}
                   onChange={e =>
@@ -217,7 +216,7 @@ function App() {
               </div>
 
               <div className="option-group">
-                <label>{translate('export_scope')}</label>
+                <label>{t('export_scope')}</label>
                 <select
                   value={exportOptions.scope ?? 'all'}
                   onChange={e =>
@@ -225,15 +224,13 @@ function App() {
                   }
                   disabled={exporting}
                 >
-                  <option value="all">{translate('scope_all')}</option>
-                  <option value="selected">{translate('scope_selected')}</option>
+                  <option value="all">{t('scope_all')}</option>
+                  <option value="selected">{t('scope_selected')}</option>
                 </select>
               </div>
 
               <button className="advanced-toggle" onClick={() => setShowAdvanced(!showAdvanced)}>
-                {showAdvanced
-                  ? translate('advanced_options_hide')
-                  : translate('advanced_options_show')}
+                {showAdvanced ? t('advanced_options_hide') : t('advanced_options_show')}
               </button>
             </div>
 
@@ -248,7 +245,7 @@ function App() {
                     onChange={e => updateExportOption('includeMetadata', e.target.checked)}
                     disabled={exporting}
                   />
-                  <label htmlFor="include-metadata">{translate('include_metadata')}</label>
+                  <label htmlFor="include-metadata">{t('include_metadata')}</label>
                 </div>
               </div>
             )}
@@ -258,12 +255,12 @@ function App() {
               {exporting ? (
                 <>
                   <Loader2 className="icon spin" aria-hidden />
-                  <span>{translate('exporting')}</span>
+                  <span>{t('exporting')}</span>
                 </>
               ) : (
                 <>
                   <Share className="icon" aria-hidden />
-                  <span>{translate('export_button')}</span>
+                  <span>{t('export_button')}</span>
                   {isNotionAvailable && (
                     <NotepadText className="icon" aria-hidden aria-label="Notion" />
                   )}
@@ -276,11 +273,11 @@ function App() {
               <div className="notion-hint">
                 <p>
                   <Info className="icon" aria-hidden />
-                  <span>{translate('notion_hint')}</span>
+                  <span>{t('notion_hint')}</span>
                 </p>
                 <button onClick={openOptions} className="settings-button">
                   <Settings className="icon" aria-hidden />
-                  <span>{translate('open_settings')}</span>
+                  <span>{t('open_settings')}</span>
                 </button>
               </div>
             )}
@@ -289,32 +286,32 @@ function App() {
 
         {/* How-to guide */}
         <div className="info">
-          <h3>{translate('how_to_use')}</h3>
+          <h3>{t('how_to_use')}</h3>
           <ol>
-            <li>{translate('how_to_step1')}</li>
-            <li>{translate('how_to_step2')}</li>
-            <li>{translate('how_to_step3')}</li>
-            <li>{translate('how_to_step4')}</li>
+            <li>{t('how_to_step1')}</li>
+            <li>{t('how_to_step2')}</li>
+            <li>{t('how_to_step3')}</li>
+            <li>{t('how_to_step4')}</li>
           </ol>
 
           <div className="feature-list">
-            <h4>{translate('available_features')}</h4>
+            <h4>{t('available_features')}</h4>
             <ul>
               <li>
                 <FileDown className="icon" aria-hidden />
-                <span>{translate('feature_local_download')}</span>
+                <span>{t('feature_local_download')}</span>
               </li>
               <li>
                 <NotepadText className="icon" aria-hidden />
-                <span>{translate('feature_notion_integration')}</span>
+                <span>{t('feature_notion_integration')}</span>
               </li>
               <li>
                 <ClipboardList className="icon" aria-hidden />
-                <span>{translate('feature_clipboard')}</span>
+                <span>{t('feature_clipboard')}</span>
               </li>
               <li>
                 <FileText className="icon" aria-hidden />
-                <span>{translate('feature_multiple_formats')}</span>
+                <span>{t('feature_multiple_formats')}</span>
               </li>
             </ul>
           </div>
@@ -324,7 +321,7 @@ function App() {
         <div className="settings-section">
           <button onClick={openOptions} className="settings-button">
             <Settings className="icon" aria-hidden />
-            <span>{translate('open_settings')}</span>
+            <span>{t('open_settings')}</span>
           </button>
         </div>
       </div>

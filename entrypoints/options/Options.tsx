@@ -116,7 +116,7 @@ const THEME_CHOICES: Array<{
 ]
 
 export default function Options() {
-  const translate = useTranslation()
+  const t = useTranslation()
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -172,20 +172,20 @@ export default function Options() {
         await checkConnection()
       }
     } catch {
-      notificationBoard.error(translate('notification_settings_load_failed'))
+      notificationBoard.error(t('notification_settings_load_failed'))
     } finally {
       setLoading(false)
     }
   }
 
   const saveConfig = async () => {
-    const savingNotice = notificationBoard.progress(translate('notification_saving'))
+    const savingNotice = notificationBoard.progress(t('notification_saving'))
     try {
       setSaving(true)
 
       const validation = await configStorage.validateConfig(config)
       if (!validation.isValid) {
-        const message = translate('notification_validation_failed', [validation.errors.join(', ')])
+        const message = t('notification_validation_failed', [validation.errors.join(', ')])
         savingNotice.error(message, { dismissible: true })
         return
       }
@@ -218,7 +218,7 @@ export default function Options() {
       }
 
       await configStorage.saveConfig(configToSave)
-      savingNotice.success(translate('notification_settings_saved'))
+      savingNotice.success(t('notification_settings_saved'))
 
       if (config.notion.enabled) {
         await checkConnection()
@@ -227,7 +227,7 @@ export default function Options() {
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      savingNotice.error(translate('notification_settings_save_failed', [message]), {
+      savingNotice.error(t('notification_settings_save_failed', [message]), {
         dismissible: true,
       })
     } finally {
@@ -237,11 +237,11 @@ export default function Options() {
 
   const testConnection = async () => {
     if (!config.notion.enabled || !config.notion.apiToken || !config.notion.databaseId) {
-      notificationBoard.error(translate('notification_notion_config_incomplete'))
+      notificationBoard.error(t('notification_notion_config_incomplete'))
       return
     }
 
-    const testingNotice = notificationBoard.progress(translate('notification_notion_testing'))
+    const testingNotice = notificationBoard.progress(t('notification_notion_testing'))
     try {
       setTesting(true)
 
@@ -254,15 +254,15 @@ export default function Options() {
       const isConnected = await service.testConnection()
       if (isConnected) {
         setConnectionStatus('connected')
-        testingNotice.success(translate('notification_notion_test_success'))
+        testingNotice.success(t('notification_notion_test_success'))
       } else {
         setConnectionStatus('disconnected')
-        testingNotice.error(translate('notification_notion_test_failed'), { dismissible: true })
+        testingNotice.error(t('notification_notion_test_failed'), { dismissible: true })
       }
     } catch (error) {
       setConnectionStatus('disconnected')
       const message = error instanceof Error ? error.message : 'Unknown error'
-      testingNotice.error(translate('notification_connection_test_failed', [message]), {
+      testingNotice.error(t('notification_connection_test_failed', [message]), {
         dismissible: true,
       })
     } finally {
@@ -285,30 +285,30 @@ export default function Options() {
   }
 
   const resetConfig = async () => {
-    const confirmed = confirm(translate('confirm_reset_settings'))
+    const confirmed = confirm(t('confirm_reset_settings'))
     if (!confirmed) {
       return
     }
 
-    const resetNotice = notificationBoard.progress(translate('notification_resetting'))
+    const resetNotice = notificationBoard.progress(t('notification_resetting'))
     try {
       await configStorage.resetConfig()
       await CryptoUtils.clearApiToken()
       setConfig(DEFAULT_CONFIG)
       setHasRealToken(false)
       setConnectionStatus('disconnected')
-      resetNotice.success(translate('notification_settings_reset'))
+      resetNotice.success(t('notification_settings_reset'))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      resetNotice.error(translate('notification_reset_failed', [message]), { dismissible: true })
+      resetNotice.error(t('notification_reset_failed', [message]), { dismissible: true })
     }
   }
 
   const handleExportConfig = async () => {
     // 询问用户是否包含敏感信息
-    const includeSensitive = confirm(translate('confirm_export_sensitive'))
+    const includeSensitive = confirm(t('confirm_export_sensitive'))
 
-    const exportingNotice = notificationBoard.progress(translate('notification_exporting_config'))
+    const exportingNotice = notificationBoard.progress(t('notification_exporting_config'))
 
     try {
       const serialized = (await configStorage.exportConfig({
@@ -333,12 +333,12 @@ export default function Options() {
       window.setTimeout(() => URL.revokeObjectURL(url), 0)
 
       const sensitiveInfo = includeSensitive
-        ? translate('config_export_with_sensitive')
-        : translate('config_export_without_sensitive')
-      exportingNotice.success(translate('notification_config_exported', [sensitiveInfo, fileName]))
+        ? t('config_export_with_sensitive')
+        : t('config_export_without_sensitive')
+      exportingNotice.success(t('notification_config_exported', [sensitiveInfo, fileName]))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      exportingNotice.error(translate('notification_export_config_failed', [message]), {
+      exportingNotice.error(t('notification_export_config_failed', [message]), {
         dismissible: true,
       })
     }
@@ -356,12 +356,12 @@ export default function Options() {
       return
     }
 
-    const confirmed = confirm(translate('confirm_import_config'))
+    const confirmed = confirm(t('confirm_import_config'))
     if (!confirmed) {
       return
     }
 
-    const importingNotice = notificationBoard.progress(translate('notification_importing_config'))
+    const importingNotice = notificationBoard.progress(t('notification_importing_config'))
 
     try {
       const content = await file.text()
@@ -374,10 +374,10 @@ export default function Options() {
         setConnectionStatus('disconnected')
       }
 
-      importingNotice.success(translate('notification_config_imported'))
+      importingNotice.success(t('notification_config_imported'))
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
-      importingNotice.error(translate('notification_import_config_failed', [message]), {
+      importingNotice.error(t('notification_import_config_failed', [message]), {
         dismissible: true,
       })
     }
@@ -421,7 +421,7 @@ export default function Options() {
             className="loading"
             style={{ width: '32px', height: '32px', margin: '0 auto' }}
           ></div>
-          <p>{translate('loading')}</p>
+          <p>{t('loading')}</p>
         </div>
       </div>
     )
@@ -432,26 +432,26 @@ export default function Options() {
       <header className="header">
         <h1>
           <NotebookPen className="icon" aria-hidden />
-          <span>{translate('settings_title')}</span>
+          <span>{t('settings_title')}</span>
         </h1>
         <p>
           <Settings className="icon" aria-hidden />
-          <span>{translate('app_settings_subtitle')}</span>
+          <span>{t('app_settings_subtitle')}</span>
         </p>
       </header>
 
       <section className="section theme-section">
         <h2>
           <SlidersHorizontal className="icon" aria-hidden />
-          <span>{translate('appearance')}</span>
+          <span>{t('appearance')}</span>
         </h2>
-        <p className="help-text">{translate('appearance_description')}</p>
+        <p className="help-text">{t('appearance_description')}</p>
 
         {/* Language Selection */}
         <div className="form-group">
           <label htmlFor="language-select">
             <Globe className="icon" aria-hidden style={{ marginRight: '8px' }} />
-            {translate('language_settings')}
+            {t('language_settings')}
           </label>
           <select
             id="language-select"
@@ -497,14 +497,14 @@ export default function Options() {
           onClick={() => setActiveTab('notion')}
         >
           <NotebookPen className="icon" aria-hidden />
-          <span>{translate('notion_integration')}</span>
+          <span>{t('notion_integration')}</span>
         </button>
         <button
           className={`tab ${activeTab === 'export' ? 'active' : ''}`}
           onClick={() => setActiveTab('export')}
         >
           <SlidersHorizontal className="icon" aria-hidden />
-          <span>{translate('export_settings')}</span>
+          <span>{t('export_settings')}</span>
         </button>
       </div>
 
@@ -513,24 +513,24 @@ export default function Options() {
         <div className="section">
           <h2>
             <NotebookPen className="icon" aria-hidden />
-            <span>{translate('notion_integration_settings')}</span>
+            <span>{t('notion_integration_settings')}</span>
             <span className={`status ${connectionStatus}`}>
               {connectionStatus === 'connected' && (
                 <>
                   <CheckCircle2 className="icon" aria-hidden />
-                  <span>{translate('notion_connected')}</span>
+                  <span>{t('notion_connected')}</span>
                 </>
               )}
               {connectionStatus === 'disconnected' && (
                 <>
                   <XCircle className="icon" aria-hidden />
-                  <span>{translate('notion_disconnected')}</span>
+                  <span>{t('notion_disconnected')}</span>
                 </>
               )}
               {connectionStatus === 'unknown' && (
                 <>
                   <HelpCircle className="icon" aria-hidden />
-                  <span>{translate('notion_unknown')}</span>
+                  <span>{t('notion_unknown')}</span>
                 </>
               )}
             </span>
@@ -544,9 +544,9 @@ export default function Options() {
                 checked={config.notion.enabled}
                 onChange={e => updateNotionConfig({ enabled: e.target.checked })}
               />
-              <label htmlFor="notion-enabled">{translate('notion_enable')}</label>
+              <label htmlFor="notion-enabled">{t('notion_enable')}</label>
             </div>
-            <p className="help-text">{translate('notion_enable_description')}</p>
+            <p className="help-text">{t('notion_enable_description')}</p>
           </div>
 
           {config.notion.enabled && (
@@ -587,12 +587,12 @@ export default function Options() {
                     {testing ? (
                       <>
                         <Loader2 className="icon" aria-hidden />
-                        <span>{translate('notion_testing')}</span>
+                        <span>{t('notion_testing')}</span>
                       </>
                     ) : (
                       <>
                         <CheckCircle2 className="icon" aria-hidden />
-                        <span>{translate('notion_test_connection')}</span>
+                        <span>{t('notion_test_connection')}</span>
                       </>
                     )}
                   </button>
@@ -602,15 +602,15 @@ export default function Options() {
           )}
 
           <div className="card">
-            <div className="card-header">{translate('notion_how_to_configure')}</div>
+            <div className="card-header">{t('notion_how_to_configure')}</div>
             <div className="card-body">
               <ol>
-                <li>{translate('notion_setup_step1')}</li>
-                <li>{translate('notion_setup_step2')}</li>
-                <li>{translate('notion_setup_step3')}</li>
-                <li>{translate('notion_setup_step4')}</li>
-                <li>{translate('notion_setup_step5')}</li>
-                <li>{translate('notion_setup_step6')}</li>
+                <li>{t('notion_setup_step1')}</li>
+                <li>{t('notion_setup_step2')}</li>
+                <li>{t('notion_setup_step3')}</li>
+                <li>{t('notion_setup_step4')}</li>
+                <li>{t('notion_setup_step5')}</li>
+                <li>{t('notion_setup_step6')}</li>
               </ol>
             </div>
           </div>
@@ -622,7 +622,7 @@ export default function Options() {
         <div className="section">
           <h2>
             <FileDown className="icon" aria-hidden />
-            <span>{translate('export_settings')}</span>
+            <span>{t('export_settings')}</span>
           </h2>
 
           <div className="form-group">
@@ -632,7 +632,11 @@ export default function Options() {
               id="default-format"
               className="form-control"
               value={config.export.defaultFormat}
-              onChange={e => updateExportConfig({ defaultFormat: e.target.value as any })}
+              onChange={e =>
+                updateExportConfig({
+                  defaultFormat: e.target.value as AppConfig['export']['defaultFormat'],
+                })
+              }
             >
               {EXPORT_FORMATS.map(format => (
                 <option key={format.type} value={format.type}>
@@ -649,7 +653,11 @@ export default function Options() {
               id="default-target"
               className="form-control"
               value={config.export.defaultTarget}
-              onChange={e => updateExportConfig({ defaultTarget: e.target.value as any })}
+              onChange={e =>
+                updateExportConfig({
+                  defaultTarget: e.target.value as AppConfig['export']['defaultTarget'],
+                })
+              }
             >
               {EXPORT_TARGETS.map(target => (
                 <option key={target.type} value={target.type}>
@@ -672,8 +680,8 @@ export default function Options() {
                 })
               }
             >
-              <option value="all">Entire conversation</option>
-              <option value="selected">Only selected messages</option>
+              <option value="all">{t('scope_all')}</option>
+              <option value="selected">{t('scope_selected')}</option>
             </select>
           </div>
 
@@ -704,34 +712,34 @@ export default function Options() {
           </div>
 
           <div className="card">
-            <div className="card-header">{translate('filename_variables_title')}</div>
+            <div className="card-header">{t('filename_variables_title')}</div>
             <div className="card-body">
               <ul>
                 <li>
-                  <code>{'{{title}}'}</code> - {translate('filename_var_title')}
+                  <code>{'{{title}}'}</code> - {t('filename_var_title')}
                 </li>
                 <li>
-                  <code>{'{{date}}'}</code> - {translate('filename_var_date')}
+                  <code>{'{{date}}'}</code> - {t('filename_var_date')}
                 </li>
                 <li>
-                  <code>{'{{time}}'}</code> - {translate('filename_var_time')}
+                  <code>{'{{time}}'}</code> - {t('filename_var_time')}
                 </li>
                 <li>
-                  <code>{'{{timestamp}}'}</code> - {translate('filename_var_timestamp')}
+                  <code>{'{{timestamp}}'}</code> - {t('filename_var_timestamp')}
                 </li>
               </ul>
             </div>
           </div>
 
           <div className="card">
-            <div className="card-header">{translate('config_import_export_title')}</div>
+            <div className="card-header">{t('config_import_export_title')}</div>
             <div className="card-body">
               <ul>
-                <li>{translate('config_export_info1')}</li>
-                <li>{translate('config_export_info2')}</li>
-                <li>{translate('config_export_info3')}</li>
-                <li>{translate('config_export_info4')}</li>
-                <li>{translate('config_export_info5')}</li>
+                <li>{t('config_export_info1')}</li>
+                <li>{t('config_export_info2')}</li>
+                <li>{t('config_export_info3')}</li>
+                <li>{t('config_export_info4')}</li>
+                <li>{t('config_export_info5')}</li>
               </ul>
             </div>
           </div>
@@ -745,33 +753,33 @@ export default function Options() {
             {saving ? (
               <>
                 <Loader2 className="icon spin" aria-hidden />
-                <span>{translate('saving')}</span>
+                <span>{t('saving')}</span>
               </>
             ) : (
               <>
                 <Save className="icon" aria-hidden />
-                <span>{translate('save_settings')}</span>
+                <span>{t('save_settings')}</span>
               </>
             )}
           </button>
           <button className="button secondary" onClick={loadConfig} disabled={saving}>
             <RefreshCw className="icon" aria-hidden />
-            <span>{translate('reload')}</span>
+            <span>{t('reload')}</span>
           </button>
           <button className="button danger" onClick={resetConfig} disabled={saving}>
             <Undo2 className="icon" aria-hidden />
-            <span>{translate('reset_settings')}</span>
+            <span>{t('reset_settings')}</span>
           </button>
         </div>
 
         <div className="button-group" style={{ marginTop: '12px' }}>
           <button className="button" onClick={handleExportConfig} disabled={saving}>
             <FileOutput className="icon" aria-hidden />
-            <span>{translate('export_config')}</span>
+            <span>{t('export_config')}</span>
           </button>
           <button className="button" onClick={triggerImportDialog} disabled={saving}>
             <FileInput className="icon" aria-hidden />
-            <span>{translate('import_config')}</span>
+            <span>{t('import_config')}</span>
           </button>
           <input
             ref={fileInputRef}
@@ -784,7 +792,7 @@ export default function Options() {
       </div>
 
       <div className="version-info">
-        <p>{translate('version_info', [APP_VERSION])}</p>
+        <p>{t('version_info', [APP_VERSION])}</p>
       </div>
     </div>
   )
