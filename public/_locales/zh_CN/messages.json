@@ -16,7 +16,7 @@
     "description": "主导出按钮文本"
   },
   "aria_export_to": {
-    "message": "导出到 $TARGET$",
+    "message": "导出到 $1$",
     "description": "导出目标按钮的无障碍标签",
     "placeholders": {
       "target": {
@@ -136,7 +136,7 @@
     "description": "导出失败错误通知"
   },
   "notification_export_obsidian_success": {
-    "message": "已发送到 Obsidian：$PATH$",
+    "message": "已发送到 Obsidian：$1$",
     "description": "导出到 Obsidian 成功时的提示",
     "placeholders": {
       "path": {
@@ -258,7 +258,7 @@
     "description": "严格 Markdown 切换说明"
   },
   "obsidian_note_path_hint": {
-    "message": "笔记将保存为 $PATH$（位于“$VAULT$”）。",
+    "message": "笔记将保存为 $1$（位于“$2$”）。",
     "description": "Obsidian 笔记路径提示",
     "placeholders": {
       "path": {
@@ -572,7 +572,7 @@
     "description": "加载设置失败通知"
   },
   "notification_settings_save_failed": {
-    "message": "设置保存失败: $ERROR$",
+    "message": "设置保存失败: $1$",
     "description": "保存设置失败通知",
     "placeholders": {
       "error": {
@@ -582,7 +582,7 @@
     }
   },
   "notification_validation_failed": {
-    "message": "配置验证失败: $ERRORS$",
+    "message": "配置验证失败: $1$",
     "description": "验证失败通知",
     "placeholders": {
       "errors": {
@@ -608,7 +608,7 @@
     "description": "Notion测试失败通知"
   },
   "notification_connection_test_failed": {
-    "message": "连接测试失败: $ERROR$",
+    "message": "连接测试失败: $1$",
     "description": "连接测试失败通知",
     "placeholders": {
       "error": {
@@ -630,7 +630,7 @@
     "description": "设置重置通知"
   },
   "notification_reset_failed": {
-    "message": "设置重置失败: $ERROR$",
+    "message": "设置重置失败: $1$",
     "description": "重置失败通知",
     "placeholders": {
       "error": {
@@ -640,7 +640,7 @@
     }
   },
   "confirm_export_sensitive": {
-    "message": "是否在导出中包含敏感信息(如 Notion API tokens)?\\n\\n警告:包含敏感信息意味着导出的文件将包含您的 API tokens。\\n   仅当您信任文件存储位置和访问者时才选择此项。\\n\\n点击确定以包含敏感信息,或点击取消以不包含敏感信息导出。",
+    "message": "是否在导出中包含敏感信息(如 Notion API tokens)?\n\n警告:包含敏感信息意味着导出的文件将包含您的 API tokens。\n   仅当您信任文件存储位置和访问者时才选择此项。\n\n点击确定以包含敏感信息,或点击取消以不包含敏感信息导出。",
     "description": "确认导出敏感数据"
   },
   "notification_exporting_config": {
@@ -648,7 +648,7 @@
     "description": "导出配置通知"
   },
   "notification_config_exported": {
-    "message": "配置已$SENSITIVITY$导出为 $FILENAME$",
+    "message": "配置已$1$导出为 $2$",
     "description": "配置导出完成通知",
     "placeholders": {
       "sensitivity": {
@@ -670,7 +670,7 @@
     "description": "配置导出不包含敏感数据"
   },
   "notification_export_config_failed": {
-    "message": "配置导出失败: $ERROR$",
+    "message": "配置导出失败: $1$",
     "description": "导出配置失败通知",
     "placeholders": {
       "error": {
@@ -680,7 +680,7 @@
     }
   },
   "confirm_import_config": {
-    "message": "导入配置文件将覆盖您当前的所有设置。是否继续?\\n\\n注意:如果文件包含敏感信息(API tokens),它们将被安全加密。\\n如果文件不包含敏感信息,任何现有的tokens将被清除。",
+    "message": "导入配置文件将覆盖您当前的所有设置。是否继续?\n\n注意:如果文件包含敏感信息(API tokens),它们将被安全加密。\n如果文件不包含敏感信息,任何现有的tokens将被清除。",
     "description": "确认导入配置"
   },
   "notification_importing_config": {
@@ -692,7 +692,7 @@
     "description": "配置导入完成通知"
   },
   "notification_import_config_failed": {
-    "message": "配置导入失败: $ERROR$",
+    "message": "配置导入失败: $1$",
     "description": "导入配置失败通知",
     "placeholders": {
       "error": {
@@ -720,7 +720,7 @@
     }
   },
   "error_no_conversation": {
-    "message": "$SITE$ 页面没有检测到对话",
+    "message": "$1$ 页面没有检测到对话",
     "placeholders": {
       "site": {
         "content": "\\$1",
@@ -729,7 +729,7 @@
     }
   },
   "error_extract_conversation": {
-    "message": "提取对话失败：$ERROR$",
+    "message": "提取对话失败：$1$",
     "placeholders": {
       "error": {
         "content": "\\$1",
@@ -753,7 +753,7 @@
     "message": "对话导出成功"
   },
   "notification_export_failed_with_reason": {
-    "message": "导出失败：$REASON$",
+    "message": "导出失败：$1$",
     "placeholders": {
       "reason": {
         "content": "\\$1",
@@ -905,5 +905,113 @@
   },
   "error_missing_storage_permission_review_settings": {
     "message": "缺少存储权限。请检查扩展设置。"
+  },
+  "theme_settings": {
+    "message": "主题",
+    "description": "Theme settings label"
+  },
+  "advanced_settings": {
+    "message": "高级设置",
+    "description": "Advanced settings page title"
+  },
+  "siyuan_settings": {
+    "message": "思源笔记集成",
+    "description": "SiYuan settings section title"
+  },
+  "general_settings_section": {
+    "message": "通用设置",
+    "description": "Section title for general settings"
+  },
+  "advanced_settings_section": {
+    "message": "高级设置",
+    "description": "Section title for advanced settings"
+  },
+  "siyuan_enable": {
+    "message": "启用思源笔记集成",
+    "description": "Toggle for enabling SiYuan"
+  },
+  "siyuan_api_url": {
+    "message": "思源 API URL",
+    "description": "SiYuan API URL field label"
+  },
+  "obsidian_connection_note": {
+    "message": "Obsidian 使用 URI 方案进行集成。连接状态反映配置完成情况。",
+    "description": "Note about Obsidian connection"
+  },
+  "notebook_software_section": {
+    "message": "笔记软件",
+    "description": "Section title for notebook software configurations"
+  },
+  "siyuan_connection_coming_soon": {
+    "message": "思源集成即将推出！",
+    "description": "Coming soon message for SiYuan"
+  },
+  "siyuan_open_after_create_description": {
+    "message": "在思源中自动打开创建的文档",
+    "description": "Description for open after creation toggle"
+  },
+  "siyuan_test_connection": {
+    "message": "测试连接",
+    "description": "Test connection button for SiYuan"
+  },
+  "siyuan_open_after_create": {
+    "message": "创建后打开",
+    "description": "Toggle for opening document after creation"
+  },
+  "siyuan_api_token": {
+    "message": "思源 API 令牌",
+    "description": "SiYuan API token field label"
+  },
+  "siyuan_folder_path": {
+    "message": "文件夹路径",
+    "description": "SiYuan folder path field label"
+  },
+  "siyuan_api_token_description": {
+    "message": "用于访问思源笔记 API 的令牌",
+    "description": "SiYuan API token description"
+  },
+  "siyuan_notebook_id": {
+    "message": "笔记本 ID",
+    "description": "SiYuan notebook ID field label"
+  },
+  "siyuan_notebook_id_description": {
+    "message": "思源笔记中目标笔记本的ID",
+    "description": "SiYuan notebook ID description"
+  },
+  "siyuan_api_url_description": {
+    "message": "您的思源笔记实例的 API 地址（例如：http://localhost:6806）",
+    "description": "SiYuan API URL description"
+  },
+  "siyuan_folder_path_description": {
+    "message": "在笔记本中创建文档的路径",
+    "description": "SiYuan folder path description"
+  },
+  "siyuan_connected": {
+    "message": "已连接",
+    "description": "SiYuan connected status"
+  },
+  "target_siyuan": {
+    "message": "思源",
+    "description": "SiYuan export target"
+  },
+  "siyuan_testing": {
+    "message": "测试中...",
+    "description": "Testing SiYuan connection status"
+  },
+  "siyuan_disconnected": {
+    "message": "连接已断开",
+    "description": "SiYuan disconnected status"
+  },
+  "config_import_export_actions": {
+    "message": "导入/导出操作",
+    "description": "Title for import/export action buttons"
+  },
+  "config_danger_zone": {
+    "message": "危险操作区",
+    "description": "Title for dangerous configuration actions"
+  },
+  "config_reset_warning": {
+    "message": "重置将恢复所有设置为默认值，且无法撤销此操作。",
+    "description": "Warning message for configuration reset"
   }
 }

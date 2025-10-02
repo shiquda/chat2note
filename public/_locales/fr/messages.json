@@ -438,7 +438,7 @@
     "description": "Load settings failed notification"
   },
   "notification_settings_save_failed": {
-    "message": "Échec de l'enregistrement des paramètres : $ERROR$",
+    "message": "Échec de l'enregistrement des paramètres : $1$",
     "description": "Save settings failed notification",
     "placeholders": {
       "error": {
@@ -448,7 +448,7 @@
     }
   },
   "notification_validation_failed": {
-    "message": "Échec de la validation de la configuration : $ERRORS$",
+    "message": "Échec de la validation de la configuration : $1$",
     "description": "Validation failed notification",
     "placeholders": {
       "errors": {
@@ -474,7 +474,7 @@
     "description": "Notion test failed notification"
   },
   "notification_connection_test_failed": {
-    "message": "Test de connexion échoué : $ERROR$",
+    "message": "Test de connexion échoué : $1$",
     "description": "Connection test failed notification",
     "placeholders": {
       "error": {
@@ -496,7 +496,7 @@
     "description": "Settings reset notification"
   },
   "notification_reset_failed": {
-    "message": "Échec de la réinitialisation des paramètres : $ERROR$",
+    "message": "Échec de la réinitialisation des paramètres : $1$",
     "description": "Reset failed notification",
     "placeholders": {
       "error": {
@@ -506,7 +506,7 @@
     }
   },
   "confirm_export_sensitive": {
-    "message": "Voulez-vous inclure les informations sensibles (comme les jetons de l'API Notion) dans l'exportation ?\\n\\nATTENTION : Inclure des informations sensibles signifie que le fichier exporté contiendra vos jetons d'API.\\n   Ne sélectionnez cette option que si vous faites confiance à l'emplacement de stockage du fichier et aux personnes qui y auront accès.\\n\\nCliquez sur OK pour inclure les informations sensibles, ou sur Annuler pour exporter sans les informations sensibles.",
+    "message": "Voulez-vous inclure les informations sensibles (comme les jetons de l'API Notion) dans l'exportation ?\n\nATTENTION : Inclure des informations sensibles signifie que le fichier exporté contiendra vos jetons d'API.\n   Ne sélectionnez cette option que si vous faites confiance à l'emplacement de stockage du fichier et aux personnes qui y auront accès.\n\nCliquez sur OK pour inclure les informations sensibles, ou sur Annuler pour exporter sans les informations sensibles.",
     "description": "Confirm export with sensitive data"
   },
   "notification_exporting_config": {
@@ -514,7 +514,7 @@
     "description": "Exporting config notification"
   },
   "notification_config_exported": {
-    "message": "Configuration exportée $SENSITIVITY$ sous le nom $FILENAME$",
+    "message": "Configuration exportée $1$ sous le nom $2$",
     "description": "Config exported notification",
     "placeholders": {
       "sensitivity": {
@@ -536,7 +536,7 @@
     "description": "Config exported without sensitive data"
   },
   "notification_export_config_failed": {
-    "message": "Échec de l'exportation de la configuration : $ERROR$",
+    "message": "Échec de l'exportation de la configuration : $1$",
     "description": "Export config failed notification",
     "placeholders": {
       "error": {
@@ -546,7 +546,7 @@
     }
   },
   "confirm_import_config": {
-    "message": "L'importation d'un fichier de configuration écrasera vos paramètres actuels. Continuer ?\\n\\nNote : Si le fichier contient des informations sensibles (jetons API), elles seront chiffrées de manière sécurisée.\\nSi le fichier ne contient pas d'informations sensibles, tous les jetons existants seront supprimés.",
+    "message": "L'importation d'un fichier de configuration écrasera vos paramètres actuels. Continuer ?\n\nNote : Si le fichier contient des informations sensibles (jetons API), elles seront chiffrées de manière sécurisée.\nSi le fichier ne contient pas d'informations sensibles, tous les jetons existants seront supprimés.",
     "description": "Confirm import config"
   },
   "notification_importing_config": {
@@ -558,7 +558,7 @@
     "description": "Config imported notification"
   },
   "notification_import_config_failed": {
-    "message": "Échec de l'importation de la configuration : $ERROR$",
+    "message": "Échec de l'importation de la configuration : $1$",
     "description": "Import config failed notification",
     "placeholders": {
       "error": {
@@ -586,7 +586,7 @@
     }
   },
   "error_no_conversation": {
-    "message": "Aucune conversation trouvée sur $SITE$",
+    "message": "Aucune conversation trouvée sur $1$",
     "placeholders": {
       "site": {
         "content": "\\$1",
@@ -595,7 +595,7 @@
     }
   },
   "error_extract_conversation": {
-    "message": "Impossible d'extraire la conversation : $ERROR$",
+    "message": "Impossible d'extraire la conversation : $1$",
     "placeholders": {
       "error": {
         "content": "\\$1",
@@ -619,7 +619,7 @@
     "message": "Conversation exportée avec succès"
   },
   "notification_export_failed_with_reason": {
-    "message": "Échec de l'exportation : $REASON$",
+    "message": "Échec de l'exportation : $1$",
     "placeholders": {
       "reason": {
         "content": "\\$1",
@@ -655,7 +655,7 @@
     "message": "Assistant"
   },
   "aria_export_to": {
-    "message": "Exporter vers $TARGET$",
+    "message": "Exporter vers $1$",
     "description": "Accessibility label for export target buttons",
     "placeholders": {
       "target": {
@@ -669,7 +669,7 @@
     "description": "Obsidian export target"
   },
   "notification_export_obsidian_success": {
-    "message": "Envoyé vers Obsidian : $PATH$",
+    "message": "Envoyé vers Obsidian : $1$",
     "description": "Success notification for Obsidian export",
     "placeholders": {
       "path": {
@@ -747,7 +747,7 @@
     "description": "Description for strict Markdown toggle"
   },
   "obsidian_note_path_hint": {
-    "message": "Les notes seront enregistrées sous $PATH$ dans \"$VAULT$\".",
+    "message": "Les notes seront enregistrées sous $1$ dans \"$2$\".",
     "description": "Hint showing the resulting Obsidian path",
     "placeholders": {
       "path": {
@@ -905,5 +905,113 @@
   },
   "error_missing_storage_permission_review_settings": {
     "message": "Permission de stockage manquante. Veuillez vérifier les paramètres de l'extension."
+  },
+  "siyuan_enable": {
+    "message": "Activer l'intégration SiYuan",
+    "description": "Toggle for enabling SiYuan"
+  },
+  "theme_settings": {
+    "message": "Thème",
+    "description": "Theme settings label"
+  },
+  "advanced_settings": {
+    "message": "Paramètres avancés",
+    "description": "Advanced settings page title"
+  },
+  "general_settings_section": {
+    "message": "Paramètres généraux",
+    "description": "Section title for general settings"
+  },
+  "siyuan_settings": {
+    "message": "Intégration SiYuan",
+    "description": "SiYuan settings section title"
+  },
+  "siyuan_connection_coming_soon": {
+    "message": "L'intégration SiYuan arrive bientôt !",
+    "description": "Coming soon message for SiYuan"
+  },
+  "notebook_software_section": {
+    "message": "Logiciel de Notebook",
+    "description": "Section title for notebook software configurations"
+  },
+  "siyuan_api_url": {
+    "message": "URL de l'API SiYuan",
+    "description": "SiYuan API URL field label"
+  },
+  "advanced_settings_section": {
+    "message": "Paramètres avancés",
+    "description": "Section title for advanced settings"
+  },
+  "obsidian_connection_note": {
+    "message": "Obsidian utilise un schéma d'URI pour l'intégration. Le statut de connexion reflète l'achèvement de la configuration.",
+    "description": "Note about Obsidian connection"
+  },
+  "siyuan_test_connection": {
+    "message": "Tester la connexion",
+    "description": "Test connection button for SiYuan"
+  },
+  "siyuan_open_after_create": {
+    "message": "Ouvrir après la création",
+    "description": "Toggle for opening document after creation"
+  },
+  "siyuan_notebook_id": {
+    "message": "ID du bloc-notes",
+    "description": "SiYuan notebook ID field label"
+  },
+  "siyuan_notebook_id_description": {
+    "message": "ID du bloc-notes cible dans SiYuan",
+    "description": "SiYuan notebook ID description"
+  },
+  "siyuan_api_token": {
+    "message": "Jeton d'API SiYuan",
+    "description": "SiYuan API token field label"
+  },
+  "siyuan_open_after_create_description": {
+    "message": "Ouvrir automatiquement le document créé dans SiYuan",
+    "description": "Description for open after creation toggle"
+  },
+  "siyuan_folder_path_description": {
+    "message": "Chemin où les documents seront créés dans le bloc-notes",
+    "description": "SiYuan folder path description"
+  },
+  "siyuan_api_token_description": {
+    "message": "Jeton d'API pour accéder à l'API SiYuan",
+    "description": "SiYuan API token description"
+  },
+  "siyuan_folder_path": {
+    "message": "Chemin du dossier",
+    "description": "SiYuan folder path field label"
+  },
+  "siyuan_api_url_description": {
+    "message": "L'URL de l'API de votre instance SiYuan (par exemple, http://localhost:6806)",
+    "description": "SiYuan API URL description"
+  },
+  "siyuan_connected": {
+    "message": "Connecté",
+    "description": "SiYuan connected status"
+  },
+  "target_siyuan": {
+    "message": "SiYuan",
+    "description": "SiYuan export target"
+  },
+  "siyuan_disconnected": {
+    "message": "Déconnecté",
+    "description": "SiYuan disconnected status"
+  },
+  "siyuan_testing": {
+    "message": "Test en cours...",
+    "description": "Testing SiYuan connection status"
+  },
+  "config_import_export_actions": {
+    "message": "Actions d'Import/Export",
+    "description": "Title for import/export action buttons"
+  },
+  "config_danger_zone": {
+    "message": "Zone de Danger",
+    "description": "Title for dangerous configuration actions"
+  },
+  "config_reset_warning": {
+    "message": "La réinitialisation restaurera tous les paramètres à leurs valeurs par défaut et ne peut pas être annulée.",
+    "description": "Warning message for configuration reset"
   }
 }

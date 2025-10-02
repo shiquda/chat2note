@@ -16,7 +16,7 @@
     "description": "Main export button text"
   },
   "aria_export_to": {
-    "message": "Export to $TARGET$",
+    "message": "Export to $1$",
     "description": "Accessibility label for export target buttons",
     "placeholders": {
       "target": {
@@ -136,7 +136,7 @@
     "description": "Error notification for export failure"
   },
   "notification_export_obsidian_success": {
-    "message": "Sent to Obsidian: $PATH$",
+    "message": "Sent to Obsidian: $1$",
     "description": "Success notification for Obsidian export",
     "placeholders": {
       "path": {
@@ -258,7 +258,7 @@
     "description": "Description for strict Markdown toggle"
   },
   "obsidian_note_path_hint": {
-    "message": "Notes will be saved as $PATH$ inside \"$VAULT$\".",
+    "message": "Notes will be saved as $1$ inside \"$2$\".",
     "description": "Hint showing the resulting Obsidian path",
     "placeholders": {
       "path": {
@@ -588,7 +588,7 @@
     "description": "Load settings failed notification"
   },
   "notification_settings_save_failed": {
-    "message": "Failed to save settings: $ERROR$",
+    "message": "Failed to save settings: $1$",
     "description": "Save settings failed notification",
     "placeholders": {
       "error": {
@@ -598,7 +598,7 @@
     }
   },
   "notification_validation_failed": {
-    "message": "Configuration validation failed: $ERRORS$",
+    "message": "Configuration validation failed: $1$",
     "description": "Validation failed notification",
     "placeholders": {
       "errors": {
@@ -624,7 +624,7 @@
     "description": "Notion test failed notification"
   },
   "notification_connection_test_failed": {
-    "message": "Connection test failed: $ERROR$",
+    "message": "Connection test failed: $1$",
     "description": "Connection test failed notification",
     "placeholders": {
       "error": {
@@ -646,7 +646,7 @@
     "description": "Settings reset notification"
   },
   "notification_reset_failed": {
-    "message": "Failed to reset settings: $ERROR$",
+    "message": "Failed to reset settings: $1$",
     "description": "Reset failed notification",
     "placeholders": {
       "error": {
@@ -656,7 +656,7 @@
     }
   },
   "confirm_export_sensitive": {
-    "message": "Do you want to include sensitive information (like Notion API tokens) in the export?\\n\\nWARNING: Including sensitive information means the exported file will contain your API tokens.\\n   Only select this if you trust where the file will be stored and who will access it.\\n\\nClick OK to include sensitive info, or Cancel to export without sensitive info.",
+    "message": "Do you want to include sensitive information (like Notion API tokens) in the export?\n\nWARNING: Including sensitive information means the exported file will contain your API tokens.\n   Only select this if you trust where the file will be stored and who will access it.\n\nClick OK to include sensitive info, or Cancel to export without sensitive info.",
     "description": "Confirm export with sensitive data"
   },
   "notification_exporting_config": {
@@ -664,7 +664,7 @@
     "description": "Exporting config notification"
   },
   "notification_config_exported": {
-    "message": "Configuration exported $SENSITIVITY$ as $FILENAME$",
+    "message": "Configuration exported $1$ as $2$",
     "description": "Config exported notification",
     "placeholders": {
       "sensitivity": {
@@ -686,7 +686,7 @@
     "description": "Config exported without sensitive data"
   },
   "notification_export_config_failed": {
-    "message": "Failed to export configuration: $ERROR$",
+    "message": "Failed to export configuration: $1$",
     "description": "Export config failed notification",
     "placeholders": {
       "error": {
@@ -696,7 +696,7 @@
     }
   },
   "confirm_import_config": {
-    "message": "Importing a configuration file will overwrite your current settings. Continue?\\n\\nNote: If the file contains sensitive information (API tokens), they will be securely encrypted.\\nIf the file does not contain sensitive information, any existing tokens will be cleared.",
+    "message": "Importing a configuration file will overwrite your current settings. Continue?\n\nNote: If the file contains sensitive information (API tokens), they will be securely encrypted.\nIf the file does not contain sensitive information, any existing tokens will be cleared.",
     "description": "Confirm import config"
   },
   "notification_importing_config": {
@@ -708,7 +708,7 @@
     "description": "Config imported notification"
   },
   "notification_import_config_failed": {
-    "message": "Failed to import configuration: $ERROR$",
+    "message": "Failed to import configuration: $1$",
     "description": "Import config failed notification",
     "placeholders": {
       "error": {
@@ -736,7 +736,7 @@
     }
   },
   "error_no_conversation": {
-    "message": "No conversation found on $SITE$",
+    "message": "No conversation found on $1$",
     "placeholders": {
       "site": {
         "content": "\\$1",
@@ -745,7 +745,7 @@
     }
   },
   "error_extract_conversation": {
-    "message": "Couldn't extract conversation: $ERROR$",
+    "message": "Couldn't extract conversation: $1$",
     "placeholders": {
       "error": {
         "content": "\\$1",
@@ -769,7 +769,7 @@
     "message": "Conversation exported successfully"
   },
   "notification_export_failed_with_reason": {
-    "message": "Export failed: $REASON$",
+    "message": "Export failed: $1$",
     "placeholders": {
       "reason": {
         "content": "\\$1",
@@ -905,5 +905,113 @@
   },
   "error_unknown_clipboard_error": {
     "message": "Unknown clipboard error"
+  },
+  "notebook_software_section": {
+    "message": "Notebook Software",
+    "description": "Section title for notebook software configurations"
+  },
+  "general_settings_section": {
+    "message": "General Settings",
+    "description": "Section title for general settings"
+  },
+  "advanced_settings_section": {
+    "message": "Advanced Settings",
+    "description": "Section title for advanced settings"
+  },
+  "advanced_settings": {
+    "message": "Advanced Settings",
+    "description": "Advanced settings page title"
+  },
+  "theme_settings": {
+    "message": "Theme",
+    "description": "Theme settings label"
+  },
+  "obsidian_connection_note": {
+    "message": "Obsidian uses URI scheme for integration. Connection status reflects configuration completion.",
+    "description": "Note about Obsidian connection"
+  },
+  "siyuan_connection_coming_soon": {
+    "message": "SiYuan integration is coming soon!",
+    "description": "Coming soon message for SiYuan"
+  },
+  "siyuan_settings": {
+    "message": "SiYuan Integration",
+    "description": "SiYuan settings section title"
+  },
+  "siyuan_enable": {
+    "message": "Enable SiYuan integration",
+    "description": "Toggle for enabling SiYuan"
+  },
+  "siyuan_api_url": {
+    "message": "SiYuan API URL",
+    "description": "SiYuan API URL field label"
+  },
+  "siyuan_api_url_description": {
+    "message": "The API URL of your SiYuan instance (e.g., http://localhost:6806)",
+    "description": "SiYuan API URL description"
+  },
+  "siyuan_api_token": {
+    "message": "SiYuan API Token",
+    "description": "SiYuan API token field label"
+  },
+  "siyuan_api_token_description": {
+    "message": "API token for accessing SiYuan API",
+    "description": "SiYuan API token description"
+  },
+  "siyuan_notebook_id": {
+    "message": "Notebook ID",
+    "description": "SiYuan notebook ID field label"
+  },
+  "siyuan_notebook_id_description": {
+    "message": "ID of the target notebook in SiYuan",
+    "description": "SiYuan notebook ID description"
+  },
+  "siyuan_folder_path": {
+    "message": "Folder Path",
+    "description": "SiYuan folder path field label"
+  },
+  "siyuan_folder_path_description": {
+    "message": "Path where documents will be created in the notebook",
+    "description": "SiYuan folder path description"
+  },
+  "siyuan_open_after_create": {
+    "message": "Open after creation",
+    "description": "Toggle for opening document after creation"
+  },
+  "siyuan_open_after_create_description": {
+    "message": "Automatically open the created document in SiYuan",
+    "description": "Description for open after creation toggle"
+  },
+  "siyuan_test_connection": {
+    "message": "Test connection",
+    "description": "Test connection button for SiYuan"
+  },
+  "siyuan_testing": {
+    "message": "Testing...",
+    "description": "Testing SiYuan connection status"
+  },
+  "siyuan_connected": {
+    "message": "Connected",
+    "description": "SiYuan connected status"
+  },
+  "siyuan_disconnected": {
+    "message": "Disconnected",
+    "description": "SiYuan disconnected status"
+  },
+  "target_siyuan": {
+    "message": "SiYuan",
+    "description": "SiYuan export target"
+  },
+  "config_import_export_actions": {
+    "message": "Import/Export Actions",
+    "description": "Title for import/export action buttons"
+  },
+  "config_danger_zone": {
+    "message": "Danger Zone",
+    "description": "Title for dangerous configuration actions"
+  },
+  "config_reset_warning": {
+    "message": "Resetting will restore all settings to their default values and cannot be undone.",
+    "description": "Warning message for configuration reset"
   }
 }
