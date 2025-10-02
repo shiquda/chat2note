@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import type { ChangeEvent } from 'react'
 import {
   CheckCircle2,
@@ -9,6 +9,7 @@ import {
   Loader2,
   Monitor,
   NotebookPen,
+  Vault,
   RefreshCw,
   Save,
   Settings,
@@ -401,6 +402,36 @@ export default function Options() {
     }))
   }
 
+  const updateObsidianConfig = (updates: Partial<AppConfig['obsidian']>) => {
+    setConfig(prev => ({
+      ...prev,
+      obsidian: { ...prev.obsidian, ...updates },
+    }))
+  }
+
+  useEffect(() => {
+    const shouldForceMarkdown =
+      config.export.defaultTarget === 'obsidian' && config.obsidian.strictMarkdown
+
+    if (shouldForceMarkdown && config.export.defaultFormat !== 'markdown') {
+      setConfig(prev => ({
+        ...prev,
+        export: { ...prev.export, defaultFormat: 'markdown' },
+      }))
+    }
+  }, [config.export.defaultTarget, config.export.defaultFormat, config.obsidian.strictMarkdown])
+
+  const obsidianPathPreview = useMemo(() => {
+    const vault = config.obsidian.vaultName?.trim()
+    const folder = config.obsidian.folderPath?.trim()
+    const folderSegment = folder && folder.length > 0 ? folder : translate('obsidian_folder_root')
+    const noteTitle = translate('obsidian_sample_note_title')
+    return translate('obsidian_note_path_hint', [
+      `${folderSegment}/${noteTitle}.md`,
+      vault && vault.length > 0 ? vault : translate('obsidian_vault_placeholder'),
+    ])
+  }, [config.obsidian.folderPath, config.obsidian.vaultName, translate])
+
   const updateAppearance = async (updates: Partial<AppConfig['appearance']>) => {
     setConfig(prev => ({
       ...prev,
@@ -634,12 +665,20 @@ export default function Options() {
               value={config.export.defaultFormat}
               onChange={e => updateExportConfig({ defaultFormat: e.target.value as any })}
             >
-              {EXPORT_FORMATS.map(format => (
-                <option key={format.type} value={format.type}>
-                  {format.label} (.{format.extension})
-                </option>
-              ))}
+              {EXPORT_FORMATS.map(format => {
+                const shouldLockDefaultFormat =
+                  config.export.defaultTarget === 'obsidian' && config.obsidian.strictMarkdown
+                const disabled = shouldLockDefaultFormat && format.type !== 'markdown'
+                return (
+                  <option key={format.type} value={format.type} disabled={disabled}>
+                    {format.label} (.{format.extension})
+                  </option>
+                )
+              })}
             </select>
+            {config.export.defaultTarget === 'obsidian' && config.obsidian.strictMarkdown && (
+              <p className="description">{translate('obsidian_format_locked')}</p>
+            )}
           </div>
 
           <div className="form-group">
@@ -649,7 +688,13 @@ export default function Options() {
               id="default-target"
               className="form-control"
               value={config.export.defaultTarget}
-              onChange={e => updateExportConfig({ defaultTarget: e.target.value as any })}
+              onChange={e => {
+                const nextTarget = e.target.value as AppConfig['export']['defaultTarget']
+                updateExportConfig({
+                  defaultTarget: nextTarget,
+                  ...(nextTarget === 'obsidian' ? { defaultFormat: 'markdown' } : {}),
+                })
+              }}
             >
               {EXPORT_TARGETS.map(target => (
                 <option key={target.type} value={target.type}>
@@ -672,8 +717,8 @@ export default function Options() {
                 })
               }
             >
-              <option value="all">Entire conversation</option>
-              <option value="selected">Only selected messages</option>
+              <option value="all">{translate('scope_all')}</option>
+              <option value="selected">{translate('scope_selected')}</option>
             </select>
           </div>
 
@@ -701,6 +746,102 @@ export default function Options() {
               value={config.export.fileNameTemplate}
               onChange={e => updateExportConfig({ fileNameTemplate: e.target.value })}
             />
+          </div>
+
+          <div className="card">
+            <div className="card-header">
+              <Vault className="icon" aria-hidden />
+              <span>{translate('obsidian_settings')}</span>
+            </div>
+            <div className="card-body">
+              <p className="description">{translate('obsidian_settings_description')}</p>
+
+              <div className="form-group">
+                <div className="checkbox-group">
+                  <input
+                    type="checkbox"
+                    id="obsidian-enabled"
+                    checked={config.obsidian.enabled}
+                    onChange={e => updateObsidianConfig({ enabled: e.target.checked })}
+                  />
+                  <label htmlFor="obsidian-enabled">{translate('obsidian_enable')}</label>
+                </div>
+                <p className="help-text">{translate('obsidian_enable_description')}</p>
+              </div>
+
+              {config.obsidian.enabled && (
+                <>
+                  <div className="form-group">
+                    <label htmlFor="obsidian-vault-name">
+                      {translate('obsidian_vault_name_label')}
+                    </label>
+                    <p className="description">{translate('obsidian_vault_name_description')}</p>
+                    <input
+                      type="text"
+                      id="obsidian-vault-name"
+                      className="form-control"
+                      value={config.obsidian.vaultName}
+                      onChange={e => updateObsidianConfig({ vaultName: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="obsidian-folder-path">
+                      {translate('obsidian_vault_folder_label')}
+                    </label>
+                    <p className="description">{translate('obsidian_vault_folder_description')}</p>
+                    <input
+                      type="text"
+                      id="obsidian-folder-path"
+                      className="form-control"
+                      value={config.obsidian.folderPath}
+                      onChange={e => updateObsidianConfig({ folderPath: e.target.value })}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="obsidian-open-mode">
+                      {translate('obsidian_open_mode_label')}
+                    </label>
+                    <p className="description">{translate('obsidian_open_mode_description')}</p>
+                    <select
+                      id="obsidian-open-mode"
+                      className="form-control"
+                      value={config.obsidian.openMode}
+                      onChange={e =>
+                        updateObsidianConfig({
+                          openMode: e.target.value as AppConfig['obsidian']['openMode'],
+                        })
+                      }
+                    >
+                      <option value="note">{translate('obsidian_open_mode_note')}</option>
+                      <option value="vault">{translate('obsidian_open_mode_app')}</option>
+                      <option value="none">{translate('obsidian_open_mode_none')}</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group checkbox-group">
+                    <input
+                      type="checkbox"
+                      id="obsidian-strict-markdown"
+                      checked={config.obsidian.strictMarkdown}
+                      onChange={e => updateObsidianConfig({ strictMarkdown: e.target.checked })}
+                    />
+                    <label htmlFor="obsidian-strict-markdown">
+                      {translate('obsidian_enforce_markdown_label')}
+                    </label>
+                  </div>
+                  <p className="description">
+                    {translate('obsidian_enforce_markdown_description')}
+                  </p>
+
+                  <div className="hint">
+                    <p>{obsidianPathPreview}</p>
+                    <p>{translate('obsidian_target_hint')}</p>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="card">

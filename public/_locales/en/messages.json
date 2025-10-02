@@ -66,6 +66,10 @@
     "message": "Clipboard",
     "description": "Clipboard export target"
   },
+  "target_obsidian": {
+    "message": "Obsidian",
+    "description": "Obsidian export target"
+  },
 
   "format_markdown": {
     "message": "Markdown",
@@ -128,6 +132,24 @@
     "message": "Export failed",
     "description": "Error notification for export failure"
   },
+  "notification_export_obsidian_success": {
+    "message": "Sent to Obsidian: $PATH$",
+    "description": "Success notification for Obsidian export",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Daily/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_obsidian_uri_too_long": {
+    "message": "The note is too large to send via obsidian://. Please export as a Markdown file instead.",
+    "description": "Error when the Obsidian URI would exceed length limits"
+  },
+  "notification_open_in_obsidian": {
+    "message": "Open in Obsidian",
+    "description": "Link text to open the generated Obsidian note"
+  },
   "notification_view_in_notion": {
     "message": "View in Notion",
     "description": "Link text to view exported page in Notion"
@@ -173,6 +195,105 @@
   "feature_multiple_formats": {
     "message": "Markdown / JSON / TXT formats",
     "description": "Multiple formats feature"
+  },
+
+  "obsidian_settings": {
+    "message": "Obsidian export",
+    "description": "Obsidian settings section title"
+  },
+  "obsidian_settings_description": {
+    "message": "Configure how notes are sent to your Obsidian vault.",
+    "description": "Obsidian settings description"
+  },
+  "obsidian_enable": {
+    "message": "Enable Obsidian export",
+    "description": "Toggle for enabling Obsidian integration"
+  },
+  "obsidian_enable_description": {
+    "message": "Allow Chat2Note to send notes via obsidian:// links.",
+    "description": "Description for Obsidian enable toggle"
+  },
+  "obsidian_vault_name_label": {
+    "message": "Vault name",
+    "description": "Label for Obsidian vault name"
+  },
+  "obsidian_vault_name_description": {
+    "message": "Enter the exact name of your Obsidian vault.",
+    "description": "Description for Obsidian vault name"
+  },
+  "obsidian_vault_folder_label": {
+    "message": "Subfolder (optional)",
+    "description": "Label for Obsidian folder path"
+  },
+  "obsidian_vault_folder_description": {
+    "message": "Notes will be created inside this folder. Leave blank to use the vault root.",
+    "description": "Description for Obsidian folder path"
+  },
+  "obsidian_open_mode_label": {
+    "message": "After exporting",
+    "description": "Label for Obsidian open mode"
+  },
+  "obsidian_open_mode_description": {
+    "message": "Choose what Chat2Note should do after sending the note.",
+    "description": "Description for Obsidian open mode"
+  },
+  "obsidian_open_mode_note": {
+    "message": "Open the new note",
+    "description": "Option to open new note"
+  },
+  "obsidian_open_mode_app": {
+    "message": "Open the vault",
+    "description": "Option to open the vault"
+  },
+  "obsidian_open_mode_none": {
+    "message": "Do nothing",
+    "description": "Option to not open Obsidian automatically"
+  },
+  "obsidian_enforce_markdown_label": {
+    "message": "Always use Markdown",
+    "description": "Label for strict Markdown toggle"
+  },
+  "obsidian_enforce_markdown_description": {
+    "message": "Obsidian only supports Markdown content. Keep this enabled to enforce Markdown automatically.",
+    "description": "Description for strict Markdown toggle"
+  },
+  "obsidian_note_path_hint": {
+    "message": "Notes will be saved as $PATH$ inside \"$VAULT$\".",
+    "description": "Hint showing the resulting Obsidian path",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Daily/Chat2Note Export.md"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Second Brain"
+      }
+    }
+  },
+  "obsidian_folder_root": {
+    "message": "(vault root)",
+    "description": "Placeholder for vault root"
+  },
+  "obsidian_vault_placeholder": {
+    "message": "your vault",
+    "description": "Placeholder for vault name"
+  },
+  "obsidian_sample_note_title": {
+    "message": "Chat2Note Export",
+    "description": "Sample note title"
+  },
+  "obsidian_target_hint": {
+    "message": "Make sure the Obsidian desktop app is installed and obsidian:// links are allowed.",
+    "description": "Hint shown when Obsidian target is selected"
+  },
+  "obsidian_format_locked": {
+    "message": "Obsidian export uses Markdown only.",
+    "description": "Hint indicating Markdown is enforced"
+  },
+  "obsidian_format_required": {
+    "message": "Obsidian export only supports Markdown. Please switch the format to Markdown.",
+    "description": "Error shown when a non-Markdown format is selected"
   },
 
   "appearance": {

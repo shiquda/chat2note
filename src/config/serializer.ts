@@ -23,7 +23,13 @@ export interface ConfigImportResult {
 export const CURRENT_SCHEMA_VERSION = 1
 
 const allowedFormats: AppConfig['export']['defaultFormat'][] = ['markdown', 'json', 'txt']
-const allowedTargets: AppConfig['export']['defaultTarget'][] = ['local', 'notion', 'clipboard']
+const allowedTargets: AppConfig['export']['defaultTarget'][] = [
+  'local',
+  'notion',
+  'clipboard',
+  'obsidian',
+]
+const allowedObsidianOpenModes: AppConfig['obsidian']['openMode'][] = ['none', 'note', 'vault']
 const allowedScopes: AppConfig['export']['defaultScope'][] = ['all', 'selected']
 const allowedThemes: AppConfig['appearance']['theme'][] = ['dark', 'light', 'system']
 
@@ -40,6 +46,7 @@ export function migrateConfig(stored: any): AppConfig {
     version: DEFAULT_CONFIG.version,
     notion: { ...DEFAULT_CONFIG.notion },
     export: { ...DEFAULT_CONFIG.export },
+    obsidian: { ...DEFAULT_CONFIG.obsidian },
     appearance: { ...DEFAULT_CONFIG.appearance },
   }
 
@@ -49,6 +56,7 @@ export function migrateConfig(stored: any): AppConfig {
 
   const notionSource = stored.notion ?? stored.notionConfig ?? {}
   const exportSource = stored.export ?? stored.exportConfig ?? {}
+  const obsidianSource = stored.obsidian ?? stored.obsidianConfig ?? {}
   const appearanceSource = stored.appearance ?? stored.appearanceConfig ?? {}
 
   const notionApiToken = normalizeString(
@@ -80,6 +88,24 @@ export function migrateConfig(stored: any): AppConfig {
     appearanceSource.language ?? stored.languagePreference ?? stored.language
   ).toLowerCase()
 
+  const obsidianVaultName = normalizeString(
+    obsidianSource.vaultName ?? stored.obsidianVault ?? stored.vaultName
+  )
+  const obsidianFolderPath = normalizeString(
+    obsidianSource.folderPath ?? stored.obsidianFolder ?? stored.folderPath
+  )
+  const obsidianOpenModeCandidate = normalizeString(
+    obsidianSource.openMode ?? stored.obsidianOpenMode ?? stored.openMode
+  ).toLowerCase() as AppConfig['obsidian']['openMode']
+  const obsidianEnabled = normalizeBoolean(
+    obsidianSource.enabled ?? stored.obsidianEnabled,
+    DEFAULT_CONFIG.obsidian.enabled
+  )
+  const obsidianStrictMarkdown = normalizeBoolean(
+    obsidianSource.strictMarkdown ?? stored.obsidianStrictMarkdown,
+    DEFAULT_CONFIG.obsidian.strictMarkdown
+  )
+
   const migratedConfig: AppConfig = {
     version: DEFAULT_CONFIG.version,
     notion: {
@@ -106,6 +132,15 @@ export function migrateConfig(stored: any): AppConfig {
           exportSource.fileNameTemplate ?? stored.fileNameTemplate ?? stored.exportFileNameTemplate
         ) || DEFAULT_CONFIG.export.fileNameTemplate,
     },
+    obsidian: {
+      enabled: obsidianEnabled,
+      vaultName: obsidianVaultName,
+      folderPath: obsidianFolderPath,
+      openMode: allowedObsidianOpenModes.includes(obsidianOpenModeCandidate)
+        ? obsidianOpenModeCandidate
+        : DEFAULT_CONFIG.obsidian.openMode,
+      strictMarkdown: obsidianStrictMarkdown,
+    },
     appearance: {
       theme: allowedThemes.includes(themeCandidate as any)
         ? (themeCandidate as AppConfig['appearance']['theme'])
@@ -125,6 +160,7 @@ export function migrateConfig(stored: any): AppConfig {
     ...migratedConfig,
     notion: { ...base.notion, ...migratedConfig.notion },
     export: { ...base.export, ...migratedConfig.export },
+    obsidian: { ...base.obsidian, ...migratedConfig.obsidian },
     appearance: { ...base.appearance, ...migratedConfig.appearance },
   }
 }

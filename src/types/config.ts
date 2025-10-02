@@ -6,10 +6,18 @@ export interface NotionConfig {
 
 export interface ExportConfig {
   defaultFormat: 'markdown' | 'json' | 'txt'
-  defaultTarget: 'local' | 'notion' | 'clipboard'
+  defaultTarget: 'local' | 'notion' | 'clipboard' | 'obsidian'
   includeMetadata: boolean
   defaultScope: 'all' | 'selected'
   fileNameTemplate: string
+}
+
+export interface ObsidianConfig {
+  enabled: boolean
+  vaultName: string
+  folderPath: string
+  openMode: 'none' | 'note' | 'vault'
+  strictMarkdown: boolean
 }
 
 export interface AppearanceConfig {
@@ -20,6 +28,7 @@ export interface AppearanceConfig {
 export interface AppConfig {
   notion: NotionConfig
   export: ExportConfig
+  obsidian: ObsidianConfig
   appearance: AppearanceConfig
   version: string
 }
@@ -30,7 +39,7 @@ export interface ConfigValidationResult {
 }
 
 export interface ExportTarget {
-  type: 'local' | 'notion' | 'clipboard'
+  type: 'local' | 'notion' | 'clipboard' | 'obsidian'
   label: string
   icon?: string
 }

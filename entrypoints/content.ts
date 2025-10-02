@@ -1125,6 +1125,10 @@ export default defineContentScript({
           ...overrides,
         }
 
+        if (resolvedOptions.target === 'obsidian') {
+          resolvedOptions.format = 'markdown'
+        }
+
         if (typeof resolvedOptions.includeMetadata !== 'boolean') {
           resolvedOptions.includeMetadata = cachedDefaultOptions.includeMetadata ?? true
         }
@@ -1185,6 +1189,10 @@ export default defineContentScript({
                 ...cachedDefaultOptions,
                 scope: 'selected',
                 ...overrides,
+              }
+
+              if (options.target === 'obsidian') {
+                options.format = 'markdown'
               }
 
               if (typeof options.includeMetadata !== 'boolean') {
@@ -1252,7 +1260,7 @@ export default defineContentScript({
       }
 
       // 创建SVG图标的辅助函数，提供更优雅的解决方案
-      const createIcon = (type: 'local' | 'notion' | 'clipboard') => {
+      const createIcon = (type: 'local' | 'notion' | 'clipboard' | 'obsidian') => {
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
         svg.setAttribute('width', '16')
@@ -1273,6 +1281,8 @@ export default defineContentScript({
             'M2 6h2M2 10h2M2 14h2M2 18h2M6 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6M6 10h12M6 14h8',
           clipboard:
             'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2Zm14-12H8v12h10V4Z',
+          obsidian:
+            'M5 4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1Zm3.5 3.5a.5.5 0 1 1 1 0 .5.5 0 0 1-1 0Zm7 0a.5.5 0 1 1 1 0 .5.5 0 0 1-1 0Zm-7 9a.5.5 0 1 1 1 0 .5.5 0 0 1-1 0Zm7 0a.5.5 0 1 1 1 0 .5.5 0 0 1-1 0ZM12 10.5l2.5-2.5 2.5 2.5-2.5 2.5Z',
         }
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')

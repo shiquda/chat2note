@@ -17,6 +17,13 @@ export const DEFAULT_CONFIG: AppConfig = {
     defaultScope: 'all',
     fileNameTemplate: '{{title}}_{{date}}',
   },
+  obsidian: {
+    enabled: false,
+    vaultName: '',
+    folderPath: '',
+    openMode: 'note',
+    strictMarkdown: true,
+  },
   appearance: {
     theme: 'system',
     language: 'auto',

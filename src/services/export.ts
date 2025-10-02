@@ -4,25 +4,13 @@ import {
   ExportResult,
   LocalExportResult,
   ClipboardExportResult,
+  ObsidianExportResult,
 } from '../types/export'
 import { NotionService } from './notion'
 import { configStorage } from '../config/storage'
 import { resolvePlatformLabel } from '../utils/platform'
-
-/**
- * 转换LaTeX公式格式
- * 将 LaTeX 公式语法转换为更通用的格式
- * - \[...\] -> $$...$$ (块级公式)
- * - \(...\) -> $...$ (行内公式)
- */
-function convertMathFormula(input: string): string {
-  if (!input) return input
-
-  let result = input
-  result = result.replaceAll('\\[', '$$$$').replaceAll('\\]', '$$$$')
-  result = result.replaceAll('\\(', '$$').replaceAll('\\)', '$$')
-  return result
-}
+import { ObsidianService } from './obsidian'
+import { convertMathFormula, generateConversationMarkdown } from '../utils/markdown'
 
 export class ExportService {
   /**
@@ -33,13 +21,27 @@ export class ExportService {
     options: ExportOptions
   ): Promise<ExportResult> {
     try {
-      switch (options.target) {
+      const normalizedOptions: ExportOptions = {
+        ...options,
+      }
+
+      if (normalizedOptions.target === 'obsidian') {
+        const config = await configStorage.getConfig()
+        const shouldForceMarkdown = config?.obsidian?.strictMarkdown !== false
+        if (shouldForceMarkdown) {
+          normalizedOptions.format = 'markdown'
+        }
+      }
+
+      switch (normalizedOptions.target) {
         case 'local':
-          return this.exportToLocalFile(conversation, options)
+          return this.exportToLocalFile(conversation, normalizedOptions)
         case 'notion':
-          return this.exportToNotion(conversation, options)
+          return this.exportToNotion(conversation, normalizedOptions)
         case 'clipboard':
-          return this.exportToClipboard(conversation, options)
+          return this.exportToClipboard(conversation, normalizedOptions)
+        case 'obsidian':
+          return this.exportToObsidian(conversation, normalizedOptions)
         default:
           throw new Error(`Unsupported export target: ${options.target}`)
       }
@@ -146,6 +148,28 @@ export class ExportService {
   }
 
   /**
+   * 导出到 Obsidian
+   */
+  async exportToObsidian(
+    conversation: ChatConversation,
+    options: ExportOptions
+  ): Promise<ObsidianExportResult> {
+    const service = await ObsidianService.createFromStorage()
+    if (!service) {
+      return {
+        success: false,
+        error:
+          'Obsidian export is not configured. Please enable it in the settings before exporting.',
+      }
+    }
+
+    return service.exportConversation(conversation, {
+      includeMetadata: options.includeMetadata ?? true,
+      format: options.format,
+    })
+  }
+
+  /**
    * 生成内容（根据格式）
    */
   private generateContent(conversation: ChatConversation, options: ExportOptions): string {
@@ -165,25 +189,7 @@ export class ExportService {
    * 生成Markdown格式
    */
   private generateMarkdown(conversation: ChatConversation, includeMetadata: boolean): string {
-    let markdown = `# ${conversation.title}\n\n`
-
-    if (includeMetadata) {
-      const platformLabel = resolvePlatformLabel(conversation)
-      markdown += `**Extracted from:** ${conversation.url}\n`
-      markdown += `**Platform:** ${platformLabel}\n`
-      markdown += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`
-      markdown += `---\n\n`
-    }
-
-    conversation.messages.forEach(message => {
-      const role = message.role === 'user' ? 'User' : 'Assistant'
-      markdown += `## ${role}\n\n`
-      // 转换LaTeX公式格式
-      const processedContent = convertMathFormula(message.content)
-      markdown += `${processedContent}\n\n`
-    })
-
-    return markdown
+    return generateConversationMarkdown(conversation, includeMetadata)
   }
 
   /**
@@ -330,7 +336,7 @@ export class ExportService {
    */
   validateExportOptions(options: ExportOptions): boolean {
     const validFormats = ['markdown', 'json', 'txt']
-    const validTargets = ['local', 'notion', 'clipboard']
+    const validTargets = ['local', 'notion', 'clipboard', 'obsidian']
     const validScopes = ['all', 'selected']
 
     return (
