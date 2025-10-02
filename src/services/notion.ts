@@ -65,6 +65,18 @@ class NotionClient {
     }
   }
 
+  blocks() {
+    return {
+      children: {
+        append: (blockId: string, data: any) =>
+          this.request(`blocks/${blockId}/children`, {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+          }),
+      },
+    }
+  }
+
   databases() {
     return {
       retrieve: (databaseId: string) => this.request(`databases/${databaseId}`),
@@ -435,7 +447,7 @@ export class NotionService {
   }
 
   /**
-   * 创建Notion页面
+   * 创建Notion页面（支持超过100个blocks的内容）
    */
   private async createPage(properties: NotionPageProperties, content: Array<any>) {
     if (!this.client || !this.config) {
@@ -507,20 +519,71 @@ export class NotionService {
         }
       }
 
+      // Notion API 限制：一次请求最多 100 个 blocks
+      const BLOCKS_LIMIT = 100
+      const initialBlocks = content.slice(0, BLOCKS_LIMIT)
+      const remainingBlocks = content.slice(BLOCKS_LIMIT)
+
+      console.log(
+        `[Notion] Creating page with ${initialBlocks.length} blocks (${remainingBlocks.length} remaining)`
+      )
+
+      // 创建页面，包含前 100 个 blocks
       const page = await this.client.pages().create({
         parent: {
           type: 'database_id',
           database_id: this.config.databaseId,
         },
         properties: pagePropertiesPayload,
-        children: content,
+        children: initialBlocks,
       })
+
+      // 如果还有剩余的 blocks，分批追加
+      if (remainingBlocks.length > 0) {
+        console.log(`[Notion] Appending ${remainingBlocks.length} remaining blocks...`)
+        await this.appendBlocksInBatches(page.id, remainingBlocks, BLOCKS_LIMIT)
+      }
 
       return page
     } catch (error) {
       console.error('Failed to create Notion page:', error)
       throw new Error('Failed to create Notion page')
     }
+  }
+
+  /**
+   * 分批追加 blocks 到页面
+   */
+  private async appendBlocksInBatches(
+    pageId: string,
+    blocks: Array<any>,
+    batchSize: number
+  ): Promise<void> {
+    if (!this.client) {
+      throw new Error('Notion client not initialized')
+    }
+
+    let offset = 0
+    while (offset < blocks.length) {
+      const batch = blocks.slice(offset, offset + batchSize)
+      console.log(`[Notion] Appending batch: ${offset + 1}-${offset + batch.length}`)
+
+      try {
+        await this.client.blocks().children.append(pageId, {
+          children: batch,
+        })
+      } catch (error) {
+        console.error(
+          `[Notion] Failed to append batch ${offset + 1}-${offset + batch.length}:`,
+          error
+        )
+        throw error
+      }
+
+      offset += batchSize
+    }
+
+    console.log(`[Notion] Successfully appended all ${blocks.length} blocks`)
   }
 
   /**
