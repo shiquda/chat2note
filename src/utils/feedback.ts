@@ -1,3 +1,5 @@
+import t from '../i18n'
+
 export interface FeedbackMessage {
   id: string
   type: 'success' | 'error' | 'warning' | 'info'
@@ -141,7 +143,7 @@ export class FeedbackManager {
 
     if (details?.pageUrl) {
       actions.push({
-        label: 'View page',
+        label: t('feedback_view_page'),
         action: () => window.open(details.pageUrl, '_blank'),
         primary: true,
       })
@@ -149,16 +151,16 @@ export class FeedbackManager {
 
     if (details?.filename) {
       actions.push({
-        label: 'Open file',
+        label: t('feedback_open_file'),
         action: () => {
           // Attempt to open the downloaded file (browser limitations apply)
-          this.info('File saved to your downloads folder', `File name: ${details.filename}`)
+          this.info(t('feedback_file_saved_to_downloads'), `File name: ${details.filename}`)
         },
       })
     }
 
     return this.success(
-      'Export successful',
+      t('feedback_export_successful'),
       `Conversation exported to ${target} (${format})`,
       actions
     )
@@ -172,10 +174,10 @@ export class FeedbackManager {
 
     if (suggestions && suggestions.length > 0) {
       actions.push({
-        label: 'View help',
+        label: t('feedback_view_help'),
         action: () => {
           this.info(
-            'Troubleshooting',
+            t('feedback_troubleshooting'),
             `Suggested solutions:\n${suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n')}`
           )
         },
@@ -183,15 +185,15 @@ export class FeedbackManager {
     }
 
     actions.push({
-      label: 'Try again',
+      label: t('feedback_try_again'),
       action: () => {
         // Trigger retry logic (needs to be implemented by the caller)
-        this.info('Please try exporting again.')
+        this.info(t('feedback_please_try_exporting_again'))
       },
       primary: true,
     })
 
-    return this.error('Export failed', error, actions)
+    return this.error(t('feedback_export_failed'), error, actions)
   }
 
   /**
@@ -199,13 +201,13 @@ export class FeedbackManager {
    */
   showConfigValidation(errors: string[]): string {
     return this.error(
-      'Configuration validation failed',
+      t('feedback_configuration_validation_failed'),
       errors.length > 0
         ? `The following issues were found:\n${errors.map((e, i) => `${i + 1}. ${e}`).join('\n')}`
         : undefined,
       [
         {
-          label: 'Open settings',
+          label: t('feedback_open_settings'),
           action: () => {
             if (typeof chrome !== 'undefined' && chrome.runtime) {
               chrome.runtime.openOptionsPage()
@@ -223,13 +225,13 @@ export class FeedbackManager {
   showConnectionTest(success: boolean, details?: string): string {
     if (success) {
       return this.success(
-        'Connection test succeeded',
-        details || 'Successfully connected to the Notion API'
+        t('feedback_connection_test_succeeded'),
+        details || t('feedback_successfully_connected_to_notion_api')
       )
     } else {
       return this.error(
-        'Connection test failed',
-        details || 'Unable to connect to the Notion API. Please check your configuration'
+        t('feedback_connection_test_failed'),
+        details || t('feedback_unable_to_connect_to_notion_api')
       )
     }
   }

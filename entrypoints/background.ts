@@ -33,7 +33,8 @@ export default defineBackground(() => {
             const result = await handleExportConversation(message.data, message.options, sender)
             sendResponse({ success: result.success, result })
           } catch (error) {
-            const messageText = error instanceof Error ? error.message : 'Unknown error occurred'
+            const messageText =
+              error instanceof Error ? error.message : t('error_unknown_error_occurred')
             sendResponse({ success: false, result: { success: false, error: messageText } })
           }
         })()
@@ -47,7 +48,8 @@ export default defineBackground(() => {
             const options = await exportService.getDefaultExportOptions()
             sendResponse({ success: true, result: options })
           } catch (error) {
-            const messageText = error instanceof Error ? error.message : 'Unknown error occurred'
+            const messageText =
+              error instanceof Error ? error.message : t('error_unknown_error_occurred')
             sendResponse({ success: false, result: { success: false, error: messageText } })
           }
         })()
@@ -121,7 +123,7 @@ export default defineBackground(() => {
       console.error('Error in handleExportConversation:', error)
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
+        error: error instanceof Error ? error.message : t('error_unknown_error_occurred'),
       }
     }
   }

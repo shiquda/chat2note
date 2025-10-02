@@ -4,6 +4,7 @@ import { configStorage } from '../config/storage'
 import { CryptoUtils } from '../utils/crypto'
 import { markdownToBlocks } from '@tryfabric/martian'
 import { resolvePlatformLabel, UNKNOWN_PLATFORM_LABEL } from '../utils/platform'
+import t from '../i18n'
 
 /**
  * 转换LaTeX公式格式
@@ -238,7 +239,7 @@ export class NotionService {
 
       return {
         success: true,
-        message: 'Conversation exported to Notion successfully',
+        message: t('notification_export_success', ['Notion', 'Markdown']),
         pageId: page.id,
         pageUrl: pageUrl,
         data: {

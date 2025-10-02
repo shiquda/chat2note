@@ -6,6 +6,7 @@ import {
   importConfig as deserializeConfig,
   migrateConfig,
 } from './serializer'
+import t from '../i18n'
 
 export const CONFIG_STORAGE_KEY = 'chat2note_config'
 const STORAGE_KEY = CONFIG_STORAGE_KEY
@@ -115,7 +116,7 @@ class ConfigStorage {
     }
 
     if (!['dark', 'light', 'system'].includes(config.appearance.theme)) {
-      errors.push('Invalid theme preference')
+      errors.push(t('error_invalid_theme_preference'))
     }
 
     if (!['none', 'note', 'vault'].includes(obsidianConfig.openMode)) {

@@ -188,9 +188,10 @@ export default function Options() {
         }))
       }
 
-      // Check connection status
+      // Check connection status asynchronously to not block loading
       if (savedConfig?.notion.enabled) {
-        await checkConnection()
+        // Use setTimeout to make it non-blocking
+        setTimeout(() => checkConnection(), 100)
       }
     } catch {
       notificationBoard.error(t('notification_settings_load_failed'))

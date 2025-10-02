@@ -1,110 +1,106 @@
 {
   "app_name": {
-    "message": "[TO_TRANSLATE] Chat2Note",
+    "message": "Chat2Note",
     "description": "Application name"
   },
   "app_subtitle": {
-    "message": "[TO_TRANSLATE] Export AI chat conversations in multiple formats",
+    "message": "Exportez les conversations d'IA dans plusieurs formats",
     "description": "Application subtitle in popup"
   },
-  "app_settings_subtitle": {
-    "message": "[TO_TRANSLATE] Configure how ChatGPT conversations are exported",
-    "description": "Application subtitle in settings page"
-  },
   "export_button": {
-    "message": "[TO_TRANSLATE] Export current conversation",
+    "message": "Exporter la conversation actuelle",
     "description": "Main export button text"
   },
   "exporting": {
-    "message": "[TO_TRANSLATE] Exporting...",
+    "message": "Export en cours...",
     "description": "Export in progress status"
   },
   "export_destination": {
-    "message": "[TO_TRANSLATE] Export destination:",
+    "message": "Destination d'exportation :",
     "description": "Label for export target selection"
   },
   "file_format": {
-    "message": "[TO_TRANSLATE] File format:",
+    "message": "Format de fichier :",
     "description": "Label for file format selection"
   },
   "export_scope": {
-    "message": "[TO_TRANSLATE] Export scope:",
+    "message": "Portée de l'exportation :",
     "description": "Label for export scope selection"
   },
   "scope_all": {
-    "message": "[TO_TRANSLATE] Entire conversation",
+    "message": "Conversation entière",
     "description": "Option to export entire conversation"
   },
   "scope_selected": {
-    "message": "[TO_TRANSLATE] Only selected messages",
+    "message": "Seulement les messages sélectionnés",
     "description": "Option to export only selected messages"
   },
   "advanced_options_show": {
-    "message": "[TO_TRANSLATE] Show advanced options",
+    "message": "Afficher les options avancées",
     "description": "Button to show advanced options"
   },
   "advanced_options_hide": {
-    "message": "[TO_TRANSLATE] Hide advanced options",
+    "message": "Masquer les options avancées",
     "description": "Button to hide advanced options"
   },
   "include_metadata": {
-    "message": "[TO_TRANSLATE] Include metadata",
+    "message": "Inclure les métadonnées",
     "description": "Checkbox label for including metadata"
   },
   "target_local": {
-    "message": "[TO_TRANSLATE] Local file",
+    "message": "Fichier local",
     "description": "Local file export target"
   },
   "target_notion": {
-    "message": "[TO_TRANSLATE] Notion",
+    "message": "Notion",
     "description": "Notion export target"
   },
   "target_clipboard": {
-    "message": "[TO_TRANSLATE] Clipboard",
+    "message": "Presse-papiers",
     "description": "Clipboard export target"
   },
   "format_markdown": {
-    "message": "[TO_TRANSLATE] Markdown",
+    "message": "Markdown",
     "description": "Markdown format"
   },
   "format_json": {
-    "message": "[TO_TRANSLATE] JSON",
+    "message": "JSON",
     "description": "JSON format"
   },
   "format_plain_text": {
-    "message": "[TO_TRANSLATE] Plain text",
+    "message": "Texte brut",
     "description": "Plain text format"
   },
   "notion_hint": {
-    "message": "[TO_TRANSLATE] Configure the Notion integration in Settings first.",
+    "message": "Configurez d'abord l'intégration Notion dans les Paramètres.",
     "description": "Hint for Notion configuration"
   },
   "open_settings": {
-    "message": "[TO_TRANSLATE] Open settings",
+    "message": "Ouvrir les paramètres",
     "description": "Button to open settings page"
   },
   "settings": {
-    "message": "[TO_TRANSLATE] Settings",
+    "message": "Paramètres",
     "description": "Settings label"
   },
   "settings_title": {
-    "message": "[TO_TRANSLATE] Chat2Note Settings",
+    "message": "Paramètres de Chat2Note",
     "description": "Settings page title"
   },
   "error_no_active_tab": {
-    "message": "[TO_TRANSLATE] Unable to find the active tab for export",
+    "message": "Impossible de trouver l'onglet actif pour l'exportation",
     "description": "Error when active tab not found"
   },
   "error_not_supported_page": {
-    "message": "[TO_TRANSLATE] Please open ChatGPT, Claude, or DeepSeek to export a conversation.",
+    "message": "Veuillez ouvrir ChatGPT, Claude ou DeepSeek pour exporter une conversation.",
     "description": "Error when not on supported page"
   },
   "notification_exporting": {
-    "message": "[TO_TRANSLATE] Exporting conversation...",
+    "message": "Exportation de la conversation...",
     "description": "Progress notification for export"
   },
   "notification_export_success": {
-    "message": "[TO_TRANSLATE] Exported to $TARGET$ ($FORMAT$)",
+    "message": "Exporté vers $TARGET$ ($FORMAT$)",
     "description": "Success notification for export",
     "placeholders": {
       "target": {
@@ -118,331 +114,331 @@
     }
   },
   "notification_export_failed": {
-    "message": "[TO_TRANSLATE] Export failed",
+    "message": "Échec de l'exportation",
     "description": "Error notification for export failure"
   },
   "notification_view_in_notion": {
-    "message": "[TO_TRANSLATE] View in Notion",
+    "message": "Voir dans Notion",
     "description": "Link text to view exported page in Notion"
   },
   "how_to_use": {
-    "message": "[TO_TRANSLATE] How to use",
+    "message": "Comment utiliser",
     "description": "How-to section title"
   },
   "how_to_step1": {
-    "message": "[TO_TRANSLATE] Open ChatGPT in your browser.",
+    "message": "Ouvrez ChatGPT dans votre navigateur.",
     "description": "First step in how-to guide"
   },
   "how_to_step2": {
-    "message": "[TO_TRANSLATE] Choose the export destination and format.",
+    "message": "Choisissez la destination d'exportation et le format.",
     "description": "Second step in how-to guide"
   },
   "how_to_step3": {
-    "message": "[TO_TRANSLATE] Click the export button.",
+    "message": "Cliquez sur le bouton d'exportation.",
     "description": "Third step in how-to guide"
   },
   "how_to_step4": {
-    "message": "[TO_TRANSLATE] The conversation is exported in the selected format.",
+    "message": "La conversation est exportée dans le format sélectionné.",
     "description": "Fourth step in how-to guide"
   },
   "available_features": {
-    "message": "[TO_TRANSLATE] Available features",
+    "message": "Fonctionnalités disponibles",
     "description": "Features list title"
   },
   "feature_local_download": {
-    "message": "[TO_TRANSLATE] Download to local files",
+    "message": "Télécharger vers les fichiers locaux",
     "description": "Local download feature"
   },
   "feature_notion_integration": {
-    "message": "[TO_TRANSLATE] Notion database integration",
+    "message": "Intégration de base de données Notion",
     "description": "Notion integration feature"
   },
   "feature_clipboard": {
-    "message": "[TO_TRANSLATE] Copy to clipboard",
+    "message": "Copier dans le presse-papiers",
     "description": "Clipboard feature"
   },
   "feature_multiple_formats": {
-    "message": "[TO_TRANSLATE] Markdown / JSON / TXT formats",
+    "message": "Formats Markdown / JSON / TXT",
     "description": "Multiple formats feature"
   },
   "appearance": {
-    "message": "[TO_TRANSLATE] Appearance",
+    "message": "Apparence",
     "description": "Appearance settings section"
   },
   "appearance_description": {
-    "message": "[TO_TRANSLATE] Choose how Chat2Note should look across all extension pages.",
+    "message": "Choisissez l'apparence de Chat2Note sur toutes les pages de l'extension.",
     "description": "Appearance settings description"
   },
   "language_settings": {
-    "message": "[TO_TRANSLATE] Language",
+    "message": "Langue",
     "description": "Language settings label"
   },
   "language_settings_description": {
-    "message": "[TO_TRANSLATE] Choose your preferred language for the extension interface.",
+    "message": "Choisissez votre langue préférée pour l'interface de l'extension.",
     "description": "Language settings description"
   },
   "language_auto": {
-    "message": "[TO_TRANSLATE] Auto (Follow browser)",
+    "message": "Auto (Suivre le navigateur)",
     "description": "Auto language option"
   },
   "language_auto_desc": {
-    "message": "[TO_TRANSLATE] Automatically match browser language",
+    "message": "Correspondre automatiquement à la langue du navigateur",
     "description": "Auto language description"
   },
   "language_en": {
-    "message": "[TO_TRANSLATE] English",
+    "message": "Anglais",
     "description": "English language option"
   },
   "language_en_desc": {
-    "message": "[TO_TRANSLATE] Display interface in English",
+    "message": "Afficher l'interface en anglais",
     "description": "English language description"
   },
   "language_zh_cn": {
-    "message": "[TO_TRANSLATE] 简体中文",
+    "message": "Chinois simplifié",
     "description": "Simplified Chinese language option"
   },
   "language_zh_cn_desc": {
-    "message": "[TO_TRANSLATE] 以简体中文显示界面",
+    "message": "Afficher l'interface en chinois simplifié",
     "description": "Simplified Chinese language description"
   },
   "theme_system": {
-    "message": "[TO_TRANSLATE] System",
+    "message": "Système",
     "description": "System theme option"
   },
   "theme_system_desc": {
-    "message": "[TO_TRANSLATE] Match operating system preference",
+    "message": "Correspondre à la préférence du système d'exploitation",
     "description": "System theme description"
   },
   "theme_light": {
-    "message": "[TO_TRANSLATE] Light",
+    "message": "Clair",
     "description": "Light theme option"
   },
   "theme_light_desc": {
-    "message": "[TO_TRANSLATE] Bright surfaces with dark text",
+    "message": "Surfaces claires avec texte sombre",
     "description": "Light theme description"
   },
   "theme_dark": {
-    "message": "[TO_TRANSLATE] Dark",
+    "message": "Sombre",
     "description": "Dark theme option"
   },
   "theme_dark_desc": {
-    "message": "[TO_TRANSLATE] Dim surfaces with light text",
+    "message": "Surfaces sombres avec texte clair",
     "description": "Dark theme description"
   },
   "notion_integration": {
-    "message": "[TO_TRANSLATE] Notion Integration",
+    "message": "Intégration Notion",
     "description": "Notion integration tab title"
   },
   "notion_integration_settings": {
-    "message": "[TO_TRANSLATE] Notion Integration Settings",
+    "message": "Paramètres d'intégration Notion",
     "description": "Notion integration settings section title"
   },
   "notion_enable": {
-    "message": "[TO_TRANSLATE] Enable Notion integration",
+    "message": "Activer l'intégration Notion",
     "description": "Checkbox to enable Notion"
   },
   "notion_enable_description": {
-    "message": "[TO_TRANSLATE] Enable to export conversations directly to a Notion database.",
+    "message": "Activez pour exporter les conversations directement vers une base de données Notion.",
     "description": "Notion enable description"
   },
   "notion_api_token": {
-    "message": "[TO_TRANSLATE] Notion API Token",
+    "message": "Jeton API Notion",
     "description": "Notion API token field label"
   },
   "notion_api_token_description": {
-    "message": "[TO_TRANSLATE] Internal Integration Token from the Notion Integrations page",
+    "message": "Jeton d'intégration interne depuis la page Notion Integrations",
     "description": "Notion API token description"
   },
   "notion_api_token_placeholder": {
-    "message": "[TO_TRANSLATE] Enter your API token",
+    "message": "Saisissez votre jeton API",
     "description": "Notion API token placeholder"
   },
   "notion_database_id": {
-    "message": "[TO_TRANSLATE] Notion Database ID",
+    "message": "ID de la base de données Notion",
     "description": "Notion database ID field label"
   },
   "notion_database_id_description": {
-    "message": "[TO_TRANSLATE] ID of the target database, format: xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "message": "ID de la base de données cible, format : xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "description": "Notion database ID description"
   },
   "notion_database_id_placeholder": {
-    "message": "[TO_TRANSLATE] xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     "description": "Notion database ID placeholder"
   },
   "notion_test_connection": {
-    "message": "[TO_TRANSLATE] Test connection",
+    "message": "Tester la connexion",
     "description": "Test connection button"
   },
   "notion_testing": {
-    "message": "[TO_TRANSLATE] Testing...",
+    "message": "Test en cours...",
     "description": "Testing connection status"
   },
   "notion_connected": {
-    "message": "[TO_TRANSLATE] Connected",
+    "message": "Connecté",
     "description": "Connected status"
   },
   "notion_disconnected": {
-    "message": "[TO_TRANSLATE] Disconnected",
+    "message": "Déconnecté",
     "description": "Disconnected status"
   },
   "notion_unknown": {
-    "message": "[TO_TRANSLATE] Unknown",
+    "message": "Inconnu",
     "description": "Unknown connection status"
   },
   "notion_how_to_configure": {
-    "message": "[TO_TRANSLATE] How to configure the Notion integration",
+    "message": "Comment configurer l'intégration Notion",
     "description": "Notion configuration guide title"
   },
   "notion_setup_step1": {
-    "message": "[TO_TRANSLATE] Visit Notion Integrations",
+    "message": "Visitez Notion Integrations",
     "description": "First step in Notion setup"
   },
   "notion_setup_step2": {
-    "message": "[TO_TRANSLATE] Create a new integration and copy the \"Internal Integration Token\"",
+    "message": "Créez une nouvelle intégration et copiez le \"Internal Integration Token\"",
     "description": "Second step in Notion setup"
   },
   "notion_setup_step3": {
-    "message": "[TO_TRANSLATE] Create a new database in Notion or use an existing one",
+    "message": "Créez une nouvelle base de données dans Notion ou utilisez-en une existante",
     "description": "Third step in Notion setup"
   },
   "notion_setup_step4": {
-    "message": "[TO_TRANSLATE] Share the database with your integration",
+    "message": "Partagez la base de données avec votre intégration",
     "description": "Fourth step in Notion setup"
   },
   "notion_setup_step5": {
-    "message": "[TO_TRANSLATE] Copy the database ID (the 32 characters in the database URL)",
+    "message": "Copiez l'ID de la base de données (les 32 caractères dans l'URL de la base de données)",
     "description": "Fifth step in Notion setup"
   },
   "notion_setup_step6": {
-    "message": "[TO_TRANSLATE] Fill in the information above and test the connection",
+    "message": "Renseignez les informations ci-dessus et testez la connexion",
     "description": "Sixth step in Notion setup"
   },
   "export_settings": {
-    "message": "[TO_TRANSLATE] Export Settings",
+    "message": "Paramètres d'exportation",
     "description": "Export settings tab title"
   },
   "export_default_format": {
-    "message": "[TO_TRANSLATE] Default export format",
+    "message": "Format d'export par défaut",
     "description": "Default format setting label"
   },
   "export_default_format_description": {
-    "message": "[TO_TRANSLATE] Choose the default file format for exports",
+    "message": "Choisissez le format de fichier par défaut pour les exports",
     "description": "Default format description"
   },
   "export_default_target": {
-    "message": "[TO_TRANSLATE] Default export destination",
+    "message": "Destination d'export par défaut",
     "description": "Default target setting label"
   },
   "export_default_target_description": {
-    "message": "[TO_TRANSLATE] Choose the default export destination",
+    "message": "Choisissez la destination d'exportation par défaut",
     "description": "Default target description"
   },
   "export_default_scope": {
-    "message": "[TO_TRANSLATE] Default export scope",
+    "message": "Portée d'exportation par défaut",
     "description": "Default scope setting label"
   },
   "export_default_scope_description": {
-    "message": "[TO_TRANSLATE] Choose whether to export entire conversations or only selected messages by default",
+    "message": "Choisissez d'exporter par défaut les conversations entières ou uniquement les messages sélectionnés",
     "description": "Default scope description"
   },
   "export_include_metadata_description": {
-    "message": "[TO_TRANSLATE] Include source URL and export timestamps in exported files",
+    "message": "Inclure l'URL source et les horodatages d'exportation dans les fichiers exportés",
     "description": "Include metadata description"
   },
   "export_filename_template": {
-    "message": "[TO_TRANSLATE] File name template",
+    "message": "Modèle de nom de fichier",
     "description": "Filename template setting label"
   },
   "export_filename_template_description": {
-    "message": "[TO_TRANSLATE] Supports variables: {{title}}, {{date}}, {{time}}, {{timestamp}}",
+    "message": "Prend en charge les variables : {{title}}, {{date}}, {{time}}, {{timestamp}}",
     "description": "Filename template description"
   },
   "export_filename_template_placeholder": {
-    "message": "[TO_TRANSLATE] {{title}}_{{date}}",
+    "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
   },
   "filename_variables_title": {
-    "message": "[TO_TRANSLATE] File name template variables",
+    "message": "Variables de modèle de nom de fichier",
     "description": "Filename variables card title"
   },
   "filename_var_title": {
-    "message": "[TO_TRANSLATE] Conversation title",
+    "message": "Titre de la conversation",
     "description": "Title variable description"
   },
   "filename_var_date": {
-    "message": "[TO_TRANSLATE] Date (YYYY-MM-DD)",
+    "message": "Date (AAAA-MM-JJ)",
     "description": "Date variable description"
   },
   "filename_var_time": {
-    "message": "[TO_TRANSLATE] Time (HH-MM-SS)",
+    "message": "Heure (HH-MM-SS)",
     "description": "Time variable description"
   },
   "filename_var_timestamp": {
-    "message": "[TO_TRANSLATE] Timestamp",
+    "message": "Horodatage",
     "description": "Timestamp variable description"
   },
   "config_import_export_title": {
-    "message": "[TO_TRANSLATE] Configuration import & export",
+    "message": "Importation et exportation de la configuration",
     "description": "Config import/export card title"
   },
   "config_export_info1": {
-    "message": "[TO_TRANSLATE] Exported files include schema version, app version, and the export timestamp.",
+    "message": "Les fichiers exportés incluent la version du schéma, la version de l'application et l'horodatage de l'exportation.",
     "description": "Config export info 1"
   },
   "config_export_info2": {
-    "message": "[TO_TRANSLATE] Importing a file will replace all current settings after confirmation.",
+    "message": "L'importation d'un fichier remplacera tous les paramètres actuels après confirmation.",
     "description": "Config export info 2"
   },
   "config_export_info3": {
-    "message": "[TO_TRANSLATE] When exporting, you can choose whether to include sensitive information (API tokens).",
+    "message": "Lors de l'exportation, vous pouvez choisir d'inclure ou non les informations sensibles (jetons API).",
     "description": "Config export info 3"
   },
   "config_export_info4": {
-    "message": "[TO_TRANSLATE] For security, sensitive information in imported files is automatically encrypted.",
+    "message": "Pour des raisons de sécurité, les informations sensibles dans les fichiers importés sont automatiquement chiffrées.",
     "description": "Config export info 4"
   },
   "config_export_info5": {
-    "message": "[TO_TRANSLATE] Files containing sensitive information will have \"-sensitive\" in the filename.",
+    "message": "Les fichiers contenant des informations sensibles auront \"-sensitive\" dans le nom de fichier.",
     "description": "Config export info 5"
   },
   "save_settings": {
-    "message": "[TO_TRANSLATE] Save settings",
+    "message": "Enregistrer les paramètres",
     "description": "Save settings button"
   },
   "saving": {
-    "message": "[TO_TRANSLATE] Saving...",
+    "message": "Enregistrement...",
     "description": "Saving status"
   },
   "reload": {
-    "message": "[TO_TRANSLATE] Reload",
+    "message": "Recharger",
     "description": "Reload button"
   },
   "reset_settings": {
-    "message": "[TO_TRANSLATE] Reset settings",
+    "message": "Réinitialiser les paramètres",
     "description": "Reset settings button"
   },
   "export_config": {
-    "message": "[TO_TRANSLATE] Export config",
+    "message": "Config d'exportation",
     "description": "Export config button"
   },
   "import_config": {
-    "message": "[TO_TRANSLATE] Import config",
+    "message": "Importer la configuration",
     "description": "Import config button"
   },
   "notification_saving": {
-    "message": "[TO_TRANSLATE] Saving settings...",
+    "message": "Enregistrement des paramètres...",
     "description": "Saving settings notification"
   },
   "notification_settings_saved": {
-    "message": "[TO_TRANSLATE] Settings saved successfully",
+    "message": "Paramètres enregistrés avec succès",
     "description": "Settings saved notification"
   },
   "notification_settings_load_failed": {
-    "message": "[TO_TRANSLATE] Failed to load settings",
+    "message": "Échec du chargement des paramètres",
     "description": "Load settings failed notification"
   },
   "notification_settings_save_failed": {
-    "message": "[TO_TRANSLATE] Failed to save settings: $ERROR$",
+    "message": "Échec de l'enregistrement des paramètres : $ERROR$",
     "description": "Save settings failed notification",
     "placeholders": {
       "error": {
@@ -452,7 +448,7 @@
     }
   },
   "notification_validation_failed": {
-    "message": "[TO_TRANSLATE] Configuration validation failed: $ERRORS$",
+    "message": "Échec de la validation de la configuration : $ERRORS$",
     "description": "Validation failed notification",
     "placeholders": {
       "errors": {
@@ -462,23 +458,23 @@
     }
   },
   "notification_notion_config_incomplete": {
-    "message": "[TO_TRANSLATE] Please complete the Notion configuration first",
+    "message": "Veuillez d'abord compléter la configuration Notion",
     "description": "Notion config incomplete notification"
   },
   "notification_notion_testing": {
-    "message": "[TO_TRANSLATE] Testing Notion connection...",
+    "message": "Test de la connexion Notion...",
     "description": "Testing Notion connection notification"
   },
   "notification_notion_test_success": {
-    "message": "[TO_TRANSLATE] Notion connection test succeeded",
+    "message": "Test de connexion à Notion réussi",
     "description": "Notion test success notification"
   },
   "notification_notion_test_failed": {
-    "message": "[TO_TRANSLATE] Notion connection test failed",
+    "message": "Test de connexion à Notion échoué",
     "description": "Notion test failed notification"
   },
   "notification_connection_test_failed": {
-    "message": "[TO_TRANSLATE] Connection test failed: $ERROR$",
+    "message": "Test de connexion échoué : $ERROR$",
     "description": "Connection test failed notification",
     "placeholders": {
       "error": {
@@ -488,19 +484,19 @@
     }
   },
   "confirm_reset_settings": {
-    "message": "[TO_TRANSLATE] Are you sure you want to reset all settings? This cannot be undone.",
+    "message": "Êtes-vous sûr de vouloir réinitialiser tous les paramètres ? Cette action ne peut pas être annulée.",
     "description": "Reset settings confirmation"
   },
   "notification_resetting": {
-    "message": "[TO_TRANSLATE] Resetting settings...",
+    "message": "Réinitialisation des paramètres...",
     "description": "Resetting notification"
   },
   "notification_settings_reset": {
-    "message": "[TO_TRANSLATE] Settings have been reset",
+    "message": "Les paramètres ont été réinitialisés",
     "description": "Settings reset notification"
   },
   "notification_reset_failed": {
-    "message": "[TO_TRANSLATE] Failed to reset settings: $ERROR$",
+    "message": "Échec de la réinitialisation des paramètres : $ERROR$",
     "description": "Reset failed notification",
     "placeholders": {
       "error": {
@@ -510,15 +506,15 @@
     }
   },
   "confirm_export_sensitive": {
-    "message": "[TO_TRANSLATE] Do you want to include sensitive information (like Notion API tokens) in the export?\\n\\nWARNING: Including sensitive information means the exported file will contain your API tokens.\\n   Only select this if you trust where the file will be stored and who will access it.\\n\\nClick OK to include sensitive info, or Cancel to export without sensitive info.",
+    "message": "Voulez-vous inclure les informations sensibles (comme les jetons de l'API Notion) dans l'exportation ?\\n\\nATTENTION : Inclure des informations sensibles signifie que le fichier exporté contiendra vos jetons d'API.\\n   Ne sélectionnez cette option que si vous faites confiance à l'emplacement de stockage du fichier et aux personnes qui y auront accès.\\n\\nCliquez sur OK pour inclure les informations sensibles, ou sur Annuler pour exporter sans les informations sensibles.",
     "description": "Confirm export with sensitive data"
   },
   "notification_exporting_config": {
-    "message": "[TO_TRANSLATE] Preparing configuration export...",
+    "message": "Préparation de l'exportation de la configuration...",
     "description": "Exporting config notification"
   },
   "notification_config_exported": {
-    "message": "[TO_TRANSLATE] Configuration exported $SENSITIVITY$ as $FILENAME$",
+    "message": "Configuration exportée $SENSITIVITY$ sous le nom $FILENAME$",
     "description": "Config exported notification",
     "placeholders": {
       "sensitivity": {
@@ -532,15 +528,15 @@
     }
   },
   "config_export_with_sensitive": {
-    "message": "[TO_TRANSLATE] with sensitive information",
+    "message": "avec des informations sensibles",
     "description": "Config exported with sensitive data"
   },
   "config_export_without_sensitive": {
-    "message": "[TO_TRANSLATE] without sensitive information",
+    "message": "sans informations sensibles",
     "description": "Config exported without sensitive data"
   },
   "notification_export_config_failed": {
-    "message": "[TO_TRANSLATE] Failed to export configuration: $ERROR$",
+    "message": "Échec de l'exportation de la configuration : $ERROR$",
     "description": "Export config failed notification",
     "placeholders": {
       "error": {
@@ -550,19 +546,19 @@
     }
   },
   "confirm_import_config": {
-    "message": "[TO_TRANSLATE] Importing a configuration file will overwrite your current settings. Continue?\\n\\nNote: If the file contains sensitive information (API tokens), they will be securely encrypted.\\nIf the file does not contain sensitive information, any existing tokens will be cleared.",
+    "message": "L'importation d'un fichier de configuration écrasera vos paramètres actuels. Continuer ?\\n\\nNote : Si le fichier contient des informations sensibles (jetons API), elles seront chiffrées de manière sécurisée.\\nSi le fichier ne contient pas d'informations sensibles, tous les jetons existants seront supprimés.",
     "description": "Confirm import config"
   },
   "notification_importing_config": {
-    "message": "[TO_TRANSLATE] Importing configuration...",
+    "message": "Importation de la configuration...",
     "description": "Importing config notification"
   },
   "notification_config_imported": {
-    "message": "[TO_TRANSLATE] Configuration imported successfully",
+    "message": "Configuration importée avec succès",
     "description": "Config imported notification"
   },
   "notification_import_config_failed": {
-    "message": "[TO_TRANSLATE] Failed to import configuration: $ERROR$",
+    "message": "Échec de l'importation de la configuration : $ERROR$",
     "description": "Import config failed notification",
     "placeholders": {
       "error": {
@@ -572,15 +568,15 @@
     }
   },
   "loading": {
-    "message": "[TO_TRANSLATE] Loading...",
+    "message": "Chargement...",
     "description": "Loading status"
   },
   "context_menu_save_conversation": {
-    "message": "[TO_TRANSLATE] 保存对话",
+    "message": "Enregistrer la conversation",
     "description": "Context menu item to save conversation"
   },
   "version_info": {
-    "message": "[TO_TRANSLATE] Chat2Note v$VERSION$",
+    "message": "Chat2Note v$version$",
     "description": "Version information",
     "placeholders": {
       "version": {
@@ -657,5 +653,257 @@
   },
   "preview_role_assistant": {
     "message": "Assistant"
+  },
+  "aria_export_to": {
+    "message": "Exporter vers $TARGET$",
+    "description": "Accessibility label for export target buttons",
+    "placeholders": {
+      "target": {
+        "content": "$1",
+        "example": "Notion"
+      }
+    }
+  },
+  "target_obsidian": {
+    "message": "Obsidian",
+    "description": "Obsidian export target"
+  },
+  "notification_export_obsidian_success": {
+    "message": "Envoyé vers Obsidian : $PATH$",
+    "description": "Success notification for Obsidian export",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Daily/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_obsidian_uri_too_long": {
+    "message": "La note est trop volumineuse pour être envoyée via obsidian://. Veuillez plutôt l'exporter en tant que fichier Markdown.",
+    "description": "Error when the Obsidian URI would exceed length limits"
+  },
+  "notification_open_in_obsidian": {
+    "message": "Ouvrir dans Obsidian",
+    "description": "Link text to open the generated Obsidian note"
+  },
+  "obsidian_settings": {
+    "message": "Export Obsidian",
+    "description": "Obsidian settings section title"
+  },
+  "obsidian_settings_description": {
+    "message": "Configurez comment les notes sont envoyées vers votre coffre Obsidian.",
+    "description": "Obsidian settings description"
+  },
+  "obsidian_enable": {
+    "message": "Activer l'export Obsidian",
+    "description": "Toggle for enabling Obsidian integration"
+  },
+  "obsidian_enable_description": {
+    "message": "Autoriser Chat2Note à envoyer des notes via les liens obsidian://.",
+    "description": "Description for Obsidian enable toggle"
+  },
+  "obsidian_vault_name_label": {
+    "message": "Nom du coffre",
+    "description": "Label for Obsidian vault name"
+  },
+  "obsidian_vault_name_description": {
+    "message": "Entrez le nom exact de votre coffre Obsidian.",
+    "description": "Description for Obsidian vault name"
+  },
+  "obsidian_vault_folder_label": {
+    "message": "Sous-dossier (facultatif)",
+    "description": "Label for Obsidian folder path"
+  },
+  "obsidian_vault_folder_description": {
+    "message": "Les notes seront créées dans ce dossier. Laissez vide pour utiliser la racine du coffre.",
+    "description": "Description for Obsidian folder path"
+  },
+  "obsidian_open_mode_label": {
+    "message": "Après l'exportation",
+    "description": "Label for Obsidian open mode"
+  },
+  "obsidian_open_mode_description": {
+    "message": "Choisissez ce que Chat2Note doit faire après l'envoi de la note.",
+    "description": "Description for Obsidian open mode"
+  },
+  "obsidian_open_mode_note": {
+    "message": "Ouvrir la nouvelle note",
+    "description": "Option to open new note"
+  },
+  "obsidian_open_mode_app": {
+    "message": "Ouvrir le coffre",
+    "description": "Option to open the vault"
+  },
+  "obsidian_open_mode_none": {
+    "message": "Ne rien faire",
+    "description": "Option to not open Obsidian automatically"
+  },
+  "obsidian_enforce_markdown_label": {
+    "message": "Toujours utiliser Markdown",
+    "description": "Label for strict Markdown toggle"
+  },
+  "obsidian_enforce_markdown_description": {
+    "message": "Obsidian ne prend en charge que le contenu Markdown. Gardez cette option activée pour appliquer automatiquement le Markdown.",
+    "description": "Description for strict Markdown toggle"
+  },
+  "obsidian_note_path_hint": {
+    "message": "Les notes seront enregistrées sous $PATH$ dans \"$VAULT$\".",
+    "description": "Hint showing the resulting Obsidian path",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Daily/Chat2Note Export.md"
+      },
+      "vault": {
+        "content": "$2",
+        "example": "Second Brain"
+      }
+    }
+  },
+  "obsidian_folder_root": {
+    "message": "(racine du coffre)",
+    "description": "Placeholder for vault root"
+  },
+  "obsidian_vault_placeholder": {
+    "message": "votre coffre",
+    "description": "Placeholder for vault name"
+  },
+  "obsidian_sample_note_title": {
+    "message": "Export Chat2Note",
+    "description": "Sample note title"
+  },
+  "obsidian_target_hint": {
+    "message": "Assurez-vous que l'application de bureau Obsidian est installée et que les liens obsidian:// sont autorisés.",
+    "description": "Hint shown when Obsidian target is selected"
+  },
+  "obsidian_format_locked": {
+    "message": "L'exportation Obsidian utilise uniquement le Markdown.",
+    "description": "Hint indicating Markdown is enforced"
+  },
+  "obsidian_format_required": {
+    "message": "L'exportation Obsidian ne prend en charge que le Markdown. Veuillez changer le format pour Markdown.",
+    "description": "Error shown when a non-Markdown format is selected"
+  },
+  "language_fr": {
+    "message": "Français",
+    "description": "French language option"
+  },
+  "language_fr_desc": {
+    "message": "Afficher l'interface en français",
+    "description": "French language description"
+  },
+  "language_de": {
+    "message": "Allemand",
+    "description": "German language option"
+  },
+  "language_de_desc": {
+    "message": "Afficher l'interface en allemand",
+    "description": "German language description"
+  },
+  "app_settings_subtitle": {
+    "message": "Configurez comment les conversations IA sont exportées",
+    "description": "Application subtitle in settings page"
+  },
+  "feedback_view_page": {
+    "message": "Voir la page"
+  },
+  "feedback_open_settings": {
+    "message": "Ouvrir les paramètres"
+  },
+  "feedback_try_again": {
+    "message": "Réessayer"
+  },
+  "feedback_please_try_exporting_again": {
+    "message": "Veuillez réessayer d'exporter."
+  },
+  "feedback_configuration_validation_failed": {
+    "message": "Échec de la validation de la configuration"
+  },
+  "feedback_export_successful": {
+    "message": "Exportation réussie"
+  },
+  "feedback_open_file": {
+    "message": "Ouvrir le fichier"
+  },
+  "feedback_connection_test_succeeded": {
+    "message": "Test de connexion réussi"
+  },
+  "feedback_file_saved_to_downloads": {
+    "message": "Fichier enregistré dans votre dossier de téléchargements"
+  },
+  "feedback_export_failed": {
+    "message": "Échec de l'exportation"
+  },
+  "feedback_connection_test_failed": {
+    "message": "Test de connexion échoué"
+  },
+  "feedback_successfully_connected_to_notion_api": {
+    "message": "Connexion à l'API Notion établie avec succès"
+  },
+  "error_network_connection_failed": {
+    "message": "La connexion réseau a échoué. Veuillez vérifier votre connexion Internet."
+  },
+  "feedback_view_help": {
+    "message": "Voir l'aide"
+  },
+  "feedback_unable_to_connect_to_notion_api": {
+    "message": "Impossible de se connecter à l'API Notion. Veuillez vérifier votre configuration"
+  },
+  "error_storage_permissions_failed": {
+    "message": "Les autorisations de stockage ont échoué. Veuillez vérifier les autorisations de l'extension."
+  },
+  "feedback_troubleshooting": {
+    "message": "Dépannage"
+  },
+  "error_page_parsing_failed": {
+    "message": "L'analyse de la page a échoué. Veuillez vous assurer que vous êtes sur une page de chat prise en charge."
+  },
+  "error_notion_api_request_failed": {
+    "message": "La requête vers l'API Notion a échoué. Veuillez vérifier votre configuration."
+  },
+  "error_export_failed_please_try_again_later": {
+    "message": "Échec de l'exportation. Veuillez réessayer plus tard."
+  },
+  "error_notion_api_request_failed_short": {
+    "message": "Requête API Notion échouée"
+  },
+  "error_storage_operation_failed": {
+    "message": "Échec de l'opération de stockage"
+  },
+  "error_database_id_format_is_invalid": {
+    "message": "Le format de l'ID de la base de données est invalide"
+  },
+  "error_api_token_cannot_be_empty": {
+    "message": "Le jeton API ne peut pas être vide"
+  },
+  "error_storage_quota_exceeded": {
+    "message": "Quota de stockage dépassé"
+  },
+  "error_api_token_is_invalid_or_has_expired": {
+    "message": "Le jeton API est invalide ou a expiré"
+  },
+  "error_database_id_cannot_be_empty": {
+    "message": "L'ID de la base de données ne peut pas être vide"
+  },
+  "error_request_data_format_is_invalid": {
+    "message": "Le format des données de la requête est invalide"
+  },
+  "error_database_not_found_check_database_id": {
+    "message": "Base de données non trouvée. Veuillez vérifier l'ID de la base de données."
+  },
+  "error_api_calls_are_rate_limited_please_try_again_later": {
+    "message": "Les appels d'API sont limités par taux. Veuillez réessayer plus tard."
+  },
+  "error_unknown_clipboard_error": {
+    "message": "Erreur inconnue du presse-papiers"
+  },
+  "error_unknown_error_occurred": {
+    "message": "Erreur inconnue survenue"
+  },
+  "error_invalid_theme_preference": {
+    "message": "Préférence de thème non valide"
+  },
+  "error_missing_storage_permission_review_settings": {
+    "message": "Permission de stockage manquante. Veuillez vérifier les paramètres de l'extension."
   }
 }

@@ -1,6 +1,7 @@
 import type { ChatMessage } from '../../types/chat'
 import t, { getCurrentLocale } from '../../i18n'
 import { MessageSelectionManager } from './selection-manager'
+import { applyThemeTokens } from '../../utils/theme'
 
 /**
  * Preview card component
@@ -35,6 +36,9 @@ export class MessagePreviewCard {
     this.selectionManager.selectAll(messages.length)
 
     this.render()
+
+    // Apply theme tokens to preview card for proper styling
+    this.applyThemeToPreviewCard()
   }
 
   hide(): void {
@@ -323,5 +327,20 @@ export class MessagePreviewCard {
     if (cancelCallback) {
       cancelCallback()
     }
+  }
+
+  private applyThemeToPreviewCard(): void {
+    if (!this.container) return
+
+    // Detect current theme preference
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const theme = prefersDark ? 'dark' : 'light'
+
+    // Apply theme tokens to the preview card container
+    applyThemeTokens(this.container, theme)
+
+    // Add theme class and attribute for additional styling
+    this.container.classList.add('chat2note-theme-scope')
+    this.container.setAttribute('data-theme', theme)
   }
 }

@@ -8,6 +8,7 @@ import {
 } from '../types/export'
 import { NotionService } from './notion'
 import { configStorage } from '../config/storage'
+import t from '../i18n'
 import { resolvePlatformLabel } from '../utils/platform'
 import { ObsidianService } from './obsidian'
 import { convertMathFormula, generateConversationMarkdown } from '../utils/markdown'
@@ -49,7 +50,7 @@ export class ExportService {
       console.error('Export failed:', error)
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
+        error: error instanceof Error ? error.message : t('error_unknown_error_occurred'),
       }
     }
   }

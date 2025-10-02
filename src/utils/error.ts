@@ -1,3 +1,5 @@
+import t from '../i18n'
+
 export interface ErrorContext {
   component?: string
   action?: string
@@ -70,22 +72,22 @@ export class ErrorHandler {
 
     // Return a user-friendly message based on the error type
     if (report.message.includes('NetworkError')) {
-      return 'Network connection failed. Please check your internet connection.'
+      return t('error_network_connection_failed')
     }
 
     if (report.message.includes('Notion') || report.message.includes('API')) {
-      return 'Notion API request failed. Please check your configuration.'
+      return t('error_notion_api_request_failed')
     }
 
     if (report.message.includes('storage') || report.message.includes('permission')) {
-      return 'Storage permissions failed. Please review the extension permissions.'
+      return t('error_storage_permissions_failed')
     }
 
     if (report.message.includes('parsing') || report.message.includes('parse')) {
-      return 'Page parsing failed. Please make sure you are on a supported chat page.'
+      return t('error_page_parsing_failed')
     }
 
-    return 'Export failed. Please try again later.'
+    return t('error_export_failed_please_try_again_later')
   }
 
   /**
@@ -109,13 +111,13 @@ export class ErrorHandler {
     const errors: string[] = []
 
     if (!config.apiToken) {
-      errors.push('API token cannot be empty')
+      errors.push(t('error_api_token_cannot_be_empty'))
     }
 
     if (!config.databaseId) {
-      errors.push('Database ID cannot be empty')
+      errors.push(t('error_database_id_cannot_be_empty'))
     } else if (!/^[a-f0-9]{32}$/.test(config.databaseId.replace(/-/g, ''))) {
-      errors.push('Database ID format is invalid')
+      errors.push(t('error_database_id_format_is_invalid'))
     }
 
     if (errors.length > 0) {
@@ -131,16 +133,16 @@ export class ErrorHandler {
    * Handle Notion API errors
    */
   handleNotionError(error: any): never {
-    let userMessage = 'Notion API request failed'
+    let userMessage = t('error_notion_api_request_failed_short')
 
     if (error.code === 'unauthorized') {
-      userMessage = 'API token is invalid or has expired'
+      userMessage = t('error_api_token_is_invalid_or_has_expired')
     } else if (error.code === 'object_not_found') {
-      userMessage = 'Database not found. Please check the database ID.'
+      userMessage = t('error_database_not_found_check_database_id')
     } else if (error.code === 'rate_limited') {
-      userMessage = 'API calls are rate limited. Please try again later.'
+      userMessage = t('error_api_calls_are_rate_limited_please_try_again_later')
     } else if (error.code === 'validation_error') {
-      userMessage = 'Request data format is invalid'
+      userMessage = t('error_request_data_format_is_invalid')
     }
 
     throw this.createUserError(`Notion API error: ${error.message}`, userMessage, {
@@ -153,12 +155,12 @@ export class ErrorHandler {
    * Handle storage errors
    */
   handleStorageError(error: any): never {
-    let userMessage = 'Storage operation failed'
+    let userMessage = t('error_storage_operation_failed')
 
     if (error.message.includes('QUOTA')) {
-      userMessage = 'Storage quota exceeded'
+      userMessage = t('error_storage_quota_exceeded')
     } else if (error.message.includes('permission')) {
-      userMessage = 'Missing storage permission. Please review the extension settings.'
+      userMessage = t('error_missing_storage_permission_review_settings')
     }
 
     throw this.createUserError(`Storage error: ${error.message}`, userMessage, {

@@ -8,7 +8,7 @@
     "description": "Application subtitle in popup"
   },
   "app_settings_subtitle": {
-    "message": "Configure how ChatGPT conversations are exported",
+    "message": "Configure how AI conversations are exported",
     "description": "Application subtitle in settings page"
   },
   "export_button": {
@@ -726,7 +726,7 @@
     "description": "Context menu item to save conversation"
   },
   "version_info": {
-    "message": "Chat2Note v$VERSION$",
+    "message": "Chat2Note v$version$",
     "description": "Version information",
     "placeholders": {
       "version": {
@@ -803,5 +803,107 @@
   },
   "preview_role_assistant": {
     "message": "Assistant"
+  },
+  "feedback_export_successful": {
+    "message": "Export successful"
+  },
+  "feedback_view_page": {
+    "message": "View page"
+  },
+  "feedback_open_file": {
+    "message": "Open file"
+  },
+  "feedback_file_saved_to_downloads": {
+    "message": "File saved to your downloads folder"
+  },
+  "feedback_export_failed": {
+    "message": "Export failed"
+  },
+  "feedback_try_again": {
+    "message": "Try again"
+  },
+  "feedback_please_try_exporting_again": {
+    "message": "Please try exporting again."
+  },
+  "feedback_configuration_validation_failed": {
+    "message": "Configuration validation failed"
+  },
+  "feedback_open_settings": {
+    "message": "Open settings"
+  },
+  "feedback_connection_test_succeeded": {
+    "message": "Connection test succeeded"
+  },
+  "feedback_successfully_connected_to_notion_api": {
+    "message": "Successfully connected to the Notion API"
+  },
+  "feedback_connection_test_failed": {
+    "message": "Connection test failed"
+  },
+  "feedback_unable_to_connect_to_notion_api": {
+    "message": "Unable to connect to the Notion API. Please check your configuration"
+  },
+  "feedback_view_help": {
+    "message": "View help"
+  },
+  "feedback_troubleshooting": {
+    "message": "Troubleshooting"
+  },
+  "error_network_connection_failed": {
+    "message": "Network connection failed. Please check your internet connection."
+  },
+  "error_notion_api_request_failed": {
+    "message": "Notion API request failed. Please check your configuration."
+  },
+  "error_storage_permissions_failed": {
+    "message": "Storage permissions failed. Please review the extension permissions."
+  },
+  "error_page_parsing_failed": {
+    "message": "Page parsing failed. Please make sure you are on a supported chat page."
+  },
+  "error_export_failed_please_try_again_later": {
+    "message": "Export failed. Please try again later."
+  },
+  "error_api_token_cannot_be_empty": {
+    "message": "API token cannot be empty"
+  },
+  "error_database_id_cannot_be_empty": {
+    "message": "Database ID cannot be empty"
+  },
+  "error_database_id_format_is_invalid": {
+    "message": "Database ID format is invalid"
+  },
+  "error_notion_api_request_failed_short": {
+    "message": "Notion API request failed"
+  },
+  "error_api_token_is_invalid_or_has_expired": {
+    "message": "API token is invalid or has expired"
+  },
+  "error_database_not_found_check_database_id": {
+    "message": "Database not found. Please check the database ID."
+  },
+  "error_api_calls_are_rate_limited_please_try_again_later": {
+    "message": "API calls are rate limited. Please try again later."
+  },
+  "error_request_data_format_is_invalid": {
+    "message": "Request data format is invalid"
+  },
+  "error_storage_operation_failed": {
+    "message": "Storage operation failed"
+  },
+  "error_storage_quota_exceeded": {
+    "message": "Storage quota exceeded"
+  },
+  "error_missing_storage_permission_review_settings": {
+    "message": "Missing storage permission. Please review the extension settings."
+  },
+  "error_unknown_error_occurred": {
+    "message": "Unknown error occurred"
+  },
+  "error_invalid_theme_preference": {
+    "message": "Invalid theme preference"
+  },
+  "error_unknown_clipboard_error": {
+    "message": "Unknown clipboard error"
   }
 }

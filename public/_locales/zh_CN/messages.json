@@ -8,7 +8,7 @@
     "description": "弹出窗口的应用副标题"
   },
   "app_settings_subtitle": {
-    "message": "配置 ChatGPT 对话的导出方式",
+    "message": "配置 AI 对话的导出方式",
     "description": "设置页面的应用副标题"
   },
   "export_button": {
@@ -710,7 +710,7 @@
     "description": "保存对话的右键菜单项"
   },
   "version_info": {
-    "message": "Chat2Note v$VERSION$",
+    "message": "Chat2Note v$version$",
     "description": "版本信息",
     "placeholders": {
       "version": {
@@ -787,5 +787,123 @@
   },
   "preview_role_assistant": {
     "message": "助手"
+  },
+  "language_fr": {
+    "message": "法语",
+    "description": "French language option"
+  },
+  "language_fr_desc": {
+    "message": "以法语显示界面",
+    "description": "French language description"
+  },
+  "language_de": {
+    "message": "德语",
+    "description": "German language option"
+  },
+  "language_de_desc": {
+    "message": "以德语显示界面",
+    "description": "German language description"
+  },
+  "feedback_open_file": {
+    "message": "打开文件"
+  },
+  "feedback_export_successful": {
+    "message": "导出成功"
+  },
+  "feedback_view_page": {
+    "message": "查看页面"
+  },
+  "feedback_file_saved_to_downloads": {
+    "message": "文件已保存至您的下载文件夹"
+  },
+  "feedback_open_settings": {
+    "message": "打开设置"
+  },
+  "feedback_connection_test_succeeded": {
+    "message": "连接测试成功"
+  },
+  "feedback_try_again": {
+    "message": "重试"
+  },
+  "feedback_configuration_validation_failed": {
+    "message": "配置验证失败"
+  },
+  "feedback_export_failed": {
+    "message": "导出失败"
+  },
+  "feedback_please_try_exporting_again": {
+    "message": "请尝试重新导出。"
+  },
+  "feedback_view_help": {
+    "message": "查看帮助"
+  },
+  "feedback_troubleshooting": {
+    "message": "故障排除"
+  },
+  "feedback_connection_test_failed": {
+    "message": "连接测试失败"
+  },
+  "error_network_connection_failed": {
+    "message": "网络连接失败，请检查您的互联网连接。"
+  },
+  "error_storage_permissions_failed": {
+    "message": "存储权限获取失败。请检查扩展权限设置。"
+  },
+  "error_page_parsing_failed": {
+    "message": "页面解析失败。请确保您位于受支持的聊天页面。"
+  },
+  "feedback_unable_to_connect_to_notion_api": {
+    "message": "无法连接到 Notion API。请检查您的配置"
+  },
+  "feedback_successfully_connected_to_notion_api": {
+    "message": "已成功连接到Notion API"
+  },
+  "error_notion_api_request_failed": {
+    "message": "Notion API 请求失败。请检查您的配置。"
+  },
+  "error_export_failed_please_try_again_later": {
+    "message": "导出失败，请稍后重试。"
+  },
+  "error_database_id_cannot_be_empty": {
+    "message": "数据库ID不能为空"
+  },
+  "error_api_token_cannot_be_empty": {
+    "message": "API令牌不能为空"
+  },
+  "error_storage_quota_exceeded": {
+    "message": "存储配额已超出"
+  },
+  "error_database_not_found_check_database_id": {
+    "message": "数据库未找到，请检查数据库ID。"
+  },
+  "error_database_id_format_is_invalid": {
+    "message": "数据库ID格式无效"
+  },
+  "error_storage_operation_failed": {
+    "message": "存储操作失败"
+  },
+  "error_notion_api_request_failed_short": {
+    "message": "Notion API 请求失败"
+  },
+  "error_api_token_is_invalid_or_has_expired": {
+    "message": "API令牌无效或已过期"
+  },
+  "error_api_calls_are_rate_limited_please_try_again_later": {
+    "message": "API调用受到速率限制，请稍后重试。"
+  },
+  "error_request_data_format_is_invalid": {
+    "message": "请求数据格式无效"
+  },
+  "error_invalid_theme_preference": {
+    "message": "主题偏好设置无效"
+  },
+  "error_unknown_error_occurred": {
+    "message": "发生未知错误"
+  },
+  "error_unknown_clipboard_error": {
+    "message": "未知剪贴板错误"
+  },
+  "error_missing_storage_permission_review_settings": {
+    "message": "缺少存储权限。请检查扩展设置。"
   }
 }

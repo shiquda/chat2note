@@ -1,3 +1,5 @@
+import t from '../../i18n'
+
 /**
  * Handle clipboard export in content script context
  * Uses DOM manipulation to copy text to clipboard
@@ -33,7 +35,7 @@ export async function handleClipboardExport(
       }
     }
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Unknown clipboard error'
+    const message = error instanceof Error ? error.message : t('error_unknown_clipboard_error')
     return { success: false, error: message }
   }
 }
