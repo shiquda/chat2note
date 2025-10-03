@@ -29,6 +29,7 @@ const allowedTargets: AppConfig['export']['defaultTarget'][] = [
   'notion',
   'clipboard',
   'obsidian',
+  'siyuan',
 ]
 const allowedObsidianOpenModes: AppConfig['obsidian']['openMode'][] = ['none', 'note', 'vault']
 const allowedScopes: AppConfig['export']['defaultScope'][] = ['all', 'selected']
@@ -42,7 +43,9 @@ function normalizeBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
 }
 
-export function migrateConfig(stored: any): AppConfig {
+export function migrateConfig(
+  stored: (Partial<AppConfig> & Record<string, unknown>) | undefined
+): AppConfig {
   const base: AppConfig = {
     version: DEFAULT_CONFIG.version,
     notion: { ...DEFAULT_CONFIG.notion },
@@ -137,26 +140,39 @@ export function migrateConfig(stored: any): AppConfig {
       enabled: notionEnabled,
     },
     export: {
-      defaultFormat: allowedFormats.includes(formatCandidate as any)
+      defaultFormat: allowedFormats.includes(
+        formatCandidate as AppConfig['export']['defaultFormat']
+      )
         ? (formatCandidate as AppConfig['export']['defaultFormat'])
         : DEFAULT_CONFIG.export.defaultFormat,
-      defaultTarget: allowedTargets.includes(targetCandidate as any)
+      defaultTarget: allowedTargets.includes(
+        targetCandidate as AppConfig['export']['defaultTarget']
+      )
         ? (targetCandidate as AppConfig['export']['defaultTarget'])
         : DEFAULT_CONFIG.export.defaultTarget,
       includeMetadata: normalizeBoolean(
         exportSource.includeMetadata ?? stored.includeMetadata,
         DEFAULT_CONFIG.export.includeMetadata
       ),
-      defaultScope: allowedScopes.includes(scopeCandidate as any)
+      defaultScope: allowedScopes.includes(scopeCandidate as AppConfig['export']['defaultScope'])
         ? (scopeCandidate as AppConfig['export']['defaultScope'])
         : DEFAULT_CONFIG.export.defaultScope,
       fileNameTemplate:
         normalizeString(
           exportSource.fileNameTemplate ?? stored.fileNameTemplate ?? stored.exportFileNameTemplate
         ) || DEFAULT_CONFIG.export.fileNameTemplate,
+      markdownTemplate:
+        normalizeString(
+          exportSource.markdownTemplate ?? stored.markdownTemplate ?? stored.exportMarkdownTemplate
+        ) || DEFAULT_CONFIG.export.markdownTemplate,
+      messageTemplate:
+        normalizeString(
+          exportSource.messageTemplate ?? stored.messageTemplate ?? stored.exportMessageTemplate
+        ) || DEFAULT_CONFIG.export.messageTemplate,
       visibleTargets: Array.isArray(exportSource.visibleTargets)
-        ? exportSource.visibleTargets.filter((target: any) =>
-            ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(target)
+        ? exportSource.visibleTargets.filter(
+            (target): target is AppConfig['export']['defaultTarget'] =>
+              ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(target as string)
           )
         : DEFAULT_CONFIG.export.visibleTargets,
     },
@@ -178,7 +194,7 @@ export function migrateConfig(stored: any): AppConfig {
       openAfterCreate: siyuanOpenAfterCreate,
     },
     appearance: {
-      theme: allowedThemes.includes(themeCandidate as any)
+      theme: allowedThemes.includes(themeCandidate as AppConfig['appearance']['theme'])
         ? (themeCandidate as AppConfig['appearance']['theme'])
         : DEFAULT_CONFIG.appearance.theme,
       language: matchedLanguage ?? DEFAULT_CONFIG.appearance.language,

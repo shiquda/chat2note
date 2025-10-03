@@ -172,6 +172,28 @@ export const EXPORT_CONFIG_HELP = {
       return t('export_filename_template_placeholder')
     },
   },
+  markdownTemplate: {
+    get label() {
+      return t('export_markdown_template')
+    },
+    get description() {
+      return t('export_markdown_template_description')
+    },
+    get placeholder() {
+      return t('export_markdown_template_placeholder')
+    },
+  },
+  messageTemplate: {
+    get label() {
+      return t('export_message_template')
+    },
+    get description() {
+      return t('export_message_template_description')
+    },
+    get placeholder() {
+      return t('export_message_template_placeholder')
+    },
+  },
   visibleTargets: {
     get label() {
       return t('export_visible_targets')
