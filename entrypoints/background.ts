@@ -22,19 +22,17 @@ export default defineBackground(() => {
     id: chrome?.runtime?.id || 'unknown',
   })
 
-  // Initialize i18n system
-  initI18n()
-    .then(() => console.log('[Background] i18n initialized'))
-    .catch(error => console.error('[Background] i18n init failed:', error))
-
-  // Initialize configuration storage
-  configStorage
-    .init()
-    .then(() => console.log('[Background] Config storage initialized'))
-    .catch(error => console.error('[Background] Config init failed:', error))
-
-  // Create the context menus
-  createContextMenus()
+  // Initialize i18n system and storage first, then create context menus
+  Promise.all([
+    initI18n().then(() => console.log('[Background] i18n initialized')),
+    configStorage.init().then(() => console.log('[Background] Config storage initialized')),
+  ])
+    .then(() => {
+      // Create the context menus after i18n is ready
+      createContextMenus()
+      console.log('[Background] Context menus created')
+    })
+    .catch(error => console.error('[Background] Initialization failed:', error))
 
   // Listen for context menu clicks
   chrome.contextMenus.onClicked.addListener(
@@ -196,17 +194,83 @@ export default defineBackground(() => {
           return
         }
 
+        // Get default export options to know the format
+        const { exportService } = await import('../src/services/export')
+        const defaultOptions = await exportService.getDefaultExportOptions()
+
         const response = await chrome.tabs.sendMessage(tab.id!, {
           type: 'EXPORT_FROM_CONTEXT_MENU',
         })
 
         if (response && response.success) {
           console.log('Context menu export succeeded')
+          // Generate success message based on export target and format
+          let successMessage = t('notification_export_success_generic')
+          if (response.result?.data) {
+            const data = response.result.data
+            const format = defaultOptions.format
+
+            if (data.filename) {
+              // Local file export
+              successMessage = t('notification_export_success', [
+                t('target_local'),
+                t(`format_${format}`),
+              ])
+            } else if (data.url || data.pageUrl) {
+              // Notion export
+              successMessage = t('notification_export_success', [
+                t('target_notion'),
+                t(`format_${format}`),
+              ])
+            } else if (data.notePath) {
+              // Obsidian export
+              successMessage = t('notification_export_obsidian_success', [data.notePath])
+            } else if (data.contentLength) {
+              // Clipboard export
+              successMessage = t('notification_export_success', [
+                t('target_clipboard'),
+                t(`format_${format}`),
+              ])
+            }
+          }
+
+          // Send success notification to content script
+          try {
+            await chrome.tabs.sendMessage(tab.id!, {
+              type: 'SHOW_NOTIFICATION',
+              notificationType: 'success',
+              message: successMessage,
+            })
+          } catch (notificationError) {
+            console.error('Failed to send success notification:', notificationError)
+          }
         } else {
           console.error('Context menu export failed')
+          // Send error notification to content script
+          try {
+            await chrome.tabs.sendMessage(tab.id!, {
+              type: 'SHOW_NOTIFICATION',
+              notificationType: 'error',
+              message: response?.result?.error || t('notification_export_failed'),
+            })
+          } catch (notificationError) {
+            console.error('Failed to send error notification:', notificationError)
+          }
         }
       } catch (error) {
         console.error('Error handling context menu click:', error)
+        // Send error notification to content script
+        try {
+          if (tab?.id) {
+            await chrome.tabs.sendMessage(tab.id!, {
+              type: 'SHOW_NOTIFICATION',
+              notificationType: 'error',
+              message: t('notification_export_failed'),
+            })
+          }
+        } catch (notificationError) {
+          console.error('Failed to send error notification:', notificationError)
+        }
       }
     }
   }

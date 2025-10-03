@@ -64,6 +64,21 @@ export function createMessageListener(exportHandler: ExportHandler) {
       return true
     }
 
+    // Handle show notification from background script
+    if ((message as any).type === 'SHOW_NOTIFICATION') {
+      const notificationType = (message as any).notificationType as
+        | 'info'
+        | 'success'
+        | 'error'
+        | 'progress'
+      const notificationMessage = (message as any).message as string
+
+      if (notificationBoard[notificationType]) {
+        notificationBoard[notificationType](notificationMessage, { dismissible: true })
+      }
+      return false // No response needed
+    }
+
     return false
   }
 }

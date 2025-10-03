@@ -826,7 +826,7 @@
     "description": "Loading status"
   },
   "context_menu_save_conversation": {
-    "message": "保存对话",
+    "message": "Save conversation",
     "description": "Context menu item to save conversation"
   },
   "version_info": {
