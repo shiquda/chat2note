@@ -186,7 +186,7 @@
     "description": "Auto language description"
   },
   "language_en": {
-    "message": "Anglais",
+    "message": "English",
     "description": "English language option"
   },
   "language_en_desc": {
@@ -194,7 +194,7 @@
     "description": "English language description"
   },
   "language_zh_cn": {
-    "message": "Chinois simplifié",
+    "message": "简体中文",
     "description": "Simplified Chinese language option"
   },
   "language_zh_cn_desc": {
@@ -807,7 +807,7 @@
     "description": "French language description"
   },
   "language_de": {
-    "message": "Allemand",
+    "message": "Deutsch",
     "description": "German language option"
   },
   "language_de_desc": {

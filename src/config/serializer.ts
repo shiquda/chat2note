@@ -1,5 +1,6 @@
 import { AppConfig } from '../types/config'
 import { DEFAULT_CONFIG } from './defaults'
+import { matchLanguagePreference } from '../i18n/supported-languages'
 import { APP_VERSION } from '../utils/version'
 
 export interface ConfigExportPackage {
@@ -88,7 +89,8 @@ export function migrateConfig(stored: any): AppConfig {
 
   const languageCandidate = normalizeString(
     appearanceSource.language ?? stored.languagePreference ?? stored.language
-  ).toLowerCase()
+  )
+  const matchedLanguage = matchLanguagePreference(languageCandidate)
 
   const obsidianVaultName = normalizeString(
     obsidianSource.vaultName ?? stored.obsidianVault ?? stored.vaultName
@@ -174,9 +176,7 @@ export function migrateConfig(stored: any): AppConfig {
       theme: allowedThemes.includes(themeCandidate as any)
         ? (themeCandidate as AppConfig['appearance']['theme'])
         : DEFAULT_CONFIG.appearance.theme,
-      language: ['auto', 'en', 'zh_cn', 'fr', 'de'].includes(languageCandidate)
-        ? (languageCandidate as AppConfig['appearance']['language'])
-        : DEFAULT_CONFIG.appearance.language,
+      language: matchedLanguage ?? DEFAULT_CONFIG.appearance.language,
     },
   }
 

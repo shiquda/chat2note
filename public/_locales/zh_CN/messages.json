@@ -803,7 +803,7 @@
     "message": "助手"
   },
   "language_fr": {
-    "message": "法语",
+    "message": "Français",
     "description": "French language option"
   },
   "language_fr_desc": {
@@ -811,7 +811,7 @@
     "description": "French language description"
   },
   "language_de": {
-    "message": "德语",
+    "message": "Deutsch",
     "description": "German language option"
   },
   "language_de_desc": {
