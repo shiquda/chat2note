@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import {
+  IconBrandNotion,
   IconClipboardList,
   IconFileDownload,
   IconFileText,
   IconInfoCircle,
   IconLoader2,
-  IconNote,
   IconSettings,
   IconShare,
 } from '@tabler/icons-react'
@@ -315,7 +315,7 @@ function App() {
                   <IconShare className="icon" aria-hidden />
                   <span>{t('export_button')}</span>
                   {isNotionAvailable && (
-                    <IconNote className="icon" aria-hidden aria-label="Notion" />
+                    <IconBrandNotion className="icon" aria-hidden aria-label="Notion" />
                   )}
                   {isObsidianTarget && (
                     <IconObsidian className="icon" aria-hidden aria-label="Obsidian" />
@@ -370,7 +370,7 @@ function App() {
                 <span>{t('feature_local_download')}</span>
               </li>
               <li>
-                <IconNote className="icon" aria-hidden />
+                <IconBrandNotion className="icon" aria-hidden />
                 <span>{t('feature_notion_integration')}</span>
               </li>
               <li>

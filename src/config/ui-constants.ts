@@ -1,5 +1,5 @@
 // UI-only constants - DO NOT import in background scripts
-import { IconClipboardList, IconFileDownload, IconNote, IconBook } from '@tabler/icons-react'
+import { IconBrandNotion, IconClipboardList, IconFileDownload, IconBook } from '@tabler/icons-react'
 import type { AppConfig } from '../types/config'
 import t from '../i18n'
 import { IconObsidian } from './custom-icons'
@@ -26,7 +26,7 @@ export const EXPORT_TARGETS = [
     get label() {
       return t('target_notion')
     },
-    icon: IconNote,
+    icon: IconBrandNotion,
   },
   {
     type: 'clipboard',
@@ -58,7 +58,7 @@ export const NOTEBOOK_SOFTWARES = [
     id: 'notion',
     name: 'Notion',
     configKey: 'notion' as const,
-    icon: IconNote,
+    icon: IconBrandNotion,
     supportedFormats: ['markdown', 'json', 'txt'] as const,
   },
   {
