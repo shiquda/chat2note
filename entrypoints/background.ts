@@ -2,6 +2,15 @@ import { ChatConversation } from '../src/types/chat'
 import { ExportOptions } from '../src/types/export'
 import { configStorage } from '../src/config/storage'
 import t, { initI18n } from '../src/i18n'
+import { defineBackground } from 'wxt/utils/define-background'
+
+const SUPPORTED_CONTEXT_PATTERNS = [
+  '*://chat.openai.com/*',
+  '*://chatgpt.com/*',
+  '*://chat.deepseek.com/*',
+  '*://claude.ai/*',
+  '*://gemini.google.com/*',
+]
 
 export default defineBackground(() => {
   console.log('[Background] Chat2Note background script loaded', {
@@ -134,14 +143,6 @@ export default defineBackground(() => {
   }
 
   function createContextMenus() {
-    const SUPPORTED_CONTEXT_PATTERNS = [
-      '*://chat.openai.com/*',
-      '*://chatgpt.com/*',
-      '*://chat.deepseek.com/*',
-      '*://claude.ai/*',
-      '*://gemini.google.com/*',
-    ]
-
     chrome.contextMenus.create({
       id: 'chat2note-export',
       title: t('context_menu_save_conversation'),
@@ -179,14 +180,6 @@ export default defineBackground(() => {
       }
     }
   }
-
-  const SUPPORTED_CONTEXT_PATTERNS = [
-    '*://chat.openai.com/*',
-    '*://chatgpt.com/*',
-    '*://chat.deepseek.com/*',
-    '*://claude.ai/*',
-    '*://gemini.google.com/*',
-  ]
 })
 
 function matchUrlPattern(url: string, pattern: string): boolean {
