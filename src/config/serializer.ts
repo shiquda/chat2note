@@ -68,11 +68,14 @@ export function migrateConfig(
     return base
   }
 
-  const notionSource = stored.notion ?? stored.notionConfig ?? {}
-  const exportSource = stored.export ?? stored.exportConfig ?? {}
-  const obsidianSource = stored.obsidian ?? stored.obsidianConfig ?? {}
-  const siyuanSource = stored.siyuan ?? stored.siyuanConfig ?? {}
-  const appearanceSource = stored.appearance ?? stored.appearanceConfig ?? {}
+  const notionSource = (stored.notion ?? stored.notionConfig ?? {}) as Record<string, unknown>
+  const exportSource = (stored.export ?? stored.exportConfig ?? {}) as Record<string, unknown>
+  const obsidianSource = (stored.obsidian ?? stored.obsidianConfig ?? {}) as Record<string, unknown>
+  const siyuanSource = (stored.siyuan ?? stored.siyuanConfig ?? {}) as Record<string, unknown>
+  const appearanceSource = (stored.appearance ?? stored.appearanceConfig ?? {}) as Record<
+    string,
+    unknown
+  >
 
   const notionApiToken = normalizeString(
     notionSource.apiToken ?? stored.notionToken ?? stored.apiToken
@@ -182,7 +185,7 @@ export function migrateConfig(
           exportSource.messageTemplate ?? stored.messageTemplate ?? stored.exportMessageTemplate
         ) || DEFAULT_CONFIG.export.messageTemplate,
       visibleTargets: Array.isArray(exportSource.visibleTargets)
-        ? exportSource.visibleTargets.filter(
+        ? (exportSource.visibleTargets as unknown[]).filter(
             (target): target is AppConfig['export']['defaultTarget'] =>
               ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(target as string)
           )
@@ -234,7 +237,7 @@ export function migrateConfig(
 }
 
 export function createExportPackage(config: AppConfig): ConfigExportPackage {
-  const migrated = migrateConfig(config)
+  const migrated = migrateConfig(config as Partial<AppConfig> & Record<string, unknown>)
 
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
