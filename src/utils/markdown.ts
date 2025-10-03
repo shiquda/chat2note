@@ -34,22 +34,17 @@ function formatTimestamp(timestamp?: number): { locale: string; iso: string } {
  */
 export function convertMathFormula(input: string): string {
   if (!input) return input
+  let s = String(input)
 
-  let result = input
+  // Block-level formula: \[ ... \] → $$ ... $$
+  // Use negative lookahead to prevent crossing into another block formula
+  s = s.replace(/\\\[\s*((?:(?!\\\[|\\\])[\s\S])*?)\s*\\\]/g, (_, body) => `$$\n${body.trim()}\n$$`)
 
-  // Convert \[ \] and \( \) to $$ and $
-  result = result.replaceAll('\\[', '$$$$').replaceAll('\\]', '$$$$')
-  result = result.replaceAll('\\(', '$$').replaceAll('\\)', '$$')
+  // Inline formula: \( ... \) → $ ... $
+  // Use negative lookahead to prevent crossing into another delimiter
+  s = s.replace(/\\\(\s*((?:(?!\\\(|\\\)).)*?)\s*\\\)/g, (_, body) => `$${body.trim()}$`)
 
-  // Fix spaces between $ delimiters and content
-  // DeepSeek returns formulas like "$ \\tau $" but Obsidian needs "$\\tau$"
-  // Match patterns like: $ content $ or $$ content $$
-  result = result.replace(/\$\$([ \t]+)/g, '$$$$') // Remove spaces after opening $$
-  result = result.replace(/([ \t]+)\$\$/g, '$$$$') // Remove spaces before closing $$
-  result = result.replace(/\$([ \t]+)/g, '$') // Remove spaces after opening $
-  result = result.replace(/([ \t]+)\$/g, '$') // Remove spaces before closing $
-
-  return result
+  return s
 }
 
 function buildMetadataBlock(
