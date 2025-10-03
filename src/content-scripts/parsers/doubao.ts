@@ -272,7 +272,7 @@ export class DoubaoParser extends BaseParser {
   /**
    * Extract conversation title from page
    */
-  private extractTitle(): string | null {
+  protected extractTitle(): string {
     const docTitle = document.title
     if (docTitle && docTitle !== 'Doubao' && docTitle !== '豆包') {
       return docTitle.replace(/\s*-\s*(Doubao|豆包)$/, '').trim()
@@ -286,7 +286,7 @@ export class DoubaoParser extends BaseParser {
       }
     }
 
-    return null
+    return 'Untitled Conversation'
   }
 
   getSiteName(): string {

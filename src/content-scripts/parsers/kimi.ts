@@ -238,7 +238,7 @@ export class KimiParser extends BaseParser {
   /**
    * Extract conversation title from page
    */
-  private extractTitle(): string | null {
+  protected extractTitle(): string {
     const docTitle = document.title
     if (docTitle && docTitle !== 'Kimi') {
       return docTitle.replace(/\s*-\s*Kimi$/, '').trim()
@@ -252,7 +252,7 @@ export class KimiParser extends BaseParser {
       }
     }
 
-    return null
+    return 'Untitled Conversation'
   }
 
   getSiteName(): string {
