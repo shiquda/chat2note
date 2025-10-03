@@ -383,6 +383,102 @@
     "message": "Gedämpfte Oberflächen mit hellem Text",
     "description": "Dark theme description"
   },
+  "about_nav": {
+    "message": "Über",
+    "description": "Navigationslabel für die Über-Seite"
+  },
+  "open_source_nav": {
+    "message": "Open-Source-Lizenzen",
+    "description": "Navigationslabel für die Open-Source-Seite"
+  },
+  "about_title": {
+    "message": "Über Chat2Note",
+    "description": "Überschrift der Über-Seite"
+  },
+  "about_intro": {
+    "message": "Chat2Note hilft dir, KI-Unterhaltungen zu erfassen und in deinem eigenen Wissenssystem zu organisieren.",
+    "description": "Einleitungstext auf der Über-Seite"
+  },
+  "about_version_label": {
+    "message": "Aktuelle Version",
+    "description": "Beschriftung für die Versionsanzeige"
+  },
+  "about_status_label": {
+    "message": "Projektstatus",
+    "description": "Beschriftung für den Projektstatus"
+  },
+  "about_status_value": {
+    "message": "Aktive Entwicklung",
+    "description": "Wert für den Projektstatus"
+  },
+  "about_highlights_title": {
+    "message": "Das macht Chat2Note besonders",
+    "description": "Titel des Highlights-Abschnitts"
+  },
+  "about_highlight_capture_title": {
+    "message": "Zuverlässige Erfassung",
+    "description": "Titel des Highlights zur Erfassung"
+  },
+  "about_highlight_capture_description": {
+    "message": "Erfasse komplette KI-Konversationen mit rollenbasiertem Format und Kontextmetadaten.",
+    "description": "Beschreibung des Highlights zur Erfassung"
+  },
+  "about_highlight_export_title": {
+    "message": "Flexible Exporte",
+    "description": "Titel des Highlights zum Export"
+  },
+  "about_highlight_export_description": {
+    "message": "Exportiere als Markdown, JSON oder Klartext mit anpassbaren Dateivorlagen.",
+    "description": "Beschreibung des Highlights zum Export"
+  },
+  "about_highlight_integrations_title": {
+    "message": "Nahtlose Integrationen",
+    "description": "Titel des Highlights zu Integrationen"
+  },
+  "about_highlight_integrations_description": {
+    "message": "Sende Notizen per Klick an Notion, Obsidian und weitere verbundene Notiztools.",
+    "description": "Beschreibung des Highlights zu Integrationen"
+  },
+  "about_privacy_title": {
+    "message": "Datenschutz zuerst",
+    "description": "Titel des Datenschutzabschnitts"
+  },
+  "about_privacy_description": {
+    "message": "Die Verarbeitung erfolgt ausschließlich im Browser. Chat2Note sendet nichts, solange du keine Zielintegration verbindest.",
+    "description": "Beschreibung des Datenschutzabschnitts"
+  },
+  "about_support_title": {
+    "message": "Hilfe nötig oder Lust mitzumachen?",
+    "description": "Titel des Support-Abschnitts"
+  },
+  "about_support_description": {
+    "message": "Melde dich über den Kanal, der dir am besten passt.",
+    "description": "Beschreibung des Support-Abschnitts"
+  },
+  "about_support_email_label": {
+    "message": "Schreib dem Team eine E-Mail (hello@chat2note.app)",
+    "description": "Linktext für den E-Mail-Support"
+  },
+  "about_support_issue_label": {
+    "message": "GitHub-Issue erstellen",
+    "description": "Linktext für GitHub-Issues"
+  },
+  "about_support_docs_label": {
+    "message": "Produktdokumentation ansehen",
+    "description": "Linktext für die Dokumentation"
+  },
+  "about_resources_title": {
+    "message": "Weitere Ressourcen",
+    "description": "Titel des Ressourcenabschnitts"
+  },
+  "about_resources_release_notes": {
+    "message": "Release Notes & Changelog",
+    "description": "Linktext für Release Notes"
+  },
+  "about_resources_roadmap": {
+    "message": "Produkt-Roadmap",
+    "description": "Linktext für die Roadmap"
+  },
   "notion_enable_description": {
     "message": "Aktivieren, um Konversationen direkt in eine Notion-Datenbank zu exportieren.",
     "description": "Notion enable description"

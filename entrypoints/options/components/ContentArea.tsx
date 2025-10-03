@@ -6,10 +6,61 @@ import {
   IconLoader2,
   IconUpload,
   IconArrowBackUp,
+  IconInfoCircle,
+  IconShieldCheck,
+  IconExternalLink,
+  IconLicense,
 } from '@tabler/icons-react'
 import { useTranslation } from '../../../src/i18n/react'
 import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
 import type { AppConfig } from '../../../src/types/config'
+import { APP_VERSION } from '../../../src/utils/version'
+
+interface OpenSourceLibrary {
+  name: string
+  version: string
+  license: string
+  link: string
+}
+
+const openSourceLibraries: OpenSourceLibrary[] = [
+  {
+    name: 'React',
+    version: '19.1.1',
+    license: 'MIT License',
+    link: 'https://github.com/facebook/react',
+  },
+  {
+    name: 'React DOM',
+    version: '19.1.1',
+    license: 'MIT License',
+    link: 'https://github.com/facebook/react/tree/main/packages/react-dom',
+  },
+  {
+    name: '@tabler/icons-react',
+    version: '3.35.0',
+    license: 'MIT License',
+    link: 'https://github.com/tabler/tabler-icons',
+  },
+  {
+    name: 'WXT',
+    version: '0.20.6',
+    license: 'MIT License',
+    link: 'https://github.com/wxt-dev/wxt',
+  },
+  {
+    name: 'TypeScript',
+    version: '5.9.2',
+    license: 'Apache License 2.0',
+    link: 'https://github.com/microsoft/TypeScript',
+  },
+  {
+    name: 'crypto-js',
+    version: '4.2.0',
+    license: 'MIT License',
+    link: 'https://github.com/brix/crypto-js',
+  },
+]
 
 interface ContentAreaProps {
   activeSection: string
@@ -440,6 +491,179 @@ export default function ContentArea({
     </div>
   )
 
+  const renderAboutSection = () => {
+    const highlights = [
+      {
+        title: t('about_highlight_capture_title'),
+        description: t('about_highlight_capture_description'),
+      },
+      {
+        title: t('about_highlight_export_title'),
+        description: t('about_highlight_export_description'),
+      },
+      {
+        title: t('about_highlight_integrations_title'),
+        description: t('about_highlight_integrations_description'),
+      },
+    ]
+
+    const supportLinks = [
+      {
+        label: t('about_support_email_label'),
+        href: 'mailto:hello@chat2note.app',
+      },
+      {
+        label: t('about_support_issue_label'),
+        href: 'https://github.com/chat2note/chat2note/issues',
+      },
+      {
+        label: t('about_support_docs_label'),
+        href: 'https://chat2note.app/docs',
+      },
+    ]
+
+    const resourceLinks = [
+      {
+        label: t('about_resources_release_notes'),
+        href: 'https://chat2note.app/releases',
+      },
+      {
+        label: t('about_resources_roadmap'),
+        href: 'https://chat2note.app/roadmap',
+      },
+    ]
+
+    return (
+      <div className="content-panel">
+        <div className="panel-header">
+          <IconInfoCircle className="panel-icon" />
+          <h2 className="panel-title">{t('about_title')}</h2>
+        </div>
+
+        <div className="panel-content about-content">
+          <p className="about-intro">{t('about_intro')}</p>
+
+          <div className="metadata-grid">
+            <div className="metadata-card">
+              <span className="metadata-label">{t('about_version_label')}</span>
+              <span className="metadata-value">{APP_VERSION}</span>
+            </div>
+            <div className="metadata-card">
+              <span className="metadata-label">{t('about_status_label')}</span>
+              <span className="metadata-value">{t('about_status_value')}</span>
+            </div>
+          </div>
+
+          <section className="about-section">
+            <h3 className="section-title">{t('about_highlights_title')}</h3>
+            <ul className="feature-list">
+              {highlights.map(highlight => (
+                <li key={highlight.title} className="feature-item">
+                  <span className="feature-item-title">{highlight.title}</span>
+                  <p className="feature-item-description">{highlight.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="about-section">
+            <h3 className="section-title">{t('about_privacy_title')}</h3>
+            <div className="privacy-callout">
+              <IconShieldCheck className="icon" />
+              <p>{t('about_privacy_description')}</p>
+            </div>
+          </section>
+
+          <section className="about-section">
+            <h3 className="section-title">{t('about_support_title')}</h3>
+            <p className="help-text">{t('about_support_description')}</p>
+            <ul className="link-list">
+              {supportLinks.map(link => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noreferrer">
+                    <IconExternalLink className="icon" />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="about-section">
+            <h3 className="section-title">{t('about_resources_title')}</h3>
+            <ul className="link-list">
+              {resourceLinks.map(link => (
+                <li key={link.href}>
+                  <a href={link.href} target="_blank" rel="noreferrer">
+                    <IconExternalLink className="icon" />
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
+    )
+  }
+
+  const renderOpenSourceSection = () => (
+    <div className="content-panel">
+      <div className="panel-header">
+        <IconLicense className="panel-icon" />
+        <h2 className="panel-title">{t('open_source_nav')}</h2>
+      </div>
+
+      <div className="panel-content">
+        <p className="open-source-intro">
+          Chat2Note relies on the following open source projects. All information on this page is
+          intentionally provided in English to preserve the original license wording.
+        </p>
+
+        <div className="card">
+          <div className="card-body">
+            The dependency list is curated manually for clarity. For the latest inventory, you can
+            run
+            <code> pnpm licenses list </code> within the project root.
+          </div>
+        </div>
+
+        <div className="table-wrapper">
+          <table className="license-table">
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Version</th>
+                <th>License</th>
+                <th>Repository</th>
+              </tr>
+            </thead>
+            <tbody>
+              {openSourceLibraries.map(library => (
+                <tr key={library.name}>
+                  <td>{library.name}</td>
+                  <td>{library.version}</td>
+                  <td>{library.license}</td>
+                  <td>
+                    <a href={library.link} target="_blank" rel="noreferrer">
+                      <IconExternalLink className="icon" />
+                      <span>{library.link}</span>
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="open-source-footer">
+          Need something else? Reach us through the channels listed on the About page and we will
+          help you with additional licensing details.
+        </p>
+      </div>
+    </div>
+  )
+
   const renderAdvancedConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
@@ -508,6 +732,10 @@ export default function ContentArea({
         return renderExportConfig()
       case 'appearance':
         return renderAppearanceConfig()
+      case 'about':
+        return renderAboutSection()
+      case 'open-source':
+        return renderOpenSourceSection()
       case 'advanced':
         return renderAdvancedConfig()
       default:

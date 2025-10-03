@@ -375,6 +375,102 @@
     "message": "Dim surfaces with light text",
     "description": "Dark theme description"
   },
+  "about_nav": {
+    "message": "About",
+    "description": "Sidebar navigation label for About page"
+  },
+  "open_source_nav": {
+    "message": "Open Source Licenses",
+    "description": "Sidebar navigation label for open source page"
+  },
+  "about_title": {
+    "message": "About Chat2Note",
+    "description": "Heading for About page"
+  },
+  "about_intro": {
+    "message": "Chat2Note helps you capture AI conversations and keep them organized inside your own knowledge stack.",
+    "description": "Intro paragraph on the About page"
+  },
+  "about_version_label": {
+    "message": "Current version",
+    "description": "Label for version badge"
+  },
+  "about_status_label": {
+    "message": "Project status",
+    "description": "Label for project status badge"
+  },
+  "about_status_value": {
+    "message": "Active development",
+    "description": "Value for project status badge"
+  },
+  "about_highlights_title": {
+    "message": "What makes Chat2Note different",
+    "description": "Highlights section title"
+  },
+  "about_highlight_capture_title": {
+    "message": "Reliable capture",
+    "description": "Highlight title for capture"
+  },
+  "about_highlight_capture_description": {
+    "message": "Capture entire AI chat sessions with role-aware formatting and contextual metadata.",
+    "description": "Highlight description for capture"
+  },
+  "about_highlight_export_title": {
+    "message": "Flexible export",
+    "description": "Highlight title for export"
+  },
+  "about_highlight_export_description": {
+    "message": "Export as Markdown, JSON, or plain text with customizable file names and metadata.",
+    "description": "Highlight description for export"
+  },
+  "about_highlight_integrations_title": {
+    "message": "Seamless integrations",
+    "description": "Highlight title for integrations"
+  },
+  "about_highlight_integrations_description": {
+    "message": "Send notes directly to Notion, Obsidian, and other connected notebooks in one click.",
+    "description": "Highlight description for integrations"
+  },
+  "about_privacy_title": {
+    "message": "Privacy first",
+    "description": "Privacy section title"
+  },
+  "about_privacy_description": {
+    "message": "All processing happens in your browser. Chat2Note never uploads your conversations unless you explicitly connect a notebook destination.",
+    "description": "Privacy section description"
+  },
+  "about_support_title": {
+    "message": "Need help or want to contribute?",
+    "description": "Support section title"
+  },
+  "about_support_description": {
+    "message": "We're happy to hear from you. Choose the channel that works best for you.",
+    "description": "Support section description"
+  },
+  "about_support_email_label": {
+    "message": "Email the team (hello@chat2note.app)",
+    "description": "Support link text for email"
+  },
+  "about_support_issue_label": {
+    "message": "Open an issue on GitHub",
+    "description": "Support link text for GitHub issues"
+  },
+  "about_support_docs_label": {
+    "message": "Browse product documentation",
+    "description": "Support link text for docs"
+  },
+  "about_resources_title": {
+    "message": "More resources",
+    "description": "Resources section title"
+  },
+  "about_resources_release_notes": {
+    "message": "Release notes & changelog",
+    "description": "Resources link text for release notes"
+  },
+  "about_resources_roadmap": {
+    "message": "Product roadmap",
+    "description": "Resources link text for roadmap"
+  },
   "notion_integration": {
     "message": "Notion Integration",
     "description": "Notion integration tab title"

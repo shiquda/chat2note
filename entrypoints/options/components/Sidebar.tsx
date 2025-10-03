@@ -10,6 +10,8 @@ import {
   IconCircleCheck,
   IconCircleX,
   IconHelp,
+  IconInfoCircle,
+  IconLicense,
 } from '@tabler/icons-react'
 import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
 import { useTranslation } from '../../../src/i18n/react'
@@ -135,6 +137,20 @@ export default function Sidebar({
       label: t('appearance'),
       isActive: activeSection === 'appearance',
       onClick: () => onSectionChange('appearance'),
+    },
+    {
+      id: 'about',
+      icon: IconInfoCircle,
+      label: t('about_nav'),
+      isActive: activeSection === 'about',
+      onClick: () => onSectionChange('about'),
+    },
+    {
+      id: 'open-source',
+      icon: IconLicense,
+      label: t('open_source_nav'),
+      isActive: activeSection === 'open-source',
+      onClick: () => onSectionChange('open-source'),
     },
   ]
 
