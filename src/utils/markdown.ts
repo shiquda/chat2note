@@ -44,10 +44,10 @@ export function convertMathFormula(input: string): string {
   // Fix spaces between $ delimiters and content
   // DeepSeek returns formulas like "$ \\tau $" but Obsidian needs "$\\tau$"
   // Match patterns like: $ content $ or $$ content $$
-  result = result.replace(/\$\$\s+/g, '$$$$') // Remove space after opening $$
-  result = result.replace(/\s+\$\$/g, '$$$$') // Remove space before closing $$
-  result = result.replace(/\$\s+/g, '$') // Remove space after opening $
-  result = result.replace(/\s+\$/g, '$') // Remove space before closing $
+  result = result.replace(/\$\$([ \t]+)/g, '$$$$') // Remove spaces after opening $$
+  result = result.replace(/([ \t]+)\$\$/g, '$$$$') // Remove spaces before closing $$
+  result = result.replace(/\$([ \t]+)/g, '$') // Remove spaces after opening $
+  result = result.replace(/([ \t]+)\$/g, '$') // Remove spaces before closing $
 
   return result
 }

@@ -97,3 +97,11 @@ test('blank templates fall back to defaults', () => {
 
   assert.equal(fallback, baseline)
 })
+
+test('convertMathFormula preserves newlines while trimming spaces', () => {
+  const input = '$ a $\nLine between\n$$ b $$\n'
+  const output = convertMathFormula(input)
+  const expected = '$a$\nLine between\n$$b$$\n'
+
+  assert.equal(output, expected)
+})
