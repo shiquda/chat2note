@@ -337,7 +337,7 @@ export class ExportService {
    */
   validateExportOptions(options: ExportOptions): boolean {
     const validFormats = ['markdown', 'json', 'txt']
-    const validTargets = ['local', 'notion', 'clipboard', 'obsidian']
+    const validTargets = ['local', 'notion', 'clipboard', 'obsidian', 'siyuan']
     const validScopes = ['all', 'selected']
 
     return (

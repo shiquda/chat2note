@@ -16,7 +16,7 @@
     "description": "主导出按钮文本"
   },
   "aria_export_to": {
-    "message": "导出到 $1$",
+    "message": "导出到 $target$",
     "description": "导出目标按钮的无障碍标签",
     "placeholders": {
       "target": {
@@ -118,14 +118,14 @@
     "description": "导出的进度通知"
   },
   "notification_export_success": {
-    "message": "已导出到 $1$ ($2$)",
+    "message": "已导出到 $target$ ($format$)",
     "description": "导出成功通知",
     "placeholders": {
-      "1": {
+      "target": {
         "content": "$1",
         "example": "本地文件"
       },
-      "2": {
+      "format": {
         "content": "$2",
         "example": "Markdown"
       }
@@ -136,7 +136,7 @@
     "description": "导出失败错误通知"
   },
   "notification_export_obsidian_success": {
-    "message": "已发送到 Obsidian：$1$",
+    "message": "已发送到 Obsidian：$path$",
     "description": "导出到 Obsidian 成功时的提示",
     "placeholders": {
       "path": {
@@ -258,7 +258,7 @@
     "description": "严格 Markdown 切换说明"
   },
   "obsidian_note_path_hint": {
-    "message": "笔记将保存为 $1$（位于“$2$”）。",
+    "message": "笔记将保存为 $path$（位于“$vault$”）。",
     "description": "Obsidian 笔记路径提示",
     "placeholders": {
       "path": {
@@ -572,7 +572,7 @@
     "description": "加载设置失败通知"
   },
   "notification_settings_save_failed": {
-    "message": "设置保存失败: $1$",
+    "message": "设置保存失败: $error$",
     "description": "保存设置失败通知",
     "placeholders": {
       "error": {
@@ -582,7 +582,7 @@
     }
   },
   "notification_validation_failed": {
-    "message": "配置验证失败: $1$",
+    "message": "配置验证失败: $errors$",
     "description": "验证失败通知",
     "placeholders": {
       "errors": {
@@ -608,7 +608,7 @@
     "description": "Notion测试失败通知"
   },
   "notification_connection_test_failed": {
-    "message": "连接测试失败: $1$",
+    "message": "连接测试失败: $error$",
     "description": "连接测试失败通知",
     "placeholders": {
       "error": {
@@ -630,7 +630,7 @@
     "description": "设置重置通知"
   },
   "notification_reset_failed": {
-    "message": "设置重置失败: $1$",
+    "message": "设置重置失败: $error$",
     "description": "重置失败通知",
     "placeholders": {
       "error": {
@@ -648,7 +648,7 @@
     "description": "导出配置通知"
   },
   "notification_config_exported": {
-    "message": "配置已$1$导出为 $2$",
+    "message": "配置已$sensitivity$导出为 $filename$",
     "description": "配置导出完成通知",
     "placeholders": {
       "sensitivity": {
@@ -670,7 +670,7 @@
     "description": "配置导出不包含敏感数据"
   },
   "notification_export_config_failed": {
-    "message": "配置导出失败: $1$",
+    "message": "配置导出失败: $error$",
     "description": "导出配置失败通知",
     "placeholders": {
       "error": {
@@ -692,7 +692,7 @@
     "description": "配置导入完成通知"
   },
   "notification_import_config_failed": {
-    "message": "配置导入失败: $1$",
+    "message": "配置导入失败: $error$",
     "description": "导入配置失败通知",
     "placeholders": {
       "error": {
@@ -719,20 +719,34 @@
       }
     }
   },
+  "config_version_info": {
+    "message": "配置版本：$current$（最新：$latest$）",
+    "description": "配置版本信息",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1.0.0"
+      },
+      "latest": {
+        "content": "$2",
+        "example": "1.1.0"
+      }
+    }
+  },
   "error_no_conversation": {
-    "message": "$1$ 页面没有检测到对话",
+    "message": "$site$ 页面没有检测到对话",
     "placeholders": {
       "site": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "ChatGPT"
       }
     }
   },
   "error_extract_conversation": {
-    "message": "提取对话失败：$1$",
+    "message": "提取对话失败：$error$",
     "placeholders": {
       "error": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "网络错误"
       }
     }
@@ -753,10 +767,10 @@
     "message": "对话导出成功"
   },
   "notification_export_failed_with_reason": {
-    "message": "导出失败：$1$",
+    "message": "导出失败：$reason$",
     "placeholders": {
       "reason": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "网络错误"
       }
     }

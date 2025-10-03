@@ -1,16 +1,16 @@
 /* eslint-disable react/prop-types */
 import { useState } from 'react'
 import {
-  NotebookPen,
-  FileDown,
-  Settings,
-  Globe,
-  ChevronDown,
-  ChevronRight,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
-} from 'lucide-react'
+  IconNotebook,
+  IconFileDownload,
+  IconSettings,
+  IconWorld,
+  IconChevronDown,
+  IconChevronRight,
+  IconCircleCheck,
+  IconCircleX,
+  IconHelp,
+} from '@tabler/icons-react'
 import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
 import { useTranslation } from '../../../src/i18n/react'
 
@@ -56,9 +56,9 @@ const NavItem: React.FC<NavItemProps> = ({
       </div>
       {status && (
         <div className={`nav-item-status ${status}`}>
-          {status === 'connected' && <CheckCircle2 className="status-icon" />}
-          {status === 'disconnected' && <XCircle className="status-icon" />}
-          {status === 'unknown' && <HelpCircle className="status-icon" />}
+          {status === 'connected' && <IconCircleCheck className="status-icon" />}
+          {status === 'disconnected' && <IconCircleX className="status-icon" />}
+          {status === 'unknown' && <IconHelp className="status-icon" />}
         </div>
       )}
     </button>
@@ -82,9 +82,9 @@ const NavSection: React.FC<NavSectionProps> = ({ title, items, defaultExpanded =
         aria-expanded={expanded}
       >
         {expanded ? (
-          <ChevronDown className="nav-section-toggle" />
+          <IconChevronDown className="nav-section-toggle" />
         ) : (
-          <ChevronRight className="nav-section-toggle" />
+          <IconChevronRight className="nav-section-toggle" />
         )}
         <span className="nav-section-title">{title}</span>
       </button>
@@ -124,14 +124,14 @@ export default function Sidebar({
   const generalItems = [
     {
       id: 'export',
-      icon: FileDown,
+      icon: IconFileDownload,
       label: t('export_settings'),
       isActive: activeSection === 'export',
       onClick: () => onSectionChange('export'),
     },
     {
       id: 'appearance',
-      icon: Globe,
+      icon: IconWorld,
       label: t('appearance'),
       isActive: activeSection === 'appearance',
       onClick: () => onSectionChange('appearance'),
@@ -141,7 +141,7 @@ export default function Sidebar({
   const advancedItems = [
     {
       id: 'advanced',
-      icon: Settings,
+      icon: IconSettings,
       label: t('advanced_settings'),
       isActive: activeSection === 'advanced',
       onClick: () => onSectionChange('advanced'),
@@ -151,7 +151,7 @@ export default function Sidebar({
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <NotebookPen className="sidebar-logo" />
+        <IconNotebook className="sidebar-logo" />
         <h2 className="sidebar-title">{t('settings_title')}</h2>
       </div>
 

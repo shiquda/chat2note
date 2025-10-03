@@ -32,7 +32,7 @@
     "description": "Application subtitle in popup"
   },
   "aria_export_to": {
-    "message": "Exportieren nach $1$",
+    "message": "Exportieren nach $target$",
     "description": "Accessibility label for export target buttons",
     "placeholders": {
       "target": {
@@ -114,14 +114,14 @@
     "description": "Error when not on supported page"
   },
   "notification_export_success": {
-    "message": "Export nach $1$ ($2$) erfolgreich",
+    "message": "Export nach $target$ ($format$) erfolgreich",
     "description": "Success notification for export",
     "placeholders": {
-      "1": {
+      "target": {
         "content": "$1",
         "example": "Local file"
       },
-      "2": {
+      "format": {
         "content": "$2",
         "example": "Markdown"
       }
@@ -168,7 +168,7 @@
     "description": "Error when the Obsidian URI would exceed length limits"
   },
   "notification_export_obsidian_success": {
-    "message": "An Obsidian gesendet: $1$",
+    "message": "An Obsidian gesendet: $path$",
     "description": "Success notification for Obsidian export",
     "placeholders": {
       "path": {
@@ -254,7 +254,7 @@
     "description": "Description for Obsidian folder path"
   },
   "obsidian_note_path_hint": {
-    "message": "Notizen werden als $1$ im \"$2$\" gespeichert.",
+    "message": "Notizen werden als $path$ im \"$vault$\" gespeichert.",
     "description": "Hint showing the resulting Obsidian path",
     "placeholders": {
       "path": {
@@ -580,7 +580,7 @@
     "description": "Reload button"
   },
   "notification_settings_save_failed": {
-    "message": "Fehler beim Speichern der Einstellungen: $1$",
+    "message": "Fehler beim Speichern der Einstellungen: $error$",
     "description": "Save settings failed notification",
     "placeholders": {
       "error": {
@@ -622,7 +622,7 @@
     "description": "Notion config incomplete notification"
   },
   "notification_validation_failed": {
-    "message": "Konfigurationsvalidierung fehlgeschlagen: $1$",
+    "message": "Konfigurationsvalidierung fehlgeschlagen: $errors$",
     "description": "Validation failed notification",
     "placeholders": {
       "errors": {
@@ -632,7 +632,7 @@
     }
   },
   "notification_reset_failed": {
-    "message": "Fehler beim Zurücksetzen der Einstellungen: $1$",
+    "message": "Fehler beim Zurücksetzen der Einstellungen: $error$",
     "description": "Reset failed notification",
     "placeholders": {
       "error": {
@@ -642,7 +642,7 @@
     }
   },
   "notification_connection_test_failed": {
-    "message": "Verbindungstest fehlgeschlagen: $1$",
+    "message": "Verbindungstest fehlgeschlagen: $error$",
     "description": "Connection test failed notification",
     "placeholders": {
       "error": {
@@ -668,7 +668,7 @@
     "description": "Config imported notification"
   },
   "notification_import_config_failed": {
-    "message": "Fehler beim Import der Konfiguration: $1$",
+    "message": "Fehler beim Import der Konfiguration: $error$",
     "description": "Import config failed notification",
     "placeholders": {
       "error": {
@@ -678,7 +678,7 @@
     }
   },
   "notification_export_config_failed": {
-    "message": "Fehler beim Exportieren der Konfiguration: $1$",
+    "message": "Fehler beim Exportieren der Konfiguration: $error$",
     "description": "Export config failed notification",
     "placeholders": {
       "error": {
@@ -696,7 +696,7 @@
     "description": "Confirm import config"
   },
   "notification_config_exported": {
-    "message": "Konfiguration $1$ als $2$ exportiert",
+    "message": "Konfiguration $sensitivity$ als $filename$ exportiert",
     "description": "Config exported notification",
     "placeholders": {
       "sensitivity": {
@@ -734,10 +734,10 @@
     "message": "Die ausgewählten Nachrichten können nicht exportiert werden. Passen Sie Ihre Auswahl an und versuchen Sie es erneut."
   },
   "error_no_conversation": {
-    "message": "Keine Konversation auf $1$ gefunden",
+    "message": "Keine Konversation auf $site$ gefunden",
     "placeholders": {
       "site": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "ChatGPT"
       }
     }
@@ -752,11 +752,25 @@
       }
     }
   },
+  "config_version_info": {
+    "message": "Konfigurationsversion: $current$ (Neueste: $latest$)",
+    "description": "Informationen zur Konfigurationsversion",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1.0.0"
+      },
+      "latest": {
+        "content": "$2",
+        "example": "1.1.0"
+      }
+    }
+  },
   "error_extract_conversation": {
-    "message": "Konnte Konversation nicht extrahieren: $1$",
+    "message": "Konnte Konversation nicht extrahieren: $error$",
     "placeholders": {
       "error": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "Network error"
       }
     }
@@ -792,10 +806,10 @@
     "message": "Exportieren ausgewählt"
   },
   "notification_export_failed_with_reason": {
-    "message": "Export fehlgeschlagen: $1$",
+    "message": "Export fehlgeschlagen: $reason$",
     "placeholders": {
       "reason": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "Network error"
       }
     }

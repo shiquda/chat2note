@@ -6,7 +6,9 @@
       "Bash(pnpm compile:*)",
       "Bash(pnpm build:*)",
       "mcp__context7__resolve-library-id",
-      "mcp__context7__get-library-docs"
+      "mcp__context7__get-library-docs",
+      "Bash(cat:*)",
+      "Bash(python -c \"import sys, json; msgs = json.load(sys.stdin); [print(f''''{k}: {v[\"\"message\"\"]}'''') for k, v in msgs.items() if ''''$'''' in v.get(''''message'''', '''''''') and ''''placeholders'''' not in v]\")"
     ],
     "deny": [],
     "ask": []

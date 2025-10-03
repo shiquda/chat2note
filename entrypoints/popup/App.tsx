@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react'
 import {
-  ClipboardList,
-  FileDown,
-  FileText,
-  Info,
-  Loader2,
-  NotepadText,
-  Settings,
-  Share,
-  Vault,
-} from 'lucide-react'
+  IconClipboardList,
+  IconFileDownload,
+  IconFileText,
+  IconInfoCircle,
+  IconLoader2,
+  IconNote,
+  IconSettings,
+  IconShare,
+} from '@tabler/icons-react'
+import { IconObsidian } from '../../src/config/custom-icons'
 import { ExportOptions } from '../../src/types/export'
 import type { AppConfig } from '../../src/types/config'
 import { configStorage, CONFIG_STORAGE_KEY } from '../../src/config/storage'
@@ -307,17 +307,19 @@ function App() {
             <button onClick={handleExport} className="export-button" disabled={exporting}>
               {exporting ? (
                 <>
-                  <Loader2 className="icon spin" aria-hidden />
+                  <IconLoader2 className="icon spin" aria-hidden />
                   <span>{t('exporting')}</span>
                 </>
               ) : (
                 <>
-                  <Share className="icon" aria-hidden />
+                  <IconShare className="icon" aria-hidden />
                   <span>{t('export_button')}</span>
                   {isNotionAvailable && (
-                    <NotepadText className="icon" aria-hidden aria-label="Notion" />
+                    <IconNote className="icon" aria-hidden aria-label="Notion" />
                   )}
-                  {isObsidianTarget && <Vault className="icon" aria-hidden aria-label="Obsidian" />}
+                  {isObsidianTarget && (
+                    <IconObsidian className="icon" aria-hidden aria-label="Obsidian" />
+                  )}
                 </>
               )}
             </button>
@@ -326,11 +328,11 @@ function App() {
             {isNotionAvailable && (
               <div className="notion-hint">
                 <p>
-                  <Info className="icon" aria-hidden />
+                  <IconInfoCircle className="icon" aria-hidden />
                   <span>{t('notion_hint')}</span>
                 </p>
                 <button onClick={openOptions} className="settings-button">
-                  <Settings className="icon" aria-hidden />
+                  <IconSettings className="icon" aria-hidden />
                   <span>{t('open_settings')}</span>
                 </button>
               </div>
@@ -338,11 +340,11 @@ function App() {
             {isObsidianTarget && (
               <div className="notion-hint">
                 <p>
-                  <Info className="icon" aria-hidden />
+                  <IconInfoCircle className="icon" aria-hidden />
                   <span>{t('obsidian_target_hint')}</span>
                 </p>
                 <button onClick={openOptions} className="settings-button">
-                  <Settings className="icon" aria-hidden />
+                  <IconSettings className="icon" aria-hidden />
                   <span>{t('open_settings')}</span>
                 </button>
               </div>
@@ -364,19 +366,19 @@ function App() {
             <h4>{t('available_features')}</h4>
             <ul>
               <li>
-                <FileDown className="icon" aria-hidden />
+                <IconFileDownload className="icon" aria-hidden />
                 <span>{t('feature_local_download')}</span>
               </li>
               <li>
-                <NotepadText className="icon" aria-hidden />
+                <IconNote className="icon" aria-hidden />
                 <span>{t('feature_notion_integration')}</span>
               </li>
               <li>
-                <ClipboardList className="icon" aria-hidden />
+                <IconClipboardList className="icon" aria-hidden />
                 <span>{t('feature_clipboard')}</span>
               </li>
               <li>
-                <FileText className="icon" aria-hidden />
+                <IconFileText className="icon" aria-hidden />
                 <span>{t('feature_multiple_formats')}</span>
               </li>
             </ul>
@@ -386,7 +388,7 @@ function App() {
         {/* Settings button */}
         <div className="settings-section">
           <button onClick={openOptions} className="settings-button">
-            <Settings className="icon" aria-hidden />
+            <IconSettings className="icon" aria-hidden />
             <span>{t('open_settings')}</span>
           </button>
         </div>

@@ -5,15 +5,15 @@ settings:
   excludeLinksFromLockfile: false
 
 dependencies:
+  '@tabler/icons-react':
+    specifier: ^3.35.0
+    version: 3.35.0(react@19.1.1)
   '@tryfabric/martian':
     specifier: github:tryfabric/martian
     version: git/github.com+tryfabric/martian/2a0dbbf4a96e4fc81a5f7ffeacc89d66d87e3cfc
   crypto-js:
     specifier: ^4.2.0
     version: 4.2.0
-  lucide-react:
-    specifier: ^0.544.0
-    version: 0.544.0(react@19.1.1)
   react:
     specifier: ^19.1.1
     version: 19.1.1
@@ -28,6 +28,9 @@ devDependencies:
   '@types/chrome':
     specifier: ^0.1.12
     version: 0.1.12
+  '@types/cli-progress':
+    specifier: ^3.11.6
+    version: 3.11.6
   '@types/crypto-js':
     specifier: ^4.2.2
     version: 4.2.2
@@ -49,6 +52,12 @@ devDependencies:
   '@wxt-dev/module-react':
     specifier: ^1.1.3
     version: 1.1.5(vite@7.1.7)(wxt@0.20.11)
+  cli-progress:
+    specifier: ^3.12.0
+    version: 3.12.0
+  dotenv:
+    specifier: ^17.2.3
+    version: 17.2.3
   eslint:
     specifier: ^9.36.0
     version: 9.36.0
@@ -1227,6 +1236,25 @@ packages:
     dev: true
     optional: true
 
+  /@tabler/icons-react@3.35.0(react@19.1.1):
+    resolution:
+      {
+        integrity: sha512-XG7t2DYf3DyHT5jxFNp5xyLVbL4hMJYJhiSdHADzAjLRYfL7AnjlRfiHDHeXxkb2N103rEIvTsBRazxXtAUz2g==,
+      }
+    peerDependencies:
+      react: '>= 16'
+    dependencies:
+      '@tabler/icons': 3.35.0
+      react: 19.1.1
+    dev: false
+
+  /@tabler/icons@3.35.0:
+    resolution:
+      {
+        integrity: sha512-yYXe+gJ56xlZFiXwV9zVoe3FWCGuZ/D7/G4ZIlDtGxSx5CGQK110wrnT29gUj52kEZoxqF7oURTk97GQxELOFQ==,
+      }
+    dev: false
+
   /@types/babel__core@7.20.5:
     resolution:
       {
@@ -1276,6 +1304,15 @@ packages:
     dependencies:
       '@types/filesystem': 0.0.36
       '@types/har-format': 1.2.16
+    dev: true
+
+  /@types/cli-progress@3.11.6:
+    resolution:
+      {
+        integrity: sha512-cE3+jb9WRlu+uOSAugewNpITJDt1VF8dHOopPO4IABFc3SXYL5WE/+PTz/FCdZRRfIujiWW3n3aMbv1eIGVRWA==,
+      }
+    dependencies:
+      '@types/node': 22.18.8
     dev: true
 
   /@types/crypto-js@4.2.2:
@@ -2075,7 +2112,7 @@ packages:
       chokidar: 4.0.3
       confbox: 0.2.2
       defu: 6.1.4
-      dotenv: 17.2.2
+      dotenv: 17.2.3
       exsolve: 1.0.7
       giget: 2.0.0
       jiti: 2.6.0
@@ -2285,6 +2322,16 @@ packages:
       parse5: 5.1.1
       parse5-htmlparser2-tree-adapter: 6.0.1
       yargs: 16.2.0
+    dev: true
+
+  /cli-progress@3.12.0:
+    resolution:
+      {
+        integrity: sha512-tRkV3HJ1ASwm19THiiLIXLO7Im7wlTuKnvkYaTkyoAPefqjNg7W7DHKUlGRxy9vxDvbyCYQkQozvptuMkGCg8A==,
+      }
+    engines: { node: '>=4' }
+    dependencies:
+      string-width: 4.2.3
     dev: true
 
   /cli-spinners@2.9.2:
@@ -2792,10 +2839,10 @@ packages:
     engines: { node: '>=12' }
     dev: true
 
-  /dotenv@17.2.2:
+  /dotenv@17.2.3:
     resolution:
       {
-        integrity: sha512-Sf2LSQP+bOlhKWWyhFsn0UsfdK/kCWRv1iuA2gXAwt3dyNabr6QSj00I2V10pidqz69soatm9ZwZvpQMTIOd5Q==,
+        integrity: sha512-JVUnt+DUIzu87TABbhPmNfVdBDt18BLOWjMUFJMSi/Qqg7NTYtabbvSNJGOJ7afbRuv9D/lngizHtP7QyLQ+9w==,
       }
     engines: { node: '>=12' }
     dev: true
@@ -4901,17 +4948,6 @@ packages:
     dependencies:
       yallist: 3.1.1
     dev: true
-
-  /lucide-react@0.544.0(react@19.1.1):
-    resolution:
-      {
-        integrity: sha512-t5tS44bqd825zAW45UQxpG2CvcC4urOwn2TrwSH8u+MjeE+1NnWl6QqeQ/6NdjMqdOygyiT9p3Ev0p1NJykxjw==,
-      }
-    peerDependencies:
-      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
-    dependencies:
-      react: 19.1.1
-    dev: false
 
   /magic-string@0.30.19:
     resolution:
@@ -7682,7 +7718,7 @@ packages:
       ci-info: 4.3.0
       consola: 3.4.2
       defu: 6.1.4
-      dotenv: 17.2.2
+      dotenv: 17.2.3
       dotenv-expand: 12.0.3
       esbuild: 0.25.10
       fast-glob: 3.3.3

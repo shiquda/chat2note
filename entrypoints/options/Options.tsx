@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import type { ChangeEvent } from 'react'
-import { Loader2, Save, Undo2 } from 'lucide-react'
+import { IconLoader2, IconDeviceFloppy, IconArrowBackUp } from '@tabler/icons-react'
 import type { AppConfig } from '../../src/types/config'
 import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
@@ -357,7 +357,6 @@ export default function Options() {
         activeSection={activeSection}
         onSectionChange={setActiveSection}
         connectionStatus={connectionStatus}
-        config={config}
       />
 
       <ContentArea
@@ -395,18 +394,18 @@ export default function Options() {
           <button className="button primary" onClick={saveConfig} disabled={saving}>
             {saving ? (
               <>
-                <Loader2 className="icon spin" />
+                <IconLoader2 className="icon spin" />
                 <span>{t('saving')}</span>
               </>
             ) : (
               <>
-                <Save className="icon" />
+                <IconDeviceFloppy className="icon" />
                 <span>{t('save_settings')}</span>
               </>
             )}
           </button>
           <button className="button secondary" onClick={resetConfig} disabled={saving}>
-            <Undo2 className="icon" />
+            <IconArrowBackUp className="icon" />
             <span>{t('reset_settings')}</span>
           </button>
         </div>

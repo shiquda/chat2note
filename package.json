@@ -1,12 +1,12 @@
 {
   "name": "chat2note",
-  "description": "将 ChatGPT 对话导出为 Markdown 文件的浏览器扩展",
+  "description": "Export AI chat conversations in multiple formats",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",
-    "dev:persist": "wxt --mode development",
+    "dev:persist": "wxt",
     "dev:firefox": "wxt -b firefox",
     "dev:firefox:persist": "wxt -b firefox --mode development",
     "build": "wxt build",
@@ -25,9 +25,9 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@tabler/icons-react": "^3.35.0",
     "@tryfabric/martian": "github:tryfabric/martian",
     "crypto-js": "^4.2.0",
-    "lucide-react": "^0.544.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },
@@ -43,6 +43,7 @@
   "devDependencies": {
     "@eslint/js": "^9.36.0",
     "@types/chrome": "^0.1.12",
+    "@types/cli-progress": "^3.11.6",
     "@types/crypto-js": "^4.2.2",
     "@types/node": "^22.10.5",
     "@types/react": "^19.1.12",
@@ -50,6 +51,8 @@
     "@typescript-eslint/eslint-plugin": "^8.44.1",
     "@typescript-eslint/parser": "^8.44.1",
     "@wxt-dev/module-react": "^1.1.3",
+    "cli-progress": "^3.12.0",
+    "dotenv": "^17.2.3",
     "eslint": "^9.36.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-react": "^7.37.5",

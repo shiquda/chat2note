@@ -1,12 +1,13 @@
 // UI-only constants - DO NOT import in background scripts
-import type { LucideIcon } from 'lucide-react'
-import { ClipboardList, FileDown, NotepadText, Vault } from 'lucide-react'
+import { IconClipboardList, IconFileDownload, IconNote, IconBook } from '@tabler/icons-react'
+import type { AppConfig } from '../types/config'
 import t from '../i18n'
+import { IconObsidian } from './custom-icons'
 
 export type ExportTargetDefinition = {
-  type: 'local' | 'notion' | 'clipboard' | 'obsidian'
+  type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
   label: string
-  icon: LucideIcon
+  icon: React.ComponentType<{ className?: string; size?: number | string }>
   supportedFormats?: ReadonlyArray<'markdown' | 'json' | 'txt'>
 }
 
@@ -18,31 +19,62 @@ export const EXPORT_TARGETS = [
     get label() {
       return t('target_local')
     },
-    icon: FileDown,
+    icon: IconFileDownload,
   },
   {
     type: 'notion',
     get label() {
       return t('target_notion')
     },
-    icon: NotepadText,
+    icon: IconNote,
   },
   {
     type: 'clipboard',
     get label() {
       return t('target_clipboard')
     },
-    icon: ClipboardList,
+    icon: IconClipboardList,
   },
   {
     type: 'obsidian',
     get label() {
       return t('target_obsidian')
     },
-    icon: Vault,
+    icon: IconObsidian,
+    supportedFormats: ['markdown'],
+  },
+  {
+    type: 'siyuan',
+    get label() {
+      return t('target_siyuan')
+    },
+    icon: IconBook,
     supportedFormats: ['markdown'],
   },
 ] satisfies ReadonlyArray<ExportTargetDefinition>
+
+export const NOTEBOOK_SOFTWARES = [
+  {
+    id: 'notion',
+    name: 'Notion',
+    configKey: 'notion' as const,
+    icon: IconNote,
+    supportedFormats: ['markdown', 'json', 'txt'] as const,
+  },
+  {
+    id: 'obsidian',
+    name: 'Obsidian',
+    configKey: 'obsidian' as const,
+    icon: IconObsidian,
+    supportedFormats: ['markdown'] as const,
+  },
+] satisfies ReadonlyArray<{
+  id: string
+  name: string
+  configKey: keyof AppConfig
+  icon: React.ComponentType<{ className?: string; size?: number | string }>
+  supportedFormats?: ReadonlyArray<'markdown' | 'json' | 'txt'>
+}>
 
 export const EXPORT_FORMATS = [
   {

@@ -27,7 +27,10 @@ export async function getStoredLanguage(): Promise<SupportedLanguage> {
 /**
  * Set language preference
  */
-export async function setStoredLanguage(language: SupportedLanguage): Promise<void> {
+export async function setStoredLanguage(
+  language: SupportedLanguage,
+  options: { silent?: boolean } = {}
+): Promise<void> {
   try {
     const browserAPI = globalThis.browser || globalThis.chrome
     if (!browserAPI?.storage) {
@@ -41,7 +44,7 @@ export async function setStoredLanguage(language: SupportedLanguage): Promise<vo
 
     // Reload current page to apply new language
     // This is necessary because browser extension i18n API reads language at load time
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !options.silent) {
       window.location.reload()
     }
   } catch (error) {
@@ -61,16 +64,41 @@ export function getEffectiveLocale(preference: SupportedLanguage = 'auto'): stri
     if (browserAPI) {
       const uiLang = browserAPI.getUILanguage()
       // Map browser language to supported locales
-      if (uiLang.startsWith('zh')) {
+      // More precise language matching to avoid false positives
+      const lang = uiLang.toLowerCase()
+
+      // Exact matches first
+      if (lang === 'zh-cn' || lang === 'zh_cn' || lang === 'zh-hans' || lang.startsWith('zh-')) {
         return 'zh_CN'
       }
-      if (uiLang.startsWith('fr')) {
+      if (lang === 'fr' || lang.startsWith('fr-')) {
         return 'fr'
       }
-      if (uiLang.startsWith('de')) {
+      if (lang === 'de' || lang.startsWith('de-')) {
         return 'de'
       }
-      return 'en'
+      if (lang === 'en' || lang.startsWith('en-')) {
+        return 'en'
+      }
+
+      // Fallback: try to match common language codes
+      const primaryLang = lang.split('-')[0]
+      switch (primaryLang) {
+        case 'zh':
+          return 'zh_CN'
+        case 'fr':
+          return 'fr'
+        case 'de':
+          return 'de'
+        case 'en':
+          return 'en'
+        default:
+          // Default to English for unsupported languages
+          console.log(
+            `[Language Manager] Unsupported browser language: ${uiLang}, defaulting to English`
+          )
+          return 'en'
+      }
     }
     return 'en'
   }

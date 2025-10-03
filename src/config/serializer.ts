@@ -47,6 +47,7 @@ export function migrateConfig(stored: any): AppConfig {
     notion: { ...DEFAULT_CONFIG.notion },
     export: { ...DEFAULT_CONFIG.export },
     obsidian: { ...DEFAULT_CONFIG.obsidian },
+    siyuan: { ...DEFAULT_CONFIG.siyuan },
     appearance: { ...DEFAULT_CONFIG.appearance },
   }
 
@@ -57,6 +58,7 @@ export function migrateConfig(stored: any): AppConfig {
   const notionSource = stored.notion ?? stored.notionConfig ?? {}
   const exportSource = stored.export ?? stored.exportConfig ?? {}
   const obsidianSource = stored.obsidian ?? stored.obsidianConfig ?? {}
+  const siyuanSource = stored.siyuan ?? stored.siyuanConfig ?? {}
   const appearanceSource = stored.appearance ?? stored.appearanceConfig ?? {}
 
   const notionApiToken = normalizeString(
@@ -106,6 +108,25 @@ export function migrateConfig(stored: any): AppConfig {
     DEFAULT_CONFIG.obsidian.strictMarkdown
   )
 
+  const siyuanApiUrl = normalizeString(siyuanSource.apiUrl ?? stored.siyuanApiUrl ?? stored.apiUrl)
+  const siyuanApiToken = normalizeString(
+    siyuanSource.apiToken ?? stored.siyuanApiToken ?? stored.siyuanToken
+  )
+  const siyuanNotebookId = normalizeString(
+    siyuanSource.notebookId ?? stored.siyuanNotebookId ?? stored.notebookId
+  )
+  const siyuanFolderPath = normalizeString(
+    siyuanSource.folderPath ?? stored.siyuanFolderPath ?? stored.folderPath
+  )
+  const siyuanOpenAfterCreate = normalizeBoolean(
+    siyuanSource.openAfterCreate ?? stored.siyuanOpenAfterCreate,
+    DEFAULT_CONFIG.siyuan.openAfterCreate
+  )
+  const siyuanEnabled = normalizeBoolean(
+    siyuanSource.enabled ?? stored.siyuanEnabled,
+    DEFAULT_CONFIG.siyuan.enabled
+  )
+
   const migratedConfig: AppConfig = {
     version: DEFAULT_CONFIG.version,
     notion: {
@@ -141,6 +162,14 @@ export function migrateConfig(stored: any): AppConfig {
         : DEFAULT_CONFIG.obsidian.openMode,
       strictMarkdown: obsidianStrictMarkdown,
     },
+    siyuan: {
+      enabled: siyuanEnabled,
+      apiUrl: siyuanApiUrl,
+      apiToken: siyuanApiToken,
+      notebookId: siyuanNotebookId,
+      folderPath: siyuanFolderPath,
+      openAfterCreate: siyuanOpenAfterCreate,
+    },
     appearance: {
       theme: allowedThemes.includes(themeCandidate as any)
         ? (themeCandidate as AppConfig['appearance']['theme'])
@@ -161,6 +190,7 @@ export function migrateConfig(stored: any): AppConfig {
     notion: { ...base.notion, ...migratedConfig.notion },
     export: { ...base.export, ...migratedConfig.export },
     obsidian: { ...base.obsidian, ...migratedConfig.obsidian },
+    siyuan: { ...base.siyuan, ...migratedConfig.siyuan },
     appearance: { ...base.appearance, ...migratedConfig.appearance },
   }
 }

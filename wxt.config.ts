@@ -31,6 +31,7 @@ export default defineConfig({
           '_locales/en/messages.json',
           '_locales/zh_CN/messages.json',
           '_locales/fr/messages.json',
+          '_locales/de/messages.json',
         ],
         matches: [
           '*://chat.openai.com/*',
@@ -58,7 +59,7 @@ export default defineConfig({
       firefox: 'D:/Program Files/Zen Browser/zen.exe',
     },
     firefoxProfile: 'C:/Users/shiquda/AppData/Roaming/zen/Profiles/uuis7xox.Default (release)',
-    // Chrome 数据持久化配置
+    // Chrome 数据持久化配置 - 恢复但避免 Chrome DevTools Protocol 问题
     chromiumProfile: resolve('.wxt/chrome-data'),
     keepProfileChanges: true,
     // Firefox 数据持久化配置 (如果需要独立的开发环境配置文件)

@@ -4,20 +4,34 @@ export interface NotionConfig {
   enabled: boolean
 }
 
-export interface ExportConfig {
-  defaultFormat: 'markdown' | 'json' | 'txt'
-  defaultTarget: 'local' | 'notion' | 'clipboard' | 'obsidian'
-  includeMetadata: boolean
-  defaultScope: 'all' | 'selected'
-  fileNameTemplate: string
-}
-
 export interface ObsidianConfig {
   enabled: boolean
   vaultName: string
   folderPath: string
   openMode: 'none' | 'note' | 'vault'
   strictMarkdown: boolean
+}
+
+export interface SiyuanConfig {
+  enabled: boolean
+  apiUrl: string
+  apiToken: string
+  notebookId: string
+  folderPath: string
+  openAfterCreate: boolean
+}
+
+// Base interface for notebook software configurations
+export interface BaseNotebookConfig {
+  enabled: boolean
+}
+
+export interface ExportConfig {
+  defaultFormat: 'markdown' | 'json' | 'txt'
+  defaultTarget: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
+  includeMetadata: boolean
+  defaultScope: 'all' | 'selected'
+  fileNameTemplate: string
 }
 
 export interface AppearanceConfig {
@@ -27,8 +41,9 @@ export interface AppearanceConfig {
 
 export interface AppConfig {
   notion: NotionConfig
-  export: ExportConfig
   obsidian: ObsidianConfig
+  siyuan: SiyuanConfig
+  export: ExportConfig
   appearance: AppearanceConfig
   version: string
 }
@@ -39,7 +54,7 @@ export interface ConfigValidationResult {
 }
 
 export interface ExportTarget {
-  type: 'local' | 'notion' | 'clipboard' | 'obsidian'
+  type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
   label: string
   icon?: string
 }
@@ -49,4 +64,14 @@ export interface ExportFormat {
   label: string
   extension: string
   mimeType: string
+}
+
+export interface NotebookSoftware {
+  id: string
+  name: string
+  enabled: boolean
+  configKey: keyof AppConfig
+  icon?: string
+  supportedFormats?: ('markdown' | 'json' | 'txt')[]
+  description?: string
 }

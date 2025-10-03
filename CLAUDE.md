@@ -10,7 +10,7 @@ Chat2Note is a privacy-first browser extension that extracts AI chat conversatio
 
 - **Framework**: WXT (Web Extension Toolkit) - modern extension development framework
 - **UI**: React 19.1.1 + TypeScript 5.9.2
-- **Icons**: Lucide React 0.544.0
+- **Icons**: Tabler Icons React 3.35.0 (with custom Obsidian icon)
 - **Internationalization**: Web Extensions i18n API (Chrome & Firefox compatible)
 - **Target**: Manifest V3 (Chrome) + Manifest V2 (Firefox compatibility)
 - **Build**: Vite (built into WXT)

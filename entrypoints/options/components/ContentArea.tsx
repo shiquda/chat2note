@@ -1,4 +1,12 @@
-import { CheckCircle2, FileDown, Globe, Settings, Loader2, Upload, Undo2 } from 'lucide-react'
+import {
+  IconCircleCheck,
+  IconFileDownload,
+  IconWorld,
+  IconSettings,
+  IconLoader2,
+  IconUpload,
+  IconArrowBackUp,
+} from '@tabler/icons-react'
 import { useTranslation } from '../../../src/i18n/react'
 import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
 import type { AppConfig } from '../../../src/types/config'
@@ -48,7 +56,7 @@ export default function ContentArea({
           <div className={`status ${connectionStatus.notion || 'unknown'}`}>
             {connectionStatus.notion === 'connected' && (
               <>
-                <CheckCircle2 className="status-icon" />
+                <IconCircleCheck className="status-icon" />
                 <span>{t('notion_connected')}</span>
               </>
             )}
@@ -119,12 +127,12 @@ export default function ContentArea({
                 >
                   {testing ? (
                     <>
-                      <Loader2 className="icon spin" />
+                      <IconLoader2 className="icon spin" />
                       <span>{t('notion_testing')}</span>
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="icon" />
+                      <IconCircleCheck className="icon" />
                       <span>{t('notion_test_connection')}</span>
                     </>
                   )}
@@ -257,7 +265,7 @@ export default function ContentArea({
   const renderExportConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
-        <FileDown className="panel-icon" />
+        <IconFileDownload className="panel-icon" />
         <h2 className="panel-title">{t('export_settings')}</h2>
       </div>
 
@@ -371,7 +379,7 @@ export default function ContentArea({
   const renderAppearanceConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
-        <Globe className="panel-icon" />
+        <IconWorld className="panel-icon" />
         <h2 className="panel-title">{t('appearance')}</h2>
       </div>
 
@@ -435,7 +443,7 @@ export default function ContentArea({
   const renderAdvancedConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
-        <Settings className="panel-icon" />
+        <IconSettings className="panel-icon" />
         <h2 className="panel-title">{t('advanced_settings')}</h2>
       </div>
 
@@ -457,11 +465,11 @@ export default function ContentArea({
           <label className="form-label">{t('config_import_export_actions')}</label>
           <div className="button-group">
             <button className="button primary" onClick={onExportConfig} disabled={saving}>
-              <FileDown className="icon" />
+              <IconFileDownload className="icon" />
               <span>{t('export_config')}</span>
             </button>
             <label className="button primary">
-              <Upload className="icon" />
+              <IconUpload className="icon" />
               <span>{t('import_config')}</span>
               <input
                 type="file"
@@ -480,7 +488,7 @@ export default function ContentArea({
             <p className="warning-text">{t('config_reset_warning')}</p>
             <div className="button-group">
               <button className="button danger" onClick={onResetConfig} disabled={saving}>
-                <Undo2 className="icon" />
+                <IconArrowBackUp className="icon" />
                 <span>{t('reset_settings')}</span>
               </button>
             </div>

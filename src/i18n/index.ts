@@ -5,11 +5,73 @@
  */
 
 import type { TranslationKey, Substitutions } from './types'
-import { getEffectiveLocale } from './language-manager'
+import { getEffectiveLocale, SupportedLanguage as SupportedLanguageType } from './language-manager'
 
 // Translation messages cache
 let currentMessages: Record<string, any> = {}
 let currentLocale: string = 'en'
+
+/**
+ * Fallback messages for when extension API is not available
+ */
+function getFallbackMessages(locale: string): Record<string, any> {
+  const fallbackMessages: Record<string, Record<string, any>> = {
+    en: {
+      app_name: { message: 'Chat2Note' },
+      error_unknown_error_occurred: { message: 'An unknown error occurred' },
+      context_menu_save_conversation: { message: 'Save Conversation with Chat2Note' },
+      notification_export_success: {
+        message: 'Exported to $TARGET$ ($FORMAT$)',
+        placeholders: {
+          target: { content: '$1' },
+          format: { content: '$2' },
+        },
+      },
+      target_clipboard: { message: 'Clipboard' },
+    },
+    zh_CN: {
+      app_name: { message: 'Chat2Note' },
+      error_unknown_error_occurred: { message: '发生未知错误' },
+      context_menu_save_conversation: { message: '使用 Chat2Note 保存对话' },
+      notification_export_success: {
+        message: '已导出到 $TARGET$ ($FORMAT$)',
+        placeholders: {
+          target: { content: '$1' },
+          format: { content: '$2' },
+        },
+      },
+      target_clipboard: { message: '剪贴板' },
+    },
+    fr: {
+      app_name: { message: 'Chat2Note' },
+      error_unknown_error_occurred: { message: "Une erreur inconnue s'est produite" },
+      context_menu_save_conversation: { message: 'Sauvegarder la conversation avec Chat2Note' },
+      notification_export_success: {
+        message: 'Exporté vers $TARGET$ ($FORMAT$)',
+        placeholders: {
+          target: { content: '$1' },
+          format: { content: '$2' },
+        },
+      },
+      target_clipboard: { message: 'Presse-papiers' },
+    },
+    de: {
+      app_name: { message: 'Chat2Note' },
+      error_unknown_error_occurred: { message: 'Ein unbekannter Fehler ist aufgetreten' },
+      context_menu_save_conversation: { message: 'Unterhaltung mit Chat2Note speichern' },
+      notification_export_success: {
+        message: 'Exportiert zu $TARGET$ ($FORMAT$)',
+        placeholders: {
+          target: { content: '$1' },
+          format: { content: '$2' },
+        },
+      },
+      target_clipboard: { message: 'Zwischenablage' },
+    },
+  }
+
+  return fallbackMessages[locale] || fallbackMessages.en
+}
 
 /**
  * Initialize i18n system
@@ -19,21 +81,34 @@ export async function initI18n(): Promise<void> {
   try {
     // Get user's language preference
     const browserAPI = globalThis.browser || globalThis.chrome
+    let preference: SupportedLanguageType = 'auto'
+
     if (browserAPI?.storage) {
       const result = await browserAPI.storage.sync.get('chat2note-language-preference')
-      const preference = result['chat2note-language-preference'] || 'auto'
-      currentLocale = getEffectiveLocale(preference)
+      preference = (result['chat2note-language-preference'] as SupportedLanguageType) || 'auto'
+      console.log(`[i18n] Found language preference: ${preference}`)
     } else {
-      currentLocale = getEffectiveLocale('auto')
+      console.log('[i18n] Browser storage not available, using auto')
     }
+
+    const browserAPIi18n = globalThis.browser?.i18n || globalThis.chrome?.i18n
+    if (browserAPIi18n) {
+      const uiLang = browserAPIi18n.getUILanguage()
+      console.log(`[i18n] Browser UI language: ${uiLang}`)
+    }
+
+    currentLocale = getEffectiveLocale(preference)
+    console.log(`[i18n] Effective locale determined: ${currentLocale}`)
 
     // Load translation messages for the determined locale
     await loadMessages(currentLocale)
+    console.log(`[i18n] Successfully initialized with locale: ${currentLocale}`)
   } catch (error) {
     console.error('[i18n] Failed to initialize:', error)
     // Fallback to English
     currentLocale = 'en'
     await loadMessages('en')
+    console.log('[i18n] Fallback to English completed')
   }
 }
 
@@ -44,8 +119,8 @@ async function loadMessages(locale: string): Promise<void> {
   try {
     const browserAPI = globalThis.browser || globalThis.chrome
     if (!browserAPI?.runtime?.getURL) {
-      console.error('[i18n] Browser API not available')
-      currentMessages = {}
+      console.log('[i18n] Browser API not available, using fallback messages')
+      currentMessages = getFallbackMessages(locale)
       return
     }
 
@@ -72,15 +147,23 @@ async function loadMessages(locale: string): Promise<void> {
       )
 
       // Fallback: try using XMLHttpRequest which may have better compatibility in content scripts
-      const messages = await loadMessagesViaXHR(url)
-      currentMessages = messages
-      console.log(
-        `[i18n] Successfully loaded ${Object.keys(messages).length} messages via XHR for locale ${locale}`
-      )
+      try {
+        const messages = await loadMessagesViaXHR(url)
+        currentMessages = messages
+        console.log(
+          `[i18n] Successfully loaded ${Object.keys(messages).length} messages via XHR for locale ${locale}`
+        )
+      } catch (xhrError) {
+        console.error(
+          `[i18n] XHR also failed for locale ${locale}, using fallback messages:`,
+          xhrError
+        )
+        currentMessages = getFallbackMessages(locale)
+      }
     }
   } catch (error) {
     console.error(`[i18n] Failed to load messages for locale ${locale}:`, error)
-    currentMessages = {}
+    currentMessages = getFallbackMessages(locale)
   }
 }
 

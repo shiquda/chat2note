@@ -100,14 +100,14 @@
     "description": "Progress notification for export"
   },
   "notification_export_success": {
-    "message": "Exporté vers $1$ ($2$)",
+    "message": "Exporté vers $target$ ($format$)",
     "description": "Success notification for export",
     "placeholders": {
-      "1": {
+      "target": {
         "content": "$1",
         "example": "Local file"
       },
-      "2": {
+      "format": {
         "content": "$2",
         "example": "Markdown"
       }
@@ -438,7 +438,7 @@
     "description": "Load settings failed notification"
   },
   "notification_settings_save_failed": {
-    "message": "Échec de l'enregistrement des paramètres : $1$",
+    "message": "Échec de l'enregistrement des paramètres : $error$",
     "description": "Save settings failed notification",
     "placeholders": {
       "error": {
@@ -448,7 +448,7 @@
     }
   },
   "notification_validation_failed": {
-    "message": "Échec de la validation de la configuration : $1$",
+    "message": "Échec de la validation de la configuration : $errors$",
     "description": "Validation failed notification",
     "placeholders": {
       "errors": {
@@ -474,7 +474,7 @@
     "description": "Notion test failed notification"
   },
   "notification_connection_test_failed": {
-    "message": "Test de connexion échoué : $1$",
+    "message": "Test de connexion échoué : $error$",
     "description": "Connection test failed notification",
     "placeholders": {
       "error": {
@@ -496,7 +496,7 @@
     "description": "Settings reset notification"
   },
   "notification_reset_failed": {
-    "message": "Échec de la réinitialisation des paramètres : $1$",
+    "message": "Échec de la réinitialisation des paramètres : $error$",
     "description": "Reset failed notification",
     "placeholders": {
       "error": {
@@ -514,7 +514,7 @@
     "description": "Exporting config notification"
   },
   "notification_config_exported": {
-    "message": "Configuration exportée $1$ sous le nom $2$",
+    "message": "Configuration exportée $sensitivity$ sous le nom $filename$",
     "description": "Config exported notification",
     "placeholders": {
       "sensitivity": {
@@ -536,7 +536,7 @@
     "description": "Config exported without sensitive data"
   },
   "notification_export_config_failed": {
-    "message": "Échec de l'exportation de la configuration : $1$",
+    "message": "Échec de l'exportation de la configuration : $error$",
     "description": "Export config failed notification",
     "placeholders": {
       "error": {
@@ -558,7 +558,7 @@
     "description": "Config imported notification"
   },
   "notification_import_config_failed": {
-    "message": "Échec de l'importation de la configuration : $1$",
+    "message": "Échec de l'importation de la configuration : $error$",
     "description": "Import config failed notification",
     "placeholders": {
       "error": {
@@ -585,20 +585,34 @@
       }
     }
   },
+  "config_version_info": {
+    "message": "Version de configuration : $current$ (Dernière : $latest$)",
+    "description": "Informations de version de configuration",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1.0.0"
+      },
+      "latest": {
+        "content": "$2",
+        "example": "1.1.0"
+      }
+    }
+  },
   "error_no_conversation": {
-    "message": "Aucune conversation trouvée sur $1$",
+    "message": "Aucune conversation trouvée sur $site$",
     "placeholders": {
       "site": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "ChatGPT"
       }
     }
   },
   "error_extract_conversation": {
-    "message": "Impossible d'extraire la conversation : $1$",
+    "message": "Impossible d'extraire la conversation : $error$",
     "placeholders": {
       "error": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "Erreur réseau"
       }
     }
@@ -619,10 +633,10 @@
     "message": "Conversation exportée avec succès"
   },
   "notification_export_failed_with_reason": {
-    "message": "Échec de l'exportation : $1$",
+    "message": "Échec de l'exportation : $reason$",
     "placeholders": {
       "reason": {
-        "content": "\\$1",
+        "content": "$1",
         "example": "Erreur réseau"
       }
     }
@@ -655,7 +669,7 @@
     "message": "Assistant"
   },
   "aria_export_to": {
-    "message": "Exporter vers $1$",
+    "message": "Exporter vers $target$",
     "description": "Accessibility label for export target buttons",
     "placeholders": {
       "target": {
@@ -669,7 +683,7 @@
     "description": "Obsidian export target"
   },
   "notification_export_obsidian_success": {
-    "message": "Envoyé vers Obsidian : $1$",
+    "message": "Envoyé vers Obsidian : $path$",
     "description": "Success notification for Obsidian export",
     "placeholders": {
       "path": {
@@ -747,7 +761,7 @@
     "description": "Description for strict Markdown toggle"
   },
   "obsidian_note_path_hint": {
-    "message": "Les notes seront enregistrées sous $1$ dans \"$2$\".",
+    "message": "Les notes seront enregistrées sous $path$ dans \"$vault$\".",
     "description": "Hint showing the resulting Obsidian path",
     "placeholders": {
       "path": {
