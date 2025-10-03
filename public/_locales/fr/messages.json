@@ -1127,5 +1127,13 @@
   "config_reset_warning": {
     "message": "La réinitialisation restaurera tous les paramètres à leurs valeurs par défaut et ne peut pas être annulée.",
     "description": "Warning message for configuration reset"
+  },
+  "export_visible_targets": {
+    "message": "Cibles d'exportation visibles",
+    "description": "Label for visible targets setting"
+  },
+  "export_visible_targets_description": {
+    "message": "Choisissez quelles destinations d'exportation apparaissent dans le bouton d'exportation flottant",
+    "description": "Description for visible targets setting"
   }
 }

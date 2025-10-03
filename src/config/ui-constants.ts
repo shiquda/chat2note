@@ -172,4 +172,12 @@ export const EXPORT_CONFIG_HELP = {
       return t('export_filename_template_placeholder')
     },
   },
+  visibleTargets: {
+    get label() {
+      return t('export_visible_targets')
+    },
+    get description() {
+      return t('export_visible_targets_description')
+    },
+  },
 }

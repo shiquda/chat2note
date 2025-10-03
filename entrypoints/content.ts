@@ -99,6 +99,15 @@ export default defineContentScript({
       const cachedDefaultOptions = { ...defaultExportOptions }
       cachedDefaultOptions.scope = cachedDefaultOptions.scope ?? 'all'
 
+      // Get configuration
+      const storedConfig = await configStorage.getConfig()
+      const visibleTargets =
+        storedConfig?.export?.visibleTargets ?? DEFAULT_CONFIG.export.visibleTargets
+      const filteredExportTargets = EXPORT_TARGETS.filter(target =>
+        visibleTargets.includes(target.type)
+      )
+      const themePreference = storedConfig?.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme
+
       // Initialize UI components
       const selectionManager = new MessageSelectionManager()
       selectionManager.setScope(cachedDefaultOptions.scope ?? 'all')
@@ -159,7 +168,7 @@ export default defineContentScript({
       const exportButton = new ExportButton({
         containerId: CONTAINER_ID,
         siteName,
-        exportTargets: EXPORT_TARGETS,
+        exportTargets: filteredExportTargets,
         selectionManager,
         previewCard,
         cachedDefaultOptions,
@@ -170,8 +179,6 @@ export default defineContentScript({
       const exportButtonElement = exportButton.getElement()
 
       // Apply theme to the actual button element
-      const storedConfig = await configStorage.getConfig()
-      const themePreference = storedConfig?.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme
       let disposeTheme = applyThemePreference(themePreference, exportButtonElement, {
         onResolved: resolved => {
           applyThemeTokens(exportButtonElement, resolved)

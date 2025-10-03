@@ -603,6 +603,14 @@
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
   },
+  "export_visible_targets": {
+    "message": "Visible export targets",
+    "description": "Label for visible targets setting"
+  },
+  "export_visible_targets_description": {
+    "message": "Choose which export destinations appear in the floating export button",
+    "description": "Description for visible targets setting"
+  },
   "filename_variables_title": {
     "message": "File name template variables",
     "description": "Filename variables card title"

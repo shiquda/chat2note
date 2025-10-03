@@ -424,6 +424,37 @@ export default function ContentArea({
             }
           />
         </div>
+
+        <div className="form-group">
+          <label>{t('export_visible_targets')}</label>
+          <p className="description">{t('export_visible_targets_description')}</p>
+          <div className="checkbox-group-vertical">
+            {[
+              { value: 'local', label: t('target_local') },
+              { value: 'notion', label: t('target_notion') },
+              { value: 'clipboard', label: t('target_clipboard') },
+              { value: 'obsidian', label: t('target_obsidian') },
+              { value: 'siyuan', label: t('target_siyuan') },
+            ].map(target => (
+              <div key={target.value} className="checkbox-group">
+                <input
+                  type="checkbox"
+                  id={`visible-target-${target.value}`}
+                  checked={config.export.visibleTargets.includes(target.value as any)}
+                  onChange={e => {
+                    const newVisibleTargets = e.target.checked
+                      ? [...config.export.visibleTargets, target.value as any]
+                      : config.export.visibleTargets.filter(t => t !== target.value)
+                    onConfigUpdate({
+                      export: { ...config.export, visibleTargets: newVisibleTargets },
+                    })
+                  }}
+                />
+                <label htmlFor={`visible-target-${target.value}`}>{target.label}</label>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )

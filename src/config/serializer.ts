@@ -154,6 +154,11 @@ export function migrateConfig(stored: any): AppConfig {
         normalizeString(
           exportSource.fileNameTemplate ?? stored.fileNameTemplate ?? stored.exportFileNameTemplate
         ) || DEFAULT_CONFIG.export.fileNameTemplate,
+      visibleTargets: Array.isArray(exportSource.visibleTargets)
+        ? exportSource.visibleTargets.filter((target: any) =>
+            ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(target)
+          )
+        : DEFAULT_CONFIG.export.visibleTargets,
     },
     obsidian: {
       enabled: obsidianEnabled,

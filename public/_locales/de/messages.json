@@ -1127,5 +1127,13 @@
   "config_reset_warning": {
     "message": "Das Zurücksetzen stellt alle Einstellungen auf ihre Standardwerte wieder her und kann nicht rückgängig gemacht werden.",
     "description": "Warning message for configuration reset"
+  },
+  "export_visible_targets": {
+    "message": "Sichtbare Exportziele",
+    "description": "Label for visible targets setting"
+  },
+  "export_visible_targets_description": {
+    "message": "Wählen Sie aus, welche Exportziele in der schwebenden Export-Schaltfläche angezeigt werden",
+    "description": "Description for visible targets setting"
   }
 }

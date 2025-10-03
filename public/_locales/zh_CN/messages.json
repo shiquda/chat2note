@@ -1127,5 +1127,13 @@
   "config_reset_warning": {
     "message": "重置将恢复所有设置为默认值，且无法撤销此操作。",
     "description": "Warning message for configuration reset"
+  },
+  "export_visible_targets": {
+    "message": "可见导出目标",
+    "description": "Label for visible targets setting"
+  },
+  "export_visible_targets_description": {
+    "message": "选择在浮动导出按钮中显示的导出目标",
+    "description": "Description for visible targets setting"
   }
 }

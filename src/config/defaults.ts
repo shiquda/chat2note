@@ -31,6 +31,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     includeMetadata: true,
     defaultScope: 'all',
     fileNameTemplate: '{{title}}_{{date}}',
+    visibleTargets: ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'],
   },
   appearance: {
     theme: 'system',
