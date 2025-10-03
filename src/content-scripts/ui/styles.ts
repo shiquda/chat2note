@@ -18,6 +18,66 @@ export function generateStyles(containerId: string): string {
   color: var(--text-primary);
 }
 
+#${containerId}.chat2note-hidden {
+  display: none !important;
+}
+
+#${containerId}.chat2note-position-top-right {
+  top: 20px;
+  right: 20px;
+  bottom: auto;
+  left: auto;
+  transform: none;
+  align-items: flex-end;
+}
+
+#${containerId}.chat2note-position-middle-right {
+  top: 50%;
+  right: 20px;
+  bottom: auto;
+  left: auto;
+  transform: translateY(-50%);
+  align-items: flex-end;
+}
+
+#${containerId}.chat2note-position-bottom-right {
+  top: auto;
+  right: 20px;
+  bottom: 20px;
+  left: auto;
+  transform: none;
+  align-items: flex-end;
+  flex-direction: column-reverse;
+}
+
+#${containerId}.chat2note-position-top-left {
+  top: 20px;
+  right: auto;
+  bottom: auto;
+  left: 20px;
+  transform: none;
+  align-items: flex-start;
+}
+
+#${containerId}.chat2note-position-middle-left {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 20px;
+  transform: translateY(-50%);
+  align-items: flex-start;
+}
+
+#${containerId}.chat2note-position-bottom-left {
+  top: auto;
+  right: auto;
+  bottom: 20px;
+  left: 20px;
+  transform: none;
+  align-items: flex-start;
+  flex-direction: column-reverse;
+}
+
 #${containerId} button {
   border: none;
   background: none;
@@ -87,6 +147,18 @@ export function generateStyles(containerId: string): string {
   pointer-events: auto;
 }
 
+#${containerId}.chat2note-position-bottom-right .chat2note-options-panel,
+#${containerId}.chat2note-position-bottom-left .chat2note-options-panel {
+  margin-top: 0;
+  margin-bottom: 6px;
+  transform: translateY(-6px);
+}
+
+#${containerId}.chat2note-position-bottom-right.chat2note-open .chat2note-options-panel,
+#${containerId}.chat2note-position-bottom-left.chat2note-open .chat2note-options-panel {
+  transform: translateY(0);
+}
+
 #${containerId} .chat2note-option-button {
   display: flex;
   align-items: center;
@@ -104,6 +176,15 @@ export function generateStyles(containerId: string): string {
   transform: translateX(-2px);
   color: var(--text-primary);
   outline: none;
+}
+
+#${containerId}.chat2note-position-top-left .chat2note-option-button:hover,
+#${containerId}.chat2note-position-top-left .chat2note-option-button:focus-visible,
+#${containerId}.chat2note-position-middle-left .chat2note-option-button:hover,
+#${containerId}.chat2note-position-middle-left .chat2note-option-button:focus-visible,
+#${containerId}.chat2note-position-bottom-left .chat2note-option-button:hover,
+#${containerId}.chat2note-position-bottom-left .chat2note-option-button:focus-visible {
+  transform: translateX(2px);
 }
 
 #${containerId} .chat2note-option-button:active {

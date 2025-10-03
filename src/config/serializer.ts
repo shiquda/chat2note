@@ -34,6 +34,15 @@ const allowedTargets: AppConfig['export']['defaultTarget'][] = [
 const allowedObsidianOpenModes: AppConfig['obsidian']['openMode'][] = ['none', 'note', 'vault']
 const allowedScopes: AppConfig['export']['defaultScope'][] = ['all', 'selected']
 const allowedThemes: AppConfig['appearance']['theme'][] = ['dark', 'light', 'system']
+const allowedFloatingButtonPositions: AppConfig['appearance']['floatingButtonPosition'][] = [
+  'top-right',
+  'middle-right',
+  'bottom-right',
+  'bottom-left',
+  'middle-left',
+  'top-left',
+  'hidden',
+]
 
 function normalizeString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -93,6 +102,9 @@ export function migrateConfig(
   const languageCandidate = normalizeString(
     appearanceSource.language ?? stored.languagePreference ?? stored.language
   )
+  const floatingButtonCandidate = normalizeString(
+    appearanceSource.floatingButtonPosition ?? stored.floatingButtonPosition
+  ).toLowerCase()
   const matchedLanguage = matchLanguagePreference(languageCandidate)
 
   const obsidianVaultName = normalizeString(
@@ -198,6 +210,11 @@ export function migrateConfig(
         ? (themeCandidate as AppConfig['appearance']['theme'])
         : DEFAULT_CONFIG.appearance.theme,
       language: matchedLanguage ?? DEFAULT_CONFIG.appearance.language,
+      floatingButtonPosition: allowedFloatingButtonPositions.includes(
+        floatingButtonCandidate as any
+      )
+        ? (floatingButtonCandidate as AppConfig['appearance']['floatingButtonPosition'])
+        : DEFAULT_CONFIG.appearance.floatingButtonPosition,
     },
   }
 

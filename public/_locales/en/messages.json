@@ -343,6 +343,42 @@
     "message": "Display interface in French",
     "description": "French language description"
   },
+  "floating_button_position": {
+    "message": "Floating button position",
+    "description": "Label for floating export button placement"
+  },
+  "floating_button_position_description": {
+    "message": "Choose where the floating export button appears or hide it entirely.",
+    "description": "Description for floating button placement setting"
+  },
+  "floating_button_position_top_right": {
+    "message": "Top right",
+    "description": "Floating button placement option"
+  },
+  "floating_button_position_middle_right": {
+    "message": "Center right",
+    "description": "Floating button placement option"
+  },
+  "floating_button_position_bottom_right": {
+    "message": "Bottom right",
+    "description": "Floating button placement option"
+  },
+  "floating_button_position_bottom_left": {
+    "message": "Bottom left",
+    "description": "Floating button placement option"
+  },
+  "floating_button_position_middle_left": {
+    "message": "Center left",
+    "description": "Floating button placement option"
+  },
+  "floating_button_position_top_left": {
+    "message": "Top left",
+    "description": "Floating button placement option"
+  },
+  "floating_button_position_hidden": {
+    "message": "Hidden",
+    "description": "Floating button placement option to hide the button"
+  },
   "language_de": {
     "message": "Deutsch",
     "description": "German language option"

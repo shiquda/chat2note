@@ -560,6 +560,33 @@ export default function ContentArea({
             ))}
           </div>
         </div>
+
+        <div className="form-group">
+          <label htmlFor="floating-button-position">{t('floating_button_position')}</label>
+          <p className="description">{t('floating_button_position_description')}</p>
+          <select
+            id="floating-button-position"
+            className="form-control"
+            value={config.appearance.floatingButtonPosition}
+            onChange={event =>
+              onConfigUpdate({
+                appearance: {
+                  ...config.appearance,
+                  floatingButtonPosition: event.target
+                    .value as AppConfig['appearance']['floatingButtonPosition'],
+                },
+              })
+            }
+          >
+            <option value="top-right">{t('floating_button_position_top_right')}</option>
+            <option value="middle-right">{t('floating_button_position_middle_right')}</option>
+            <option value="bottom-right">{t('floating_button_position_bottom_right')}</option>
+            <option value="bottom-left">{t('floating_button_position_bottom_left')}</option>
+            <option value="middle-left">{t('floating_button_position_middle_left')}</option>
+            <option value="top-left">{t('floating_button_position_top_left')}</option>
+            <option value="hidden">{t('floating_button_position_hidden')}</option>
+          </select>
+        </div>
       </div>
     </div>
   )

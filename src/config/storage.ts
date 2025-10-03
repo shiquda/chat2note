@@ -131,6 +131,19 @@ class ConfigStorage {
       errors.push(t('error_invalid_theme_preference'))
     }
 
+    const allowedFloatingButtonPositions: AppConfig['appearance']['floatingButtonPosition'][] = [
+      'top-right',
+      'middle-right',
+      'bottom-right',
+      'bottom-left',
+      'middle-left',
+      'top-left',
+      'hidden',
+    ]
+    if (!allowedFloatingButtonPositions.includes(config.appearance.floatingButtonPosition)) {
+      errors.push('Invalid floating button position')
+    }
+
     if (!['none', 'note', 'vault'].includes(obsidianConfig.openMode)) {
       errors.push('Invalid Obsidian open mode')
     }

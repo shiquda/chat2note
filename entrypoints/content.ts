@@ -107,6 +107,9 @@ export default defineContentScript({
         visibleTargets.includes(target.type)
       )
       const themePreference = storedConfig?.appearance?.theme ?? DEFAULT_CONFIG.appearance.theme
+      const floatingButtonPosition =
+        storedConfig?.appearance?.floatingButtonPosition ??
+        DEFAULT_CONFIG.appearance.floatingButtonPosition
 
       // Initialize UI components
       const selectionManager = new MessageSelectionManager()
@@ -174,6 +177,7 @@ export default defineContentScript({
         cachedDefaultOptions,
         getConversation,
         sendExportRequest,
+        floatingButtonPosition,
       })
 
       const exportButtonElement = exportButton.getElement()
@@ -198,6 +202,10 @@ export default defineContentScript({
 
         try {
           const migrated = migrateConfig(updated)
+          exportButton.setPlacement(
+            migrated.appearance.floatingButtonPosition ??
+              DEFAULT_CONFIG.appearance.floatingButtonPosition
+          )
           disposeTheme()
           disposeTheme = applyThemePreference(migrated.appearance.theme, exportButtonElement, {
             onResolved: resolved => {
