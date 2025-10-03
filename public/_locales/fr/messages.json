@@ -569,6 +569,22 @@
     "message": "Test de connexion à Notion échoué",
     "description": "Notion test failed notification"
   },
+  "notification_siyuan_config_incomplete": {
+    "message": "Veuillez d'abord compléter la configuration SiYuan",
+    "description": "SiYuan config incomplete notification"
+  },
+  "notification_siyuan_testing": {
+    "message": "Test de la connexion SiYuan...",
+    "description": "Testing SiYuan connection notification"
+  },
+  "notification_siyuan_test_success": {
+    "message": "Test de connexion SiYuan réussi",
+    "description": "SiYuan test success notification"
+  },
+  "notification_siyuan_test_failed": {
+    "message": "Échec du test de connexion SiYuan",
+    "description": "SiYuan test failed notification"
+  },
   "notification_connection_test_failed": {
     "message": "Test de connexion échoué : $error$",
     "description": "Connection test failed notification",
@@ -788,6 +804,20 @@
       }
     }
   },
+  "notification_export_siyuan_success": {
+    "message": "Enregistré dans SiYuan : $path$",
+    "description": "Success notification for SiYuan export",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_siyuan_not_configured": {
+    "message": "L’intégration SiYuan n’est pas configurée. Veuillez l’activer dans les paramètres avant d’exporter.",
+    "description": "Error shown when trying to export without SiYuan configuration"
+  },
   "notification_obsidian_uri_too_long": {
     "message": "La note est trop volumineuse pour être envoyée via obsidian://. Veuillez plutôt l'exporter en tant que fichier Markdown.",
     "description": "Error when the Obsidian URI would exceed length limits"
@@ -893,6 +923,10 @@
   "obsidian_format_required": {
     "message": "L'exportation Obsidian ne prend en charge que le Markdown. Veuillez changer le format pour Markdown.",
     "description": "Error shown when a non-Markdown format is selected"
+  },
+  "siyuan_format_required": {
+    "message": "L'exportation SiYuan ne prend en charge que le Markdown. Veuillez changer le format pour Markdown.",
+    "description": "Error shown when a non-Markdown format is selected for SiYuan"
   },
   "language_fr": {
     "message": "Français",
@@ -1036,6 +1070,10 @@
     "message": "Intégration SiYuan",
     "description": "SiYuan settings section title"
   },
+  "siyuan_settings_description": {
+    "message": "Connectez Chat2Note à votre instance SiYuan locale ou distante.",
+    "description": "SiYuan settings description"
+  },
   "siyuan_connection_coming_soon": {
     "message": "L'intégration SiYuan arrive bientôt !",
     "description": "Coming soon message for SiYuan"
@@ -1076,6 +1114,10 @@
     "message": "ID du bloc-notes cible dans SiYuan",
     "description": "SiYuan notebook ID description"
   },
+  "siyuan_notebook_placeholder": {
+    "message": "votre carnet",
+    "description": "Placeholder for notebook ID preview"
+  },
   "siyuan_api_token": {
     "message": "Jeton d'API SiYuan",
     "description": "SiYuan API token field label"
@@ -1083,6 +1125,28 @@
   "siyuan_open_after_create_description": {
     "message": "Ouvrir automatiquement le document créé dans SiYuan",
     "description": "Description for open after creation toggle"
+  },
+  "siyuan_target_hint": {
+    "message": "Assurez-vous que l’application de bureau SiYuan ou l’API serveur est en cours d’exécution et accessible.",
+    "description": "Hint shown for SiYuan target"
+  },
+  "siyuan_sample_note_title": {
+    "message": "Export Chat2Note",
+    "description": "Sample SiYuan note title"
+  },
+  "siyuan_note_path_hint": {
+    "message": "Les notes seront créées en tant que $path$ dans le carnet $notebook$.",
+    "description": "Hint showing the resulting SiYuan path",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      },
+      "notebook": {
+        "content": "$2",
+        "example": "20210805123456-abcdefg"
+      }
+    }
   },
   "siyuan_folder_path_description": {
     "message": "Chemin où les documents seront créés dans le bloc-notes",
@@ -1111,6 +1175,10 @@
   "siyuan_disconnected": {
     "message": "Déconnecté",
     "description": "SiYuan disconnected status"
+  },
+  "siyuan_connection_unknown": {
+    "message": "Inconnu",
+    "description": "SiYuan unknown status"
   },
   "siyuan_testing": {
     "message": "Test en cours...",

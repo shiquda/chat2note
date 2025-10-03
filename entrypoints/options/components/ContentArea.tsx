@@ -314,6 +314,168 @@ export default function ContentArea({
     )
   }
 
+  const renderSiyuanConfig = () => {
+    const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'siyuan')
+    if (!software) return null
+
+    const folderPath = config.siyuan.folderPath?.trim() ?? ''
+    const noteTitle = t('siyuan_sample_note_title')
+    const notePathPreview = `/${folderPath ? `${folderPath}/` : ''}${noteTitle}.md`
+    const notebookPreview = config.siyuan.notebookId?.trim() || t('siyuan_notebook_placeholder')
+
+    return (
+      <div className="content-panel">
+        <div className="panel-header">
+          <software.icon className="panel-icon" />
+          <h2 className="panel-title">{t('siyuan_settings')}</h2>
+          <div className={`status ${connectionStatus.siyuan || 'unknown'}`}>
+            {connectionStatus.siyuan === 'connected' && (
+              <>
+                <IconCircleCheck className="status-icon" />
+                <span>{t('siyuan_connected')}</span>
+              </>
+            )}
+            {connectionStatus.siyuan === 'disconnected' && <span>{t('siyuan_disconnected')}</span>}
+            {connectionStatus.siyuan === 'unknown' && <span>{t('siyuan_connection_unknown')}</span>}
+          </div>
+        </div>
+
+        <div className="panel-content">
+          <div className="form-group">
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="siyuan-enabled"
+                checked={config.siyuan.enabled}
+                onChange={e =>
+                  onConfigUpdate({
+                    siyuan: { ...config.siyuan, enabled: e.target.checked },
+                  })
+                }
+              />
+              <label htmlFor="siyuan-enabled">{t('siyuan_enable')}</label>
+            </div>
+            <p className="help-text">{t('siyuan_settings_description')}</p>
+          </div>
+
+          {config.siyuan.enabled && (
+            <>
+              <div className="form-group">
+                <label htmlFor="siyuan-api-url">{t('siyuan_api_url')}</label>
+                <p className="description">{t('siyuan_api_url_description')}</p>
+                <input
+                  type="text"
+                  id="siyuan-api-url"
+                  className="form-control"
+                  value={config.siyuan.apiUrl}
+                  placeholder="http://127.0.0.1:6806"
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, apiUrl: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="siyuan-api-token">{t('siyuan_api_token')}</label>
+                <p className="description">{t('siyuan_api_token_description')}</p>
+                <input
+                  type="password"
+                  id="siyuan-api-token"
+                  className="form-control"
+                  value={config.siyuan.apiToken}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, apiToken: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="siyuan-notebook-id">{t('siyuan_notebook_id')}</label>
+                <p className="description">{t('siyuan_notebook_id_description')}</p>
+                <input
+                  type="text"
+                  id="siyuan-notebook-id"
+                  className="form-control"
+                  value={config.siyuan.notebookId}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, notebookId: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="siyuan-folder-path">{t('siyuan_folder_path')}</label>
+                <p className="description">{t('siyuan_folder_path_description')}</p>
+                <input
+                  type="text"
+                  id="siyuan-folder-path"
+                  className="form-control"
+                  value={config.siyuan.folderPath}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, folderPath: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group checkbox-group">
+                <input
+                  type="checkbox"
+                  id="siyuan-open-after-create"
+                  checked={config.siyuan.openAfterCreate}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, openAfterCreate: e.target.checked },
+                    })
+                  }
+                />
+                <label htmlFor="siyuan-open-after-create">{t('siyuan_open_after_create')}</label>
+              </div>
+              <p className="description">{t('siyuan_open_after_create_description')}</p>
+
+              <div className="form-group">
+                <button
+                  className="button"
+                  onClick={() => onTestConnection('siyuan')}
+                  disabled={
+                    testing ||
+                    !config.siyuan.apiUrl ||
+                    !config.siyuan.apiToken ||
+                    !config.siyuan.notebookId
+                  }
+                >
+                  {testing ? (
+                    <>
+                      <IconLoader2 className="icon spin" />
+                      <span>{t('siyuan_testing')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconCircleCheck className="icon" />
+                      <span>{t('siyuan_test_connection')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="hint">
+                <p>{t('siyuan_target_hint')}</p>
+                <p>{t('siyuan_note_path_hint', [notePathPreview, notebookPreview])}</p>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   const renderExportConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
@@ -667,6 +829,8 @@ export default function ContentArea({
         return renderNotionConfig()
       case 'obsidian':
         return renderObsidianConfig()
+      case 'siyuan':
+        return renderSiyuanConfig()
       case 'export':
         return renderExportConfig()
       case 'appearance':

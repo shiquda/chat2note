@@ -177,6 +177,20 @@
       }
     }
   },
+  "notification_export_siyuan_success": {
+    "message": "In SiYuan gespeichert: $path$",
+    "description": "Success notification for SiYuan export",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_siyuan_not_configured": {
+    "message": "Die SiYuan-Integration ist nicht konfiguriert. Bitte in den Einstellungen aktivieren, bevor du exportierst.",
+    "description": "Error shown when trying to export without SiYuan configuration"
+  },
   "obsidian_enable": {
     "message": "Obsidian-Export aktivieren",
     "description": "Toggle for enabling Obsidian integration"
@@ -306,6 +320,10 @@
   "obsidian_format_required": {
     "message": "Obsidian Export unterstützt nur Markdown. Bitte wechsle das Format zu Markdown.",
     "description": "Error shown when a non-Markdown format is selected"
+  },
+  "siyuan_format_required": {
+    "message": "SiYuan-Export unterstützt nur Markdown. Bitte wechsle das Format zu Markdown.",
+    "description": "Error shown when a non-Markdown format is selected for SiYuan"
   },
   "language_de_desc": {
     "message": "Oberfläche auf Deutsch anzeigen",
@@ -709,6 +727,22 @@
     "message": "Notion-Verbindungstest fehlgeschlagen",
     "description": "Notion test failed notification"
   },
+  "notification_siyuan_config_incomplete": {
+    "message": "Bitte vervollständige zuerst die SiYuan-Konfiguration",
+    "description": "SiYuan config incomplete notification"
+  },
+  "notification_siyuan_testing": {
+    "message": "SiYuan-Verbindung wird getestet...",
+    "description": "Testing SiYuan connection notification"
+  },
+  "notification_siyuan_test_success": {
+    "message": "SiYuan-Verbindungstest erfolgreich",
+    "description": "SiYuan test success notification"
+  },
+  "notification_siyuan_test_failed": {
+    "message": "SiYuan-Verbindungstest fehlgeschlagen",
+    "description": "SiYuan test failed notification"
+  },
   "notification_resetting": {
     "message": "Einstellungen werden zurückgesetzt...",
     "description": "Resetting notification"
@@ -1024,6 +1058,10 @@
     "message": "SiYuan-Integration",
     "description": "SiYuan settings section title"
   },
+  "siyuan_settings_description": {
+    "message": "Verbinde Chat2Note mit deiner lokalen oder entfernten SiYuan-Instanz.",
+    "description": "SiYuan settings description"
+  },
   "advanced_settings": {
     "message": "Erweiterte Einstellungen",
     "description": "Advanced settings page title"
@@ -1072,6 +1110,10 @@
     "message": "ID des Zielnotizbuchs in SiYuan",
     "description": "SiYuan notebook ID description"
   },
+  "siyuan_notebook_placeholder": {
+    "message": "dein Notizbuch",
+    "description": "Placeholder for notebook ID preview"
+  },
   "siyuan_notebook_id": {
     "message": "Notizbuch-ID",
     "description": "SiYuan notebook ID field label"
@@ -1100,9 +1142,35 @@
     "message": "Das erstellte Dokument automatisch in SiYuan öffnen",
     "description": "Description for open after creation toggle"
   },
+  "siyuan_target_hint": {
+    "message": "Stelle sicher, dass die SiYuan-Desktop-App oder der Server-API-Dienst läuft und erreichbar ist.",
+    "description": "Hint shown for SiYuan target"
+  },
+  "siyuan_sample_note_title": {
+    "message": "Chat2Note Export",
+    "description": "Sample SiYuan note title"
+  },
+  "siyuan_note_path_hint": {
+    "message": "Notizen werden als $path$ im Notizbuch $notebook$ erstellt.",
+    "description": "Hint showing the resulting SiYuan path",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      },
+      "notebook": {
+        "content": "$2",
+        "example": "20210805123456-abcdefg"
+      }
+    }
+  },
   "siyuan_disconnected": {
     "message": "Getrennt",
     "description": "SiYuan disconnected status"
+  },
+  "siyuan_connection_unknown": {
+    "message": "Unbekannt",
+    "description": "SiYuan unknown status"
   },
   "siyuan_connected": {
     "message": "Verbunden",

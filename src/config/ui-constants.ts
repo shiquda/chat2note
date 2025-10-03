@@ -68,6 +68,13 @@ export const NOTEBOOK_SOFTWARES = [
     icon: IconObsidian,
     supportedFormats: ['markdown'] as const,
   },
+  {
+    id: 'siyuan',
+    name: 'SiYuan',
+    configKey: 'siyuan' as const,
+    icon: IconBook,
+    supportedFormats: ['markdown'] as const,
+  },
 ] satisfies ReadonlyArray<{
   id: string
   name: string
