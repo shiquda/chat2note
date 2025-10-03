@@ -19,10 +19,6 @@ interface CreateDocResponse {
   path?: string
 }
 
-interface ListNotebooksResponse {
-  notebooks?: Array<{ id: string; name?: string }>
-}
-
 export class SiyuanService {
   private constructor(private readonly config: SiyuanConfig) {}
 
@@ -58,22 +54,61 @@ export class SiyuanService {
 
   async testConnection(): Promise<boolean> {
     try {
-      const ping = await this.request('/api/system/ping')
-      if (ping.code !== 0) {
+      console.log('[SiYuan] Testing connection to:', this.config.apiUrl)
+
+      if (!this.config.apiUrl) {
+        console.error('[SiYuan] API URL is not configured')
         return false
       }
 
-      if (!this.config.notebookId) {
-        return true
-      }
+      // 使用用户提供的curl格式测试打开notebook
+      const openNotebookUrl = `${this.config.apiUrl}/api/notebook/openNotebook`
+      console.log('[SiYuan] Testing openNotebook with ID:', this.config.notebookId)
 
-      const notebooks = await this.request<ListNotebooksResponse>('/api/notebook/lsNotebooks')
-      if (notebooks.code !== 0) {
+      try {
+        const response = await fetch(openNotebookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notebook: this.config.notebookId }),
+        })
+
+        console.log('[SiYuan] openNotebook response status:', response.status)
+        const responseText = await response.text()
+        console.log('[SiYuan] openNotebook response:', responseText.substring(0, 200))
+
+        if (response.ok && responseText.trim()) {
+          console.log('[SiYuan] ✓ Successfully accessed notebook!')
+
+          // 尝试解析JSON响应
+          try {
+            const parsed = JSON.parse(responseText)
+            console.log('[SiYuan] Parsed response:', parsed)
+
+            // 检查返回码是否符合文档格式
+            if (parsed.code === 0) {
+              console.log('[SiYuan] ✓ API response format is correct (code: 0)')
+              return true
+            } else {
+              console.error('[SiYuan] API returned error code:', parsed.code)
+              console.error('[SiYuan] Error message:', parsed.msg)
+              return false
+            }
+          } catch (parseError) {
+            console.log(
+              '[SiYuan] Failed to parse JSON response:',
+              parseError instanceof Error ? parseError.message : parseError
+            )
+            console.log('[SiYuan] Raw response:', responseText)
+            return false
+          }
+        } else {
+          console.error('[SiYuan] Failed to open notebook - HTTP status:', response.status)
+          return false
+        }
+      } catch (error) {
+        console.error('[SiYuan] openNotebook test failed:', error)
         return false
       }
-
-      const notebookList = notebooks.data?.notebooks ?? []
-      return notebookList.some(item => item.id === this.config.notebookId)
     } catch (error) {
       console.error('[SiYuan] Connection test failed:', error)
       return false
@@ -98,10 +133,11 @@ export class SiyuanService {
       }
     }
 
-    const folderPath = this.normalizeFolderPath(this.config.folderPath)
+    // 处理路径：如果用户未提供folderPath，则默认使用"Chat2Note"
+    const folderPath = this.normalizeFolderPath(this.config.folderPath) || 'Chat2Note'
     const safeTitle = this.sanitizeFileName(conversation.title || FALLBACK_NOTE_TITLE)
     const fileName = `${safeTitle || FALLBACK_NOTE_TITLE}.md`
-    const notePath = `/${folderPath ? `${folderPath}/` : ''}${fileName}`.replace(/\/{2,}/g, '/')
+    const path = `/${folderPath}/${fileName}`.replace(/\/{2,}/g, '/')
 
     const platformLabel = resolvePlatformLabel(conversation)
     const frontmatterLines = [
@@ -120,33 +156,49 @@ export class SiyuanService {
       .replace(/[\u2013\u2014]/g, '-')
 
     try {
-      if (folderPath) {
-        await this.ensureFolder(`/${folderPath}`)
-      }
-
-      const createResponse = await this.request<CreateDocResponse>('/api/block/createDocWithMd', {
-        notebook: this.config.notebookId,
-        path: notePath,
-        markdown: sanitizedContent,
+      // 使用正确的API接口创建文档
+      const createUrl = `${this.config.apiUrl}/api/filetree/createDocWithMd`
+      const createResponse = await fetch(createUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Token ${this.config.apiToken}`,
+        },
+        body: JSON.stringify({
+          notebook: this.config.notebookId,
+          path: path,
+          markdown: sanitizedContent,
+        }),
       })
 
-      if (createResponse.code !== 0) {
-        const errorMessage = createResponse.msg || 'Failed to create document in SiYuan'
-        console.error('[SiYuan] createDocWithMd failed:', createResponse)
+      if (!createResponse.ok) {
+        throw new Error(`SiYuan createDocWithMd API failed with status ${createResponse.status}`)
+      }
+
+      const responseText = await createResponse.text()
+      if (!responseText.trim()) {
+        throw new Error('SiYuan createDocWithMd API returned empty response')
+      }
+
+      const createResponseParsed = JSON.parse(responseText) as SiyuanApiResponse<CreateDocResponse>
+
+      if (createResponseParsed.code !== 0) {
+        const errorMessage = createResponseParsed.msg || 'Failed to create document in SiYuan'
+        console.error('[SiYuan] createDocWithMd failed:', createResponseParsed)
         return {
           success: false,
           error: errorMessage,
-          data: { response: createResponse },
+          data: { response: createResponseParsed },
         }
       }
 
-      const docId = createResponse.data?.id
+      const docId = createResponseParsed.data?.id
 
       if (this.config.openAfterCreate) {
         try {
           await this.request('/api/filetree/openDoc', {
             notebook: this.config.notebookId,
-            path: notePath,
+            path: path,
           })
         } catch (error) {
           console.warn('[SiYuan] Failed to open document after creation:', error)
@@ -157,13 +209,13 @@ export class SiyuanService {
 
       return {
         success: true,
-        message: t('notification_export_siyuan_success', [notePath]),
+        message: t('notification_export_siyuan_success', [path]),
         notebookId: this.config.notebookId,
-        notePath,
+        notePath: path,
         uri,
         data: {
           notebookId: this.config.notebookId,
-          notePath,
+          notePath: path,
           uri,
           docId,
           openAfterCreate: this.config.openAfterCreate,
@@ -179,30 +231,24 @@ export class SiyuanService {
     }
   }
 
-  private async ensureFolder(path: string): Promise<void> {
-    const normalizedPath = path.startsWith('/') ? path : `/${path}`
-    const response = await this.request('/api/filetree/mkdirs', {
-      notebook: this.config.notebookId,
-      path: normalizedPath,
-    })
-
-    if (response.code !== 0) {
-      console.warn('[SiYuan] Failed to ensure folder exists:', response)
-    }
-  }
-
   private async request<T = unknown>(
     endpoint: string,
     payload: Record<string, unknown> | null = {}
   ): Promise<SiyuanApiResponse<T>> {
     const url = this.normalizeApiUrl(endpoint)
 
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    }
+
+    // SiYuan API uses token-based authentication
+    if (this.config.apiToken) {
+      headers['Authorization'] = `token ${this.config.apiToken}`
+    }
+
     const response = await fetch(url, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Token ${this.config.apiToken}`,
-      },
+      headers,
       body: payload ? JSON.stringify(payload) : '{}',
     })
 
@@ -210,7 +256,17 @@ export class SiyuanService {
       throw new Error(`SiYuan API request failed with status ${response.status}`)
     }
 
-    return (await response.json()) as SiyuanApiResponse<T>
+    const responseText = await response.text()
+
+    if (!responseText || responseText.trim() === '') {
+      throw new Error('SiYuan API returned empty response')
+    }
+
+    try {
+      return JSON.parse(responseText) as SiyuanApiResponse<T>
+    } catch {
+      throw new Error(`SiYuan API returned invalid JSON: ${responseText}`)
+    }
   }
 
   private normalizeApiUrl(endpoint: string): string {

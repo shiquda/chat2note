@@ -29,6 +29,7 @@ const allowedTargets: AppConfig['export']['defaultTarget'][] = [
   'notion',
   'clipboard',
   'obsidian',
+  'siyuan',
 ]
 const allowedObsidianOpenModes: AppConfig['obsidian']['openMode'][] = ['none', 'note', 'vault']
 const allowedScopes: AppConfig['export']['defaultScope'][] = ['all', 'selected']
