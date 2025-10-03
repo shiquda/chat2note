@@ -14,7 +14,8 @@ import {
 import { useTranslation } from '../../../src/i18n/react'
 import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
 import { NOTEBOOK_SOFTWARES, EXPORT_TARGETS } from '../../../src/config/ui-constants'
-import type { AppConfig } from '../../../src/types/config'
+import { DEFAULT_CONFIG } from '../../../src/config/defaults'
+import type { AppConfig, NotionPropertyMappings } from '../../../src/types/config'
 import { APP_VERSION } from '../../../src/utils/version'
 
 interface OpenSourceLibrary {
@@ -95,6 +96,32 @@ export default function ContentArea({
   saving,
 }: ContentAreaProps) {
   const t = useTranslation()
+
+  // Helper function to safely update property mappings
+  const updateNotionPropertyMapping = (
+    key: keyof NotionPropertyMappings,
+    updates: Partial<import('../../../src/types/config').NotionPropertyConfig>
+  ) => {
+    const currentMappings =
+      config.notion.propertyMappings || DEFAULT_CONFIG.notion.propertyMappings!
+    const currentProperty = currentMappings[key]
+
+    onConfigUpdate({
+      notion: {
+        ...config.notion,
+        propertyMappings: {
+          url: currentMappings.url,
+          exportedAt: currentMappings.exportedAt,
+          platform: currentMappings.platform,
+          messageCount: currentMappings.messageCount,
+          [key]: {
+            ...currentProperty,
+            ...updates,
+          },
+        },
+      },
+    })
+  }
 
   const renderNotionConfig = () => {
     const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'notion')
@@ -190,6 +217,219 @@ export default function ContentArea({
                   )}
                 </button>
               </div>
+
+              {/* Include Properties Option */}
+              <div className="form-group">
+                <div className="checkbox-group">
+                  <input
+                    type="checkbox"
+                    id="notion-include-properties"
+                    checked={config.notion.includeProperties ?? true}
+                    onChange={e =>
+                      onConfigUpdate({
+                        notion: { ...config.notion, includeProperties: e.target.checked },
+                      })
+                    }
+                  />
+                  <label htmlFor="notion-include-properties">
+                    {t('notion_include_properties')}
+                  </label>
+                </div>
+                <p className="help-text">{t('notion_include_properties_description')}</p>
+              </div>
+
+              {/* Property Mapping Settings */}
+              {config.notion.includeProperties && (
+                <div
+                  className="property-mapping-section"
+                  style={{
+                    marginTop: '2rem',
+                    padding: '1rem',
+                    border: '1px solid var(--border-color, #ddd)',
+                    borderRadius: '8px',
+                  }}
+                >
+                  <h3 style={{ marginBottom: '0.5rem', fontSize: '1rem' }}>
+                    {t('notion_property_mapping')}
+                  </h3>
+                  <p className="help-text" style={{ marginBottom: '1rem' }}>
+                    {t('notion_advanced_settings_description')}
+                  </p>
+
+                  {/* URL Property */}
+                  <div className="property-mapping-item" style={{ marginBottom: '1.5rem' }}>
+                    <div className="checkbox-group">
+                      <input
+                        type="checkbox"
+                        id="notion-property-url-enabled"
+                        checked={config.notion.propertyMappings?.url.enabled ?? true}
+                        onChange={e =>
+                          updateNotionPropertyMapping('url', { enabled: e.target.checked })
+                        }
+                      />
+                      <label htmlFor="notion-property-url-enabled">
+                        <strong>{t('notion_property_url')}</strong> ({t('notion_type_url')})
+                      </label>
+                    </div>
+                    <p className="description" style={{ marginLeft: '1.5rem', fontSize: '0.9rem' }}>
+                      {t('notion_property_url_description')}
+                    </p>
+                    {config.notion.propertyMappings?.url.enabled && (
+                      <div style={{ marginLeft: '1.5rem', marginTop: '0.5rem' }}>
+                        <label htmlFor="notion-property-url-name" style={{ fontSize: '0.9rem' }}>
+                          {t('notion_property_column_name')}:
+                        </label>
+                        <input
+                          type="text"
+                          id="notion-property-url-name"
+                          className="form-control"
+                          value={config.notion.propertyMappings?.url.propertyName || 'Source URL'}
+                          onChange={e =>
+                            updateNotionPropertyMapping('url', { propertyName: e.target.value })
+                          }
+                          style={{ marginTop: '0.25rem' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Exported At Property */}
+                  <div className="property-mapping-item" style={{ marginBottom: '1.5rem' }}>
+                    <div className="checkbox-group">
+                      <input
+                        type="checkbox"
+                        id="notion-property-exportedAt-enabled"
+                        checked={config.notion.propertyMappings?.exportedAt.enabled ?? true}
+                        onChange={e =>
+                          updateNotionPropertyMapping('exportedAt', { enabled: e.target.checked })
+                        }
+                      />
+                      <label htmlFor="notion-property-exportedAt-enabled">
+                        <strong>{t('notion_property_exported_at')}</strong> ({t('notion_type_date')}
+                        )
+                      </label>
+                    </div>
+                    <p className="description" style={{ marginLeft: '1.5rem', fontSize: '0.9rem' }}>
+                      {t('notion_property_exported_at_description')}
+                    </p>
+                    {config.notion.propertyMappings?.exportedAt.enabled && (
+                      <div style={{ marginLeft: '1.5rem', marginTop: '0.5rem' }}>
+                        <label
+                          htmlFor="notion-property-exportedAt-name"
+                          style={{ fontSize: '0.9rem' }}
+                        >
+                          {t('notion_property_column_name')}:
+                        </label>
+                        <input
+                          type="text"
+                          id="notion-property-exportedAt-name"
+                          className="form-control"
+                          value={
+                            config.notion.propertyMappings?.exportedAt.propertyName || 'Exported At'
+                          }
+                          onChange={e =>
+                            updateNotionPropertyMapping('exportedAt', {
+                              propertyName: e.target.value,
+                            })
+                          }
+                          style={{ marginTop: '0.25rem' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Platform Property */}
+                  <div className="property-mapping-item" style={{ marginBottom: '1.5rem' }}>
+                    <div className="checkbox-group">
+                      <input
+                        type="checkbox"
+                        id="notion-property-platform-enabled"
+                        checked={config.notion.propertyMappings?.platform.enabled ?? true}
+                        onChange={e =>
+                          updateNotionPropertyMapping('platform', { enabled: e.target.checked })
+                        }
+                      />
+                      <label htmlFor="notion-property-platform-enabled">
+                        <strong>{t('notion_property_platform')}</strong> ({t('notion_type_select')}{' '}
+                        / Rich Text)
+                      </label>
+                    </div>
+                    <p className="description" style={{ marginLeft: '1.5rem', fontSize: '0.9rem' }}>
+                      {t('notion_property_platform_description')}
+                    </p>
+                    {config.notion.propertyMappings?.platform.enabled && (
+                      <div style={{ marginLeft: '1.5rem', marginTop: '0.5rem' }}>
+                        <label
+                          htmlFor="notion-property-platform-name"
+                          style={{ fontSize: '0.9rem' }}
+                        >
+                          {t('notion_property_column_name')}:
+                        </label>
+                        <input
+                          type="text"
+                          id="notion-property-platform-name"
+                          className="form-control"
+                          value={
+                            config.notion.propertyMappings?.platform.propertyName || 'Platform'
+                          }
+                          onChange={e =>
+                            updateNotionPropertyMapping('platform', {
+                              propertyName: e.target.value,
+                            })
+                          }
+                          style={{ marginTop: '0.25rem' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Message Count Property */}
+                  <div className="property-mapping-item" style={{ marginBottom: '1.5rem' }}>
+                    <div className="checkbox-group">
+                      <input
+                        type="checkbox"
+                        id="notion-property-messageCount-enabled"
+                        checked={config.notion.propertyMappings?.messageCount.enabled ?? true}
+                        onChange={e =>
+                          updateNotionPropertyMapping('messageCount', { enabled: e.target.checked })
+                        }
+                      />
+                      <label htmlFor="notion-property-messageCount-enabled">
+                        <strong>{t('notion_property_message_count')}</strong> (
+                        {t('notion_type_number')})
+                      </label>
+                    </div>
+                    <p className="description" style={{ marginLeft: '1.5rem', fontSize: '0.9rem' }}>
+                      {t('notion_property_message_count_description')}
+                    </p>
+                    {config.notion.propertyMappings?.messageCount.enabled && (
+                      <div style={{ marginLeft: '1.5rem', marginTop: '0.5rem' }}>
+                        <label
+                          htmlFor="notion-property-messageCount-name"
+                          style={{ fontSize: '0.9rem' }}
+                        >
+                          {t('notion_property_column_name')}:
+                        </label>
+                        <input
+                          type="text"
+                          id="notion-property-messageCount-name"
+                          className="form-control"
+                          value={
+                            config.notion.propertyMappings?.messageCount.propertyName ||
+                            'Message Count'
+                          }
+                          onChange={e =>
+                            updateNotionPropertyMapping('messageCount', {
+                              propertyName: e.target.value,
+                            })
+                          }
+                          style={{ marginTop: '0.25rem' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

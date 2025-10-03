@@ -1271,5 +1271,89 @@
   "obsidian_include_yaml_frontmatter_description": {
     "message": "在笔记顶部添加包含元数据（标题、来源、平台、导出日期）的 YAML 前置内容。",
     "description": "Description for YAML frontmatter toggle"
+  },
+  "notion_property_name": {
+    "message": "属性名称",
+    "description": "Property name column header"
+  },
+  "notion_property_exported_at": {
+    "message": "导出时间",
+    "description": "Exported at property label"
+  },
+  "notion_property_url": {
+    "message": "源链接",
+    "description": "URL property label"
+  },
+  "notion_property_column_name": {
+    "message": "Notion中的列名",
+    "description": "Column name input label"
+  },
+  "notion_advanced_settings": {
+    "message": "高级设置",
+    "description": "Advanced settings section title"
+  },
+  "notion_property_mapping": {
+    "message": "属性映射",
+    "description": "Property mapping section title"
+  },
+  "notion_property_type": {
+    "message": "类型",
+    "description": "Property type column header"
+  },
+  "notion_advanced_settings_description": {
+    "message": "自定义要导出的属性及其在Notion数据库中的列名",
+    "description": "Advanced settings description"
+  },
+  "notion_property_enabled": {
+    "message": "已启用",
+    "description": "Property enabled column header"
+  },
+  "notion_property_url_description": {
+    "message": "原始对话链接",
+    "description": "URL property description"
+  },
+  "notion_type_url": {
+    "message": "URL",
+    "description": "URL type"
+  },
+  "notion_property_platform": {
+    "message": "平台",
+    "description": "Platform property label"
+  },
+  "notion_property_platform_description": {
+    "message": "AI平台名称（例如：ChatGPT、Claude）。支持选择或富文本类型",
+    "description": "Platform property description"
+  },
+  "notion_type_number": {
+    "message": "数字",
+    "description": "Number type"
+  },
+  "notion_property_exported_at_description": {
+    "message": "对话导出时的时间戳",
+    "description": "Exported at property description"
+  },
+  "notion_property_message_count": {
+    "message": "消息数量",
+    "description": "Message count property label"
+  },
+  "notion_property_message_count_description": {
+    "message": "对话中的消息总数",
+    "description": "Message count property description"
+  },
+  "notion_type_select": {
+    "message": "选择",
+    "description": "Select type"
+  },
+  "notion_type_date": {
+    "message": "日期",
+    "description": "Date type"
+  },
+  "notion_include_properties": {
+    "message": "将元数据导出到数据库属性",
+    "description": "Checkbox to export metadata as Notion database properties"
+  },
+  "notion_include_properties_description": {
+    "message": "将导出URL、导出时间、平台和消息数量导出至数据库属性。此功能独立于“在导出中包含元数据”选项，该选项仅影响Markdown内容。",
+    "description": "Notion include properties description"
   }
 }

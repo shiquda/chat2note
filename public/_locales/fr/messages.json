@@ -1271,5 +1271,89 @@
   "obsidian_include_yaml_frontmatter_description": {
     "message": "Ajouter un frontmatter YAML avec des métadonnées (titre, source, plateforme, date d'export) en haut de la note.",
     "description": "Description for YAML frontmatter toggle"
+  },
+  "notion_property_exported_at": {
+    "message": "Exporté le",
+    "description": "Exported at property label"
+  },
+  "notion_advanced_settings": {
+    "message": "Paramètres avancés",
+    "description": "Advanced settings section title"
+  },
+  "notion_property_type": {
+    "message": "Type",
+    "description": "Property type column header"
+  },
+  "notion_property_name": {
+    "message": "Nom de la propriété",
+    "description": "Property name column header"
+  },
+  "notion_property_mapping": {
+    "message": "Correspondance des propriétés",
+    "description": "Property mapping section title"
+  },
+  "notion_property_url": {
+    "message": "URL source",
+    "description": "URL property label"
+  },
+  "notion_advanced_settings_description": {
+    "message": "Personnalisez les propriétés à exporter et leurs noms de colonne dans votre base de données Notion",
+    "description": "Advanced settings description"
+  },
+  "notion_property_column_name": {
+    "message": "Nom de colonne dans Notion",
+    "description": "Column name input label"
+  },
+  "notion_property_url_description": {
+    "message": "Lien vers la conversation originale",
+    "description": "URL property description"
+  },
+  "notion_property_enabled": {
+    "message": "Activé",
+    "description": "Property enabled column header"
+  },
+  "notion_property_message_count_description": {
+    "message": "Nombre total de messages dans la conversation",
+    "description": "Message count property description"
+  },
+  "notion_property_exported_at_description": {
+    "message": "Horodatage de l'exportation de la conversation",
+    "description": "Exported at property description"
+  },
+  "notion_property_message_count": {
+    "message": "Nombre de messages",
+    "description": "Message count property label"
+  },
+  "notion_property_platform": {
+    "message": "Plateforme",
+    "description": "Platform property label"
+  },
+  "notion_type_date": {
+    "message": "Date",
+    "description": "Date type"
+  },
+  "notion_property_platform_description": {
+    "message": "Nom de la plateforme IA (par ex. ChatGPT, Claude)",
+    "description": "Platform property description"
+  },
+  "notion_type_url": {
+    "message": "URL",
+    "description": "URL type"
+  },
+  "notion_type_select": {
+    "message": "Sélectionner",
+    "description": "Select type"
+  },
+  "notion_type_number": {
+    "message": "Nombre",
+    "description": "Number type"
+  },
+  "notion_include_properties": {
+    "message": "Exporter les métadonnées vers les propriétés de la base de données",
+    "description": "Checkbox to export metadata as Notion database properties"
+  },
+  "notion_include_properties_description": {
+    "message": "Exporte l'URL, l'heure d'exportation, la plateforme et le nombre de messages vers les propriétés de la base de données. Ceci est indépendant de l'option 'Inclure les métadonnées dans les exports' qui affecte uniquement le contenu Markdown.",
+    "description": "Notion include properties description"
   }
 }

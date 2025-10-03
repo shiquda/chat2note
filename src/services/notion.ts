@@ -3,7 +3,7 @@ import { NotionExportResult } from '../types/export'
 import { configStorage } from '../config/storage'
 import { CryptoUtils } from '../utils/crypto'
 import { markdownToBlocks } from '@tryfabric/martian'
-import { resolvePlatformLabel, UNKNOWN_PLATFORM_LABEL } from '../utils/platform'
+import { resolvePlatformLabel } from '../utils/platform'
 import t from '../i18n'
 import {
   convertMathFormula,
@@ -77,19 +77,17 @@ class NotionClient {
 
 export interface NotionPageProperties {
   title: string
-  content: string
   url?: string
   exportedAt?: string
-  messageType?: string
   platform?: string
   messageCount?: number
-  userMessageCount?: number
-  assistantMessageCount?: number
 }
 
 export interface NotionServiceConfig {
   apiToken: string
   databaseId: string
+  propertyMappings?: import('../types/config').NotionPropertyMappings
+  includeProperties?: boolean // 是否导出数据库属性
 }
 
 export class NotionService {
@@ -136,27 +134,32 @@ export class NotionService {
   }
 
   private getPropertyKey(
-    preferredName: string | string[],
+    mappingKey: keyof import('../types/config').NotionPropertyMappings,
     expectedType: string
   ): string | undefined {
-    if (!this.databaseProperties) {
+    if (!this.databaseProperties || !this.config?.propertyMappings) {
       return undefined
     }
 
-    const preferredNames = Array.isArray(preferredName) ? preferredName : [preferredName]
-
-    for (const name of preferredNames) {
-      const preferred = this.databaseProperties[name]
-      if (preferred?.type === expectedType) {
-        return name
-      }
+    const mapping = this.config.propertyMappings[mappingKey]
+    if (!mapping || !mapping.enabled) {
+      return undefined
     }
 
-    const matches = Object.entries(this.databaseProperties).filter(
-      ([, schema]) => schema?.type === expectedType
-    )
-    if (matches.length === 1) {
-      return matches[0][0]
+    // First, try the configured property name
+    const preferredProperty = this.databaseProperties[mapping.propertyName]
+    if (preferredProperty?.type === expectedType) {
+      return mapping.propertyName
+    }
+
+    // Then try fallback names
+    if (mapping.fallbackNames) {
+      for (const fallbackName of mapping.fallbackNames) {
+        const fallbackProperty = this.databaseProperties[fallbackName]
+        if (fallbackProperty?.type === expectedType) {
+          return fallbackName
+        }
+      }
     }
 
     return undefined
@@ -217,10 +220,10 @@ export class NotionService {
     try {
       const { includeMetadata = true, format = 'markdown' } = options
 
-      // 准备页面属性
-      const pageProperties = this.preparePageProperties(conversation, includeMetadata)
+      // 准备页面属性（根据config.includeProperties决定是否包含元信息）
+      const pageProperties = this.preparePageProperties(conversation)
 
-      // 准备页面内容
+      // 准备页面内容（includeMetadata控制Markdown正文中的元信息）
       const pageContent = this.preparePageContent(
         conversation,
         format,
@@ -256,53 +259,24 @@ export class NotionService {
   /**
    * 准备页面属性
    */
-  private preparePageProperties(
-    conversation: ChatConversation,
-    includeMetadata: boolean
-  ): NotionPageProperties {
+  private preparePageProperties(conversation: ChatConversation): NotionPageProperties {
     const platformLabel = resolvePlatformLabel(conversation)
-    const hasKnownPlatform = platformLabel !== UNKNOWN_PLATFORM_LABEL
     const messageCount = conversation.messages.length
-    const userMessageCount = conversation.messages.filter(m => m.role === 'user').length
-    const assistantMessageCount = conversation.messages.filter(m => m.role === 'assistant').length
 
     const properties: NotionPageProperties = {
       title: conversation.title,
-      content: this.generateConversationSummary({
-        messageCount,
-        userMessageCount,
-        assistantMessageCount,
-      }),
       messageCount,
-      userMessageCount,
-      assistantMessageCount,
     }
 
-    if (includeMetadata) {
+    // 根据配置决定是否导出数据库属性
+    const includeProperties = this.config?.includeProperties ?? true
+    if (includeProperties) {
       properties.url = conversation.url
       properties.exportedAt = new Date(conversation.extractedAt).toISOString()
       properties.platform = platformLabel
-      properties.messageType =
-        conversation.messages.length > 0
-          ? hasKnownPlatform
-            ? `${platformLabel} Conversation`
-            : 'Chat Conversation'
-          : 'Empty Conversation'
     }
 
     return properties
-  }
-
-  /**
-   * 生成对话摘要
-   */
-  private generateConversationSummary(counts: {
-    messageCount: number
-    userMessageCount: number
-    assistantMessageCount: number
-  }): string {
-    const { messageCount, userMessageCount, assistantMessageCount } = counts
-    return `${messageCount} messages (${userMessageCount} user, ${assistantMessageCount} assistant)`
   }
 
   /**
@@ -480,7 +454,7 @@ export class NotionService {
       }
 
       if (properties.url) {
-        const urlPropertyName = this.getPropertyKey(['Source', 'URL'], 'url')
+        const urlPropertyName = this.getPropertyKey('url', 'url')
         if (urlPropertyName) {
           pagePropertiesPayload[urlPropertyName] = {
             type: 'url',
@@ -492,10 +466,7 @@ export class NotionService {
       }
 
       if (properties.exportedAt) {
-        const datePropertyName = this.getPropertyKey(
-          ['Exported At', 'Exported at', 'Created'],
-          'date'
-        )
+        const datePropertyName = this.getPropertyKey('exportedAt', 'date')
         if (datePropertyName) {
           pagePropertiesPayload[datePropertyName] = {
             type: 'date',
@@ -509,55 +480,31 @@ export class NotionService {
       }
 
       if (properties.platform) {
-        const platformPropertyName = this.getPropertyKey(['Platform', 'Source Platform'], 'select')
+        // Try select type first (recommended), then rich_text as fallback
+        let platformPropertyName = this.getPropertyKey('platform', 'select')
         if (platformPropertyName) {
           pagePropertiesPayload[platformPropertyName] = {
             type: 'select',
             select: { name: properties.platform },
           }
         } else {
-          console.warn(
-            'Platform property not found in Notion database schema, skipping platform field.'
-          )
-        }
-      }
-
-      if (properties.messageType) {
-        const selectPropertyName = this.getPropertyKey(['Type', 'Category'], 'select')
-        if (selectPropertyName) {
-          pagePropertiesPayload[selectPropertyName] = {
-            type: 'select',
-            select: { name: properties.messageType },
+          // Try rich_text as fallback
+          platformPropertyName = this.getPropertyKey('platform', 'rich_text')
+          if (platformPropertyName) {
+            pagePropertiesPayload[platformPropertyName] = {
+              type: 'rich_text',
+              rich_text: [{ type: 'text', text: { content: properties.platform } }],
+            }
+          } else {
+            console.warn(
+              'Platform property not found in Notion database schema (tried select and rich_text), skipping platform field.'
+            )
           }
-        } else {
-          console.warn(
-            'Select property not found in Notion database schema, skipping message type field.'
-          )
-        }
-      }
-
-      if (properties.content) {
-        const summaryPropertyName = this.getPropertyKey(
-          ['Summary', 'Description', 'Content'],
-          'rich_text'
-        )
-        if (summaryPropertyName) {
-          pagePropertiesPayload[summaryPropertyName] = {
-            type: 'rich_text',
-            rich_text: [{ type: 'text', text: { content: properties.content } }],
-          }
-        } else {
-          console.warn(
-            'Rich text property not found in Notion database schema, skipping summary field.'
-          )
         }
       }
 
       if (typeof properties.messageCount === 'number') {
-        const messageCountPropertyName = this.getPropertyKey(
-          ['Message Count', 'Messages'],
-          'number'
-        )
+        const messageCountPropertyName = this.getPropertyKey('messageCount', 'number')
         if (messageCountPropertyName) {
           pagePropertiesPayload[messageCountPropertyName] = {
             type: 'number',
@@ -566,40 +513,6 @@ export class NotionService {
         } else {
           console.warn(
             'Number property not found in Notion database schema, skipping message count field.'
-          )
-        }
-      }
-
-      if (typeof properties.userMessageCount === 'number') {
-        const userCountPropertyName = this.getPropertyKey(
-          ['User Messages', 'User Message Count'],
-          'number'
-        )
-        if (userCountPropertyName) {
-          pagePropertiesPayload[userCountPropertyName] = {
-            type: 'number',
-            number: properties.userMessageCount,
-          }
-        } else {
-          console.warn(
-            'Number property not found in Notion database schema, skipping user message count field.'
-          )
-        }
-      }
-
-      if (typeof properties.assistantMessageCount === 'number') {
-        const assistantCountPropertyName = this.getPropertyKey(
-          ['Assistant Messages', 'Assistant Message Count'],
-          'number'
-        )
-        if (assistantCountPropertyName) {
-          pagePropertiesPayload[assistantCountPropertyName] = {
-            type: 'number',
-            number: properties.assistantMessageCount,
-          }
-        } else {
-          console.warn(
-            'Number property not found in Notion database schema, skipping assistant message count field.'
           )
         }
       }
@@ -708,6 +621,8 @@ export class NotionService {
       await service.initialize({
         apiToken,
         databaseId: config.notion.databaseId,
+        propertyMappings: config.notion.propertyMappings,
+        includeProperties: config.notion.includeProperties,
       })
 
       return service

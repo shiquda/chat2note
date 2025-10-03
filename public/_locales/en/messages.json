@@ -577,6 +577,14 @@
     "message": "Test connection",
     "description": "Test connection button"
   },
+  "notion_include_properties": {
+    "message": "Export metadata to database properties",
+    "description": "Checkbox to export metadata as Notion database properties"
+  },
+  "notion_include_properties_description": {
+    "message": "Export URL, exported time, platform, and message count to database properties. This is independent from the 'Include metadata in exports' option which only affects Markdown content.",
+    "description": "Notion include properties description"
+  },
   "notion_testing": {
     "message": "Testing...",
     "description": "Testing connection status"
@@ -620,6 +628,82 @@
   "notion_setup_step6": {
     "message": "Fill in the information above and test the connection",
     "description": "Sixth step in Notion setup"
+  },
+  "notion_advanced_settings": {
+    "message": "Advanced Settings",
+    "description": "Advanced settings section title"
+  },
+  "notion_advanced_settings_description": {
+    "message": "Customize which properties to export and their column names in your Notion database",
+    "description": "Advanced settings description"
+  },
+  "notion_property_mapping": {
+    "message": "Property Mapping",
+    "description": "Property mapping section title"
+  },
+  "notion_property_enabled": {
+    "message": "Enabled",
+    "description": "Property enabled column header"
+  },
+  "notion_property_name": {
+    "message": "Property Name",
+    "description": "Property name column header"
+  },
+  "notion_property_type": {
+    "message": "Type",
+    "description": "Property type column header"
+  },
+  "notion_property_column_name": {
+    "message": "Column Name in Notion",
+    "description": "Column name input label"
+  },
+  "notion_property_url": {
+    "message": "Source URL",
+    "description": "URL property label"
+  },
+  "notion_property_url_description": {
+    "message": "Link to the original conversation",
+    "description": "URL property description"
+  },
+  "notion_property_exported_at": {
+    "message": "Exported At",
+    "description": "Exported at property label"
+  },
+  "notion_property_exported_at_description": {
+    "message": "Timestamp when the conversation was exported",
+    "description": "Exported at property description"
+  },
+  "notion_property_platform": {
+    "message": "Platform",
+    "description": "Platform property label"
+  },
+  "notion_property_platform_description": {
+    "message": "AI platform name (e.g., ChatGPT, Claude). Supports Select or Rich Text type",
+    "description": "Platform property description"
+  },
+  "notion_property_message_count": {
+    "message": "Message Count",
+    "description": "Message count property label"
+  },
+  "notion_property_message_count_description": {
+    "message": "Total number of messages in the conversation",
+    "description": "Message count property description"
+  },
+  "notion_type_url": {
+    "message": "URL",
+    "description": "URL type"
+  },
+  "notion_type_date": {
+    "message": "Date",
+    "description": "Date type"
+  },
+  "notion_type_select": {
+    "message": "Select",
+    "description": "Select type"
+  },
+  "notion_type_number": {
+    "message": "Number",
+    "description": "Number type"
   },
   "export_settings": {
     "message": "Export Settings",

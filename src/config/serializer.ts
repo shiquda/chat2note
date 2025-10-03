@@ -1,5 +1,5 @@
-import { AppConfig } from '../types/config'
-import { DEFAULT_CONFIG } from './defaults'
+import { AppConfig, NotionPropertyMappings } from '../types/config'
+import { DEFAULT_CONFIG, DEFAULT_NOTION_PROPERTY_MAPPINGS } from './defaults'
 import { matchLanguagePreference } from '../i18n/supported-languages'
 import { APP_VERSION } from '../utils/version'
 
@@ -52,6 +52,42 @@ function normalizeBoolean(value: unknown, fallback: boolean): boolean {
   return typeof value === 'boolean' ? value : fallback
 }
 
+function migratePropertyMappings(
+  source: Record<string, unknown> | undefined
+): NotionPropertyMappings {
+  if (!source || typeof source !== 'object') {
+    return DEFAULT_NOTION_PROPERTY_MAPPINGS
+  }
+
+  const result: NotionPropertyMappings = {
+    url: DEFAULT_NOTION_PROPERTY_MAPPINGS.url,
+    exportedAt: DEFAULT_NOTION_PROPERTY_MAPPINGS.exportedAt,
+    platform: DEFAULT_NOTION_PROPERTY_MAPPINGS.platform,
+    messageCount: DEFAULT_NOTION_PROPERTY_MAPPINGS.messageCount,
+  }
+
+  // Migrate each property mapping
+  for (const key of ['url', 'exportedAt', 'platform', 'messageCount'] as const) {
+    const sourceMapping = source[key]
+    if (sourceMapping && typeof sourceMapping === 'object' && sourceMapping !== null) {
+      const mapping = sourceMapping as Record<string, unknown>
+      result[key] = {
+        enabled: normalizeBoolean(mapping.enabled, DEFAULT_NOTION_PROPERTY_MAPPINGS[key].enabled),
+        propertyName:
+          normalizeString(mapping.propertyName) ||
+          DEFAULT_NOTION_PROPERTY_MAPPINGS[key].propertyName,
+        fallbackNames: Array.isArray(mapping.fallbackNames)
+          ? (mapping.fallbackNames as unknown[]).filter(
+              (name): name is string => typeof name === 'string'
+            )
+          : DEFAULT_NOTION_PROPERTY_MAPPINGS[key].fallbackNames,
+      }
+    }
+  }
+
+  return result
+}
+
 export function migrateConfig(
   stored: (Partial<AppConfig> & Record<string, unknown>) | undefined
 ): AppConfig {
@@ -86,6 +122,13 @@ export function migrateConfig(
   const notionEnabled = normalizeBoolean(
     notionSource.enabled ?? stored.notionEnabled,
     DEFAULT_CONFIG.notion.enabled
+  )
+  const notionPropertyMappings = migratePropertyMappings(
+    notionSource.propertyMappings as Record<string, unknown> | undefined
+  )
+  const notionIncludeProperties = normalizeBoolean(
+    notionSource.includeProperties,
+    DEFAULT_CONFIG.notion.includeProperties
   )
 
   const formatCandidate = normalizeString(
@@ -157,6 +200,8 @@ export function migrateConfig(
       apiToken: notionApiToken === '***encrypted***' ? '' : notionApiToken,
       databaseId: notionDatabaseId,
       enabled: notionEnabled,
+      propertyMappings: notionPropertyMappings,
+      includeProperties: notionIncludeProperties,
     },
     export: {
       defaultFormat: allowedFormats.includes(

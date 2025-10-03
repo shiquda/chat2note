@@ -1,9 +1,24 @@
 import type { LanguagePreference } from '../i18n/supported-languages'
 
+export interface NotionPropertyConfig {
+  enabled: boolean // 是否启用该属性
+  propertyName: string // Notion数据库中的列名
+  fallbackNames?: string[] // 备选列名（用于自动匹配）
+}
+
+export interface NotionPropertyMappings {
+  url: NotionPropertyConfig
+  exportedAt: NotionPropertyConfig
+  platform: NotionPropertyConfig
+  messageCount: NotionPropertyConfig
+}
+
 export interface NotionConfig {
   apiToken: string
   databaseId: string
   enabled: boolean
+  propertyMappings?: NotionPropertyMappings
+  includeProperties: boolean // 是否在数据库属性中导出元信息
 }
 
 export interface ObsidianConfig {

@@ -1,8 +1,31 @@
 // Core configuration defaults - safe for background scripts
 // DO NOT import React or UI libraries here
-import type { AppConfig } from '../types/config'
+import type { AppConfig, NotionPropertyMappings } from '../types/config'
 import { APP_VERSION } from '../utils/version'
 import { DEFAULT_MARKDOWN_TEMPLATE, DEFAULT_MESSAGE_TEMPLATE } from '../utils/markdown'
+
+export const DEFAULT_NOTION_PROPERTY_MAPPINGS: NotionPropertyMappings = {
+  url: {
+    enabled: true,
+    propertyName: 'Source URL',
+    fallbackNames: ['URL', 'Source', 'Link'],
+  },
+  exportedAt: {
+    enabled: true,
+    propertyName: 'Exported At',
+    fallbackNames: ['Created', 'Date', 'Export Date', 'Exported at'],
+  },
+  platform: {
+    enabled: true,
+    propertyName: 'Platform',
+    fallbackNames: ['Source Platform', 'AI Platform'],
+  },
+  messageCount: {
+    enabled: true,
+    propertyName: 'Message Count',
+    fallbackNames: ['Messages', 'Total Messages', 'Count'],
+  },
+}
 
 export const DEFAULT_CONFIG: AppConfig = {
   version: APP_VERSION,
@@ -10,6 +33,8 @@ export const DEFAULT_CONFIG: AppConfig = {
     apiToken: '',
     databaseId: '',
     enabled: false,
+    propertyMappings: DEFAULT_NOTION_PROPERTY_MAPPINGS,
+    includeProperties: true, // 默认导出属性
   },
   obsidian: {
     enabled: false,
