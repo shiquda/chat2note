@@ -33,6 +33,11 @@ export default defineContentScript({
     '*://claude.ai/*',
     '*://chat.deepseek.com/*',
     '*://gemini.google.com/*',
+    '*://kimi.com/*',
+    '*://www.kimi.com/*',
+    '*://yuanbao.tencent.com/*',
+    '*://doubao.com/*',
+    '*://www.doubao.com/*',
   ],
   main() {
     void (async () => {

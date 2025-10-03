@@ -1,6 +1,10 @@
 import { defineConfig } from 'wxt'
 import { resolve } from 'node:path'
 
+// Allows overriding the Chromium binary used for dev runs so Google OAuth
+// works with a full Chrome build instead of the Playwright snapshot.
+const chromeDevBinary = process.env.WXT_CHROME_BINARY
+
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
@@ -23,6 +27,11 @@ export default defineConfig({
       '*://claude.ai/*',
       '*://chat.deepseek.com/*',
       '*://gemini.google.com/*',
+      '*://kimi.com/*',
+      '*://www.kimi.com/*',
+      '*://yuanbao.tencent.com/*',
+      '*://doubao.com/*',
+      '*://www.doubao.com/*',
       'https://api.notion.com/*',
     ],
     web_accessible_resources: [
@@ -39,6 +48,11 @@ export default defineConfig({
           '*://claude.ai/*',
           '*://chat.deepseek.com/*',
           '*://gemini.google.com/*',
+          '*://kimi.com/*',
+          '*://www.kimi.com/*',
+          '*://yuanbao.tencent.com/*',
+          '*://doubao.com/*',
+          '*://www.doubao.com/*',
         ],
       },
     ],
@@ -56,6 +70,7 @@ export default defineConfig({
   // 开发环境数据持久化配置
   webExt: {
     binaries: {
+      ...(chromeDevBinary ? { chrome: chromeDevBinary } : {}),
       firefox: 'D:/Program Files/Zen Browser/zen.exe',
     },
     firefoxProfile: 'C:/Users/shiquda/AppData/Roaming/zen/Profiles/uuis7xox.Default (release)',

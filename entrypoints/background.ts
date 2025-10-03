@@ -10,6 +10,11 @@ const SUPPORTED_CONTEXT_PATTERNS = [
   '*://chat.deepseek.com/*',
   '*://claude.ai/*',
   '*://gemini.google.com/*',
+  '*://kimi.com/*',
+  '*://www.kimi.com/*',
+  '*://yuanbao.tencent.com/*',
+  '*://doubao.com/*',
+  '*://www.doubao.com/*',
 ]
 
 export default defineBackground(() => {

@@ -3,6 +3,9 @@ import { ChatGPTParser } from './chatgpt'
 import { DeepSeekParser } from './deepseek'
 import { GeminiParser } from './gemini'
 import { ClaudeParser } from './claude'
+import { KimiParser } from './kimi'
+import { YuanbaoParser } from './yuanbao'
+import { DoubaoParser } from './doubao'
 
 /**
  * 解析器注册表
@@ -34,6 +37,21 @@ export class ParserRegistry {
     const geminiParser = new GeminiParser()
     ParserFactory.registerParser(geminiParser)
     console.log('[ParserRegistry] Registered Gemini parser')
+
+    // 注册Kimi解析器
+    const kimiParser = new KimiParser()
+    ParserFactory.registerParser(kimiParser)
+    console.log('[ParserRegistry] Registered Kimi parser')
+
+    // 注册Yuanbao解析器
+    const yuanbaoParser = new YuanbaoParser()
+    ParserFactory.registerParser(yuanbaoParser)
+    console.log('[ParserRegistry] Registered Yuanbao parser')
+
+    // 注册Doubao解析器
+    const doubaoParser = new DoubaoParser()
+    ParserFactory.registerParser(doubaoParser)
+    console.log('[ParserRegistry] Registered Doubao parser')
 
     console.log(
       `[ParserRegistry] Total parsers registered: ${ParserFactory.getAllParsers().length}`
