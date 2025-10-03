@@ -225,6 +225,102 @@
     "message": "Surfaces sombres avec texte clair",
     "description": "Dark theme description"
   },
+  "about_nav": {
+    "message": "À propos",
+    "description": "Étiquette de navigation pour la page À propos"
+  },
+  "open_source_nav": {
+    "message": "Licences open source",
+    "description": "Étiquette de navigation pour la page des licences open source"
+  },
+  "about_title": {
+    "message": "À propos de Chat2Note",
+    "description": "Titre de la page À propos"
+  },
+  "about_intro": {
+    "message": "Chat2Note vous aide à capturer les conversations IA et à les organiser dans votre propre écosystème de connaissances.",
+    "description": "Texte d'introduction sur la page À propos"
+  },
+  "about_version_label": {
+    "message": "Version actuelle",
+    "description": "Libellé pour la version actuelle"
+  },
+  "about_status_label": {
+    "message": "Statut du projet",
+    "description": "Libellé pour le statut du projet"
+  },
+  "about_status_value": {
+    "message": "Développement actif",
+    "description": "Valeur indiquant le statut du projet"
+  },
+  "about_highlights_title": {
+    "message": "Ce qui distingue Chat2Note",
+    "description": "Titre de la section des points forts"
+  },
+  "about_highlight_capture_title": {
+    "message": "Capture fiable",
+    "description": "Titre du point fort sur la capture"
+  },
+  "about_highlight_capture_description": {
+    "message": "Capturez l'intégralité des conversations IA avec un formatage orienté rôle et des métadonnées contextuelles.",
+    "description": "Description du point fort sur la capture"
+  },
+  "about_highlight_export_title": {
+    "message": "Export flexible",
+    "description": "Titre du point fort sur l'export"
+  },
+  "about_highlight_export_description": {
+    "message": "Exportez en Markdown, JSON ou texte brut avec des modèles de fichiers personnalisables.",
+    "description": "Description du point fort sur l'export"
+  },
+  "about_highlight_integrations_title": {
+    "message": "Intégrations fluides",
+    "description": "Titre du point fort sur les intégrations"
+  },
+  "about_highlight_integrations_description": {
+    "message": "Envoyez vos notes vers Notion, Obsidian et d'autres carnets connectés en un clic.",
+    "description": "Description du point fort sur les intégrations"
+  },
+  "about_privacy_title": {
+    "message": "Priorité à la confidentialité",
+    "description": "Titre de la section confidentialité"
+  },
+  "about_privacy_description": {
+    "message": "Tout le traitement s'effectue dans votre navigateur. Chat2Note ne met rien en ligne sans votre accord explicite.",
+    "description": "Description de la section confidentialité"
+  },
+  "about_support_title": {
+    "message": "Besoin d'aide ou envie de contribuer ?",
+    "description": "Titre de la section support"
+  },
+  "about_support_description": {
+    "message": "Contactez-nous par le canal qui vous convient le mieux.",
+    "description": "Description de la section support"
+  },
+  "about_support_email_label": {
+    "message": "Envoyer un e-mail à l'équipe (hello@chat2note.app)",
+    "description": "Texte du lien de support pour l'e-mail"
+  },
+  "about_support_issue_label": {
+    "message": "Ouvrir un ticket sur GitHub",
+    "description": "Texte du lien de support pour GitHub"
+  },
+  "about_support_docs_label": {
+    "message": "Consulter la documentation produit",
+    "description": "Texte du lien de support pour la documentation"
+  },
+  "about_resources_title": {
+    "message": "Ressources complémentaires",
+    "description": "Titre de la section ressources"
+  },
+  "about_resources_release_notes": {
+    "message": "Notes de version et changelog",
+    "description": "Texte du lien vers les notes de version"
+  },
+  "about_resources_roadmap": {
+    "message": "Feuille de route produit",
+    "description": "Texte du lien vers la feuille de route"
+  },
   "notion_integration": {
     "message": "Intégration Notion",
     "description": "Notion integration tab title"
