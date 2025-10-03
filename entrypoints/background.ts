@@ -101,32 +101,56 @@ export default defineBackground(() => {
       // Special handling for clipboard export - needs content script
       if (result.success && result.data?.requiresContentScript && sender?.tab?.id) {
         try {
-          // Send the content back to content script for clipboard operations
-          const clipboardResponse = await chrome.tabs.sendMessage(sender.tab.id, {
-            type: 'HANDLE_CLIPBOARD_EXPORT',
-            content: result.data.content,
-          })
+          // Handle clipboard export
+          if (exportOptions.target === 'clipboard') {
+            const clipboardResponse = await chrome.tabs.sendMessage(sender.tab.id, {
+              type: 'HANDLE_CLIPBOARD_EXPORT',
+              content: result.data.content,
+            })
 
-          if (clipboardResponse?.success) {
-            return {
-              success: true,
-              message: t('notification_export_success', [t('target_clipboard'), '']),
-              contentLength: result.data.contentLength,
-              data: { contentLength: result.data.contentLength },
+            if (clipboardResponse?.success) {
+              return {
+                success: true,
+                message: t('notification_export_success', [t('target_clipboard'), '']),
+                contentLength: result.data.contentLength,
+                data: { contentLength: result.data.contentLength },
+              }
+            } else {
+              return {
+                success: false,
+                error: clipboardResponse?.error || 'Failed to copy to clipboard in content script',
+              }
             }
-          } else {
-            return {
-              success: false,
-              error: clipboardResponse?.error || 'Failed to copy to clipboard in content script',
+          }
+
+          // Handle Obsidian export
+          if (exportOptions.target === 'obsidian') {
+            const obsidianResponse = await chrome.tabs.sendMessage(sender.tab.id, {
+              type: 'HANDLE_OBSIDIAN_EXPORT',
+              uris: result.data.urisToOpen,
+              clipboardContent: result.data.clipboardContent,
+            })
+
+            if (obsidianResponse?.success) {
+              return {
+                success: true,
+                message: result.message,
+                vault: result.vault,
+                notePath: result.notePath,
+                data: result.data,
+              }
+            } else {
+              return {
+                success: false,
+                error: obsidianResponse?.error || 'Failed to open Obsidian URI in content script',
+              }
             }
           }
         } catch (error) {
           return {
             success: false,
             error:
-              error instanceof Error
-                ? error.message
-                : 'Failed to communicate with content script for clipboard operation',
+              error instanceof Error ? error.message : 'Failed to communicate with content script',
           }
         }
       }

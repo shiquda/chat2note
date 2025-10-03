@@ -1,6 +1,7 @@
 import type { ExportOptions } from '../../types/export'
 import type { ExportHandler } from './export-handler'
 import { handleClipboardExport } from './clipboard-handler'
+import { handleObsidianExport } from './obsidian-handler'
 import { notificationBoard } from '../../services/notification-board'
 import t from '../../i18n'
 
@@ -35,6 +36,17 @@ export function createMessageListener(exportHandler: ExportHandler) {
     // Handle clipboard export - in content script context
     if ((message as any).type === 'HANDLE_CLIPBOARD_EXPORT') {
       handleClipboardExport((message as any).content as string).then(result => {
+        sendResponse(result)
+      })
+      return true
+    }
+
+    // Handle Obsidian export - in content script context
+    if ((message as any).type === 'HANDLE_OBSIDIAN_EXPORT') {
+      handleObsidianExport(
+        (message as any).uris as string[],
+        (message as any).clipboardContent as string | undefined
+      ).then(result => {
         sendResponse(result)
       })
       return true

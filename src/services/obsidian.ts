@@ -6,7 +6,9 @@ import { generateConversationMarkdown } from '../utils/markdown'
 import { resolvePlatformLabel } from '../utils/platform'
 import t from '../i18n'
 
-const MAX_OBSIDIAN_URI_LENGTH = 180000
+// Conservative limit for Obsidian URI to avoid "URI malformed" errors
+// Testing shows Obsidian has stricter limits than browsers
+const MAX_OBSIDIAN_URI_LENGTH = 8000
 const FALLBACK_NOTE_TITLE = 'Chat2Note Export'
 
 function escapeYaml(value: string): string {
@@ -24,23 +26,6 @@ function sanitizeFileName(value: string): string {
 function normalizeFolderPath(folderPath: string): string {
   if (!folderPath) return ''
   return folderPath.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '')
-}
-
-async function openUri(uri: string): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    try {
-      chrome.tabs.create({ url: uri, active: false }, () => {
-        const lastError = chrome.runtime.lastError
-        if (lastError) {
-          reject(new Error(lastError.message))
-        } else {
-          resolve()
-        }
-      })
-    } catch (error) {
-      reject(error instanceof Error ? error : new Error('Failed to open Obsidian link'))
-    }
-  })
 }
 
 export class ObsidianService {
@@ -89,48 +74,49 @@ export class ObsidianService {
     const frontmatter = `---\n${frontmatterLines.join('\n')}\n---\n\n`
 
     const markdownBody = generateConversationMarkdown(conversation, options.includeMetadata ?? true)
-    const content = `${frontmatter}${markdownBody}`
-    const encodedContent = encodeURIComponent(content)
+    const fullContent = `${frontmatter}${markdownBody}`
 
+    // Remove potentially problematic characters
+    const sanitizedContent = fullContent
+      .replace(/[\u2018\u2019]/g, "'") // Smart quotes to regular quotes
+      .replace(/[\u201C\u201D]/g, '"') // Smart double quotes
+      .replace(/[\u2013\u2014]/g, '-') // Em/en dashes to hyphens
+
+    // Use clipboard approach like Cherry Studio to avoid URI length limits
+    // Obsidian will read content from clipboard when &clipboard parameter is present
     const obsidianUri =
       `obsidian://new?vault=${encodeURIComponent(this.config.vaultName.trim())}` +
       `&file=${encodeURIComponent(notePath)}` +
-      `&content=${encodedContent}`
+      `&clipboard=true`
 
+    console.log('[Obsidian] Generated URI (clipboard mode):', obsidianUri)
+    console.log('[Obsidian] URI length:', obsidianUri.length)
+    console.log('[Obsidian] Content length:', fullContent.length)
+    console.log('[Obsidian] Vault:', this.config.vaultName)
+    console.log('[Obsidian] Note path:', notePath)
+
+    // URI should always be short now (no content in URI)
     if (obsidianUri.length > MAX_OBSIDIAN_URI_LENGTH) {
       return {
         success: false,
-        error: t('notification_obsidian_uri_too_long'),
+        error: 'Obsidian URI unexpectedly too long',
         vault: this.config.vaultName,
         notePath,
-        data: { contentLength: content.length },
+        data: { contentLength: fullContent.length },
       }
     }
 
-    const openedUris: string[] = []
+    // Prepare URIs to be opened by content script
+    const urisToOpen: string[] = []
 
     if (this.config.openMode !== 'none') {
-      try {
-        await openUri(obsidianUri)
-        openedUris.push(obsidianUri)
+      urisToOpen.push(obsidianUri)
 
-        if (this.config.openMode === 'vault') {
-          const openVaultUri = `obsidian://open?vault=${encodeURIComponent(
-            this.config.vaultName.trim()
-          )}`
-          await openUri(openVaultUri)
-          openedUris.push(openVaultUri)
-        }
-      } catch (error) {
-        return {
-          success: false,
-          error:
-            error instanceof Error
-              ? error.message
-              : 'Failed to open Obsidian application via obsidian:// URI',
-          vault: this.config.vaultName,
-          notePath,
-        }
+      if (this.config.openMode === 'vault') {
+        const openVaultUri = `obsidian://open?vault=${encodeURIComponent(
+          this.config.vaultName.trim()
+        )}`
+        urisToOpen.push(openVaultUri)
       }
     }
 
@@ -139,14 +125,15 @@ export class ObsidianService {
       message: t('notification_export_obsidian_success', [notePath]),
       vault: this.config.vaultName,
       notePath,
-      openedUris,
       uri: obsidianUri,
-      pageUrl: this.config.openMode === 'none' ? obsidianUri : undefined,
       data: {
-        contentLength: content.length,
+        contentLength: fullContent.length,
         uri: obsidianUri,
+        urisToOpen,
         notePath,
         vault: this.config.vaultName,
+        requiresContentScript: true,
+        clipboardContent: sanitizedContent, // Content to be copied to clipboard
       },
     }
   }
