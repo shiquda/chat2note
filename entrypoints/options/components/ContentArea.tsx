@@ -13,7 +13,7 @@ import {
 } from '@tabler/icons-react'
 import { useTranslation } from '../../../src/i18n/react'
 import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
-import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
+import { NOTEBOOK_SOFTWARES, EXPORT_TARGETS } from '../../../src/config/ui-constants'
 import type { AppConfig } from '../../../src/types/config'
 import { APP_VERSION } from '../../../src/utils/version'
 
@@ -603,6 +603,67 @@ export default function ContentArea({
             }
           />
         </div>
+
+        <div className="form-group">
+          <label htmlFor="markdown-template">{t('export_markdown_template')}</label>
+          <p className="description">{t('export_markdown_template_description')}</p>
+          <textarea
+            id="markdown-template"
+            className="form-control"
+            rows={6}
+            spellCheck={false}
+            placeholder={t('export_markdown_template_placeholder')}
+            value={config.export.markdownTemplate}
+            onChange={e =>
+              onConfigUpdate({
+                export: { ...config.export, markdownTemplate: e.target.value },
+              })
+            }
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="message-template">{t('export_message_template')}</label>
+          <p className="description">{t('export_message_template_description')}</p>
+          <textarea
+            id="message-template"
+            className="form-control"
+            rows={4}
+            spellCheck={false}
+            placeholder={t('export_message_template_placeholder')}
+            value={config.export.messageTemplate}
+            onChange={e =>
+              onConfigUpdate({
+                export: { ...config.export, messageTemplate: e.target.value },
+              })
+            }
+          />
+        </div>
+
+        <div className="form-group">
+          <label>{t('export_visible_targets')}</label>
+          <p className="description">{t('export_visible_targets_description')}</p>
+          <div className="checkbox-group-vertical">
+            {EXPORT_TARGETS.map(target => (
+              <div key={target.type} className="checkbox-group">
+                <input
+                  type="checkbox"
+                  id={`visible-target-${target.type}`}
+                  checked={config.export.visibleTargets.includes(target.type as any)}
+                  onChange={e => {
+                    const newVisibleTargets = e.target.checked
+                      ? [...config.export.visibleTargets, target.type as any]
+                      : config.export.visibleTargets.filter(t => t !== target.type)
+                    onConfigUpdate({
+                      export: { ...config.export, visibleTargets: newVisibleTargets },
+                    })
+                  }}
+                />
+                <label htmlFor={`visible-target-${target.type}`}>{target.label}</label>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -667,6 +728,33 @@ export default function ContentArea({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="floating-button-position">{t('floating_button_position')}</label>
+          <p className="description">{t('floating_button_position_description')}</p>
+          <select
+            id="floating-button-position"
+            className="form-control"
+            value={config.appearance.floatingButtonPosition}
+            onChange={event =>
+              onConfigUpdate({
+                appearance: {
+                  ...config.appearance,
+                  floatingButtonPosition: event.target
+                    .value as AppConfig['appearance']['floatingButtonPosition'],
+                },
+              })
+            }
+          >
+            <option value="top-right">{t('floating_button_position_top_right')}</option>
+            <option value="middle-right">{t('floating_button_position_middle_right')}</option>
+            <option value="bottom-right">{t('floating_button_position_bottom_right')}</option>
+            <option value="bottom-left">{t('floating_button_position_bottom_left')}</option>
+            <option value="middle-left">{t('floating_button_position_middle_left')}</option>
+            <option value="top-left">{t('floating_button_position_top_left')}</option>
+            <option value="hidden">{t('floating_button_position_hidden')}</option>
+          </select>
         </div>
       </div>
     </div>
