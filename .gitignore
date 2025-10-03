@@ -31,3 +31,5 @@ web-ext.config.ts
 tmp/
 
 .env
+# Test files
+test-*.html

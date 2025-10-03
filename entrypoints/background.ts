@@ -125,6 +125,7 @@ export default defineBackground(() => {
 
           // Handle Obsidian export
           if (exportOptions.target === 'obsidian') {
+            const obsidianResult = result as import('../src/types/export').ObsidianExportResult
             const obsidianResponse = await chrome.tabs.sendMessage(sender.tab.id, {
               type: 'HANDLE_OBSIDIAN_EXPORT',
               uris: result.data.urisToOpen,
@@ -134,10 +135,10 @@ export default defineBackground(() => {
             if (obsidianResponse?.success) {
               return {
                 success: true,
-                message: result.message,
-                vault: result.vault,
-                notePath: result.notePath,
-                data: result.data,
+                message: obsidianResult.message,
+                vault: obsidianResult.vault,
+                notePath: obsidianResult.notePath,
+                data: obsidianResult.data,
               }
             } else {
               return {
