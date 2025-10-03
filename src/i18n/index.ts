@@ -194,6 +194,7 @@ function loadMessagesViaXHR(url: string): Promise<Record<string, any>> {
 
 /**
  * Main translation function
+ * Follows Web Extensions i18n API standard for placeholder replacement
  * @param key - Translation key
  * @param substitutions - Optional substitution values (can be string, array, or object)
  * @returns Translated message
@@ -208,25 +209,63 @@ export function t(key: TranslationKey, substitutions?: Substitutions): string {
 
   let message = messageEntry.message
 
-  // Handle substitutions
-  if (substitutions) {
-    if (Array.isArray(substitutions)) {
-      // Array substitutions: replace $1$, $2$, etc.
-      substitutions.forEach((value, index) => {
-        const placeholder = `$${index + 1}$`
-        message = message.replace(new RegExp(placeholder.replace(/\$/g, '\\$'), 'g'), String(value))
-      })
-    } else if (typeof substitutions === 'object') {
-      // Object substitutions: replace $KEY$ with corresponding value
-      Object.entries(substitutions as Record<string, string | number>).forEach(([key, value]) => {
-        const placeholder = `$${key.toUpperCase()}$`
-        message = message.replace(new RegExp(placeholder.replace(/\$/g, '\\$'), 'g'), String(value))
+  // No substitutions needed
+  if (!substitutions) {
+    return message
+  }
+
+  // Build a substitution map: placeholder name -> value
+  const substitutionMap = new Map<string, string>()
+
+  if (Array.isArray(substitutions)) {
+    // Array substitutions: use the order defined in placeholders
+    if (messageEntry.placeholders) {
+      // Sort placeholder names by their content value ($1, $2, etc.)
+      const sortedPlaceholders = Object.entries(messageEntry.placeholders)
+        .sort(([, a], [, b]) => {
+          const aNum = parseInt(a.content.match(/\d+/)?.[0] || '999', 10)
+          const bNum = parseInt(b.content.match(/\d+/)?.[0] || '999', 10)
+          return aNum - bNum
+        })
+        .map(([name]) => name)
+
+      sortedPlaceholders.forEach((name, index) => {
+        if (index < substitutions.length) {
+          substitutionMap.set(name.toLowerCase(), String(substitutions[index]))
+        }
       })
     } else {
-      // Single string substitution: replace $1$
-      message = message.replace(/\$1\$/g, String(substitutions))
+      // No placeholders definition: try numeric placeholders $1$, $2$, etc.
+      substitutions.forEach((value, index) => {
+        substitutionMap.set(`${index + 1}`, String(value))
+      })
+    }
+  } else if (typeof substitutions === 'object') {
+    // Object substitutions: use keys directly
+    Object.entries(substitutions as Record<string, string | number>).forEach(([key, value]) => {
+      substitutionMap.set(key.toLowerCase(), String(value))
+    })
+  } else {
+    // Single string substitution: replace the first placeholder
+    if (messageEntry.placeholders) {
+      const firstPlaceholder = Object.entries(messageEntry.placeholders).sort(([, a], [, b]) => {
+        const aNum = parseInt(a.content.match(/\d+/)?.[0] || '999', 10)
+        const bNum = parseInt(b.content.match(/\d+/)?.[0] || '999', 10)
+        return aNum - bNum
+      })[0]
+      if (firstPlaceholder) {
+        substitutionMap.set(firstPlaceholder[0].toLowerCase(), String(substitutions))
+      }
+    } else {
+      substitutionMap.set('1', String(substitutions))
     }
   }
+
+  // Replace all placeholders in the message
+  message = message.replace(/\$([^$]+)\$/g, (match, placeholderName) => {
+    const value = substitutionMap.get(placeholderName.toLowerCase())
+    return value !== undefined ? value : match
+  })
 
   return message
 }
