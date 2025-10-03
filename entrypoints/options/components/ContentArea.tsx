@@ -12,6 +12,7 @@ import {
   IconLicense,
 } from '@tabler/icons-react'
 import { useTranslation } from '../../../src/i18n/react'
+import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
 import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
 import type { AppConfig } from '../../../src/types/config'
 import { APP_VERSION } from '../../../src/utils/version'
@@ -453,10 +454,11 @@ export default function ContentArea({
             }
           >
             <option value="auto">{t('language_auto')}</option>
-            <option value="en">{t('language_en')}</option>
-            <option value="zh_CN">{t('language_zh_cn')}</option>
-            <option value="fr">{t('language_fr')}</option>
-            <option value="de">{t('language_de')}</option>
+            {SELECTABLE_LANGUAGES.map(language => (
+              <option key={language} value={language}>
+                {getLanguageNativeName(language)}
+              </option>
+            ))}
           </select>
         </div>
 

@@ -2,10 +2,15 @@
  * Language Manager
  * Handles language preference storage and switching
  */
+import {
+  matchLanguagePreference,
+  type LanguagePreference,
+  type SelectableLanguage,
+} from './supported-languages'
 
 const LANGUAGE_STORAGE_KEY = 'chat2note-language-preference'
 
-export type SupportedLanguage = 'auto' | 'en' | 'zh_CN' | 'fr' | 'de'
+export type SupportedLanguage = LanguagePreference
 
 /**
  * Get the stored language preference
@@ -18,7 +23,15 @@ export async function getStoredLanguage(): Promise<SupportedLanguage> {
     }
 
     const result = await browserAPI.storage.sync.get(LANGUAGE_STORAGE_KEY)
-    return (result[LANGUAGE_STORAGE_KEY] as SupportedLanguage) || 'auto'
+    const storedValue = result[LANGUAGE_STORAGE_KEY]
+    if (typeof storedValue === 'string') {
+      const matched = matchLanguagePreference(storedValue)
+      if (matched) {
+        return matched
+      }
+    }
+
+    return 'auto'
   } catch {
     return 'auto'
   }
@@ -67,43 +80,26 @@ export function getEffectiveLocale(preference: SupportedLanguage = 'auto'): stri
       // More precise language matching to avoid false positives
       const lang = uiLang.toLowerCase()
 
-      // Exact matches first
-      if (lang === 'zh-cn' || lang === 'zh_cn' || lang === 'zh-hans' || lang.startsWith('zh-')) {
-        return 'zh_CN'
-      }
-      if (lang === 'fr' || lang.startsWith('fr-')) {
-        return 'fr'
-      }
-      if (lang === 'de' || lang.startsWith('de-')) {
-        return 'de'
-      }
-      if (lang === 'en' || lang.startsWith('en-')) {
-        return 'en'
+      const matched = matchLanguagePreference(lang)
+      if (matched && matched !== 'auto') {
+        return matched
       }
 
-      // Fallback: try to match common language codes
-      const primaryLang = lang.split('-')[0]
-      switch (primaryLang) {
-        case 'zh':
-          return 'zh_CN'
-        case 'fr':
-          return 'fr'
-        case 'de':
-          return 'de'
-        case 'en':
-          return 'en'
-        default:
-          // Default to English for unsupported languages
-          console.log(
-            `[Language Manager] Unsupported browser language: ${uiLang}, defaulting to English`
-          )
-          return 'en'
-      }
+      // Default to English for unsupported languages
+      console.log(
+        `[Language Manager] Unsupported browser language: ${uiLang}, defaulting to English`
+      )
+      return 'en'
     }
     return 'en'
   }
 
   return preference
+}
+
+export function isSupportedLanguage(language: string): language is SelectableLanguage {
+  const matched = matchLanguagePreference(language)
+  return Boolean(matched && matched !== 'auto')
 }
 
 /**

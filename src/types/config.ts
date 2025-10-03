@@ -1,3 +1,5 @@
+import type { LanguagePreference } from '../i18n/supported-languages'
+
 export interface NotionConfig {
   apiToken: string
   databaseId: string
@@ -36,7 +38,7 @@ export interface ExportConfig {
 
 export interface AppearanceConfig {
   theme: 'dark' | 'light' | 'system'
-  language: 'auto' | 'en' | 'zh_CN' | 'fr' | 'de'
+  language: LanguagePreference
 }
 
 export interface AppConfig {
