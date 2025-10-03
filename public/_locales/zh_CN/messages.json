@@ -145,6 +145,20 @@
       }
     }
   },
+  "notification_export_siyuan_success": {
+    "message": "已保存到思源：$path$",
+    "description": "导出到思源成功时的提示",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_siyuan_not_configured": {
+    "message": "尚未配置思源集成，请在设置中启用后再导出。",
+    "description": "未配置思源时的错误提示"
+  },
   "notification_obsidian_uri_too_long": {
     "message": "笔记内容过大，无法通过 obsidian:// 发送，请改用 Markdown 文件导出。",
     "description": "Obsidian URI 超出限制时的错误提示"
@@ -294,6 +308,10 @@
   "obsidian_format_required": {
     "message": "Obsidian 导出仅支持 Markdown，请切换到 Markdown 格式。",
     "description": "当选择非 Markdown 格式时的错误提示"
+  },
+  "siyuan_format_required": {
+    "message": "思源导出仅支持 Markdown，请切换到 Markdown 格式。",
+    "description": "思源导出选择非 Markdown 格式时的错误提示"
   },
   "appearance": {
     "message": "外观",
@@ -763,6 +781,22 @@
     "message": "Notion 连接测试失败",
     "description": "Notion测试失败通知"
   },
+  "notification_siyuan_config_incomplete": {
+    "message": "请先完成思源的配置",
+    "description": "思源配置不完整通知"
+  },
+  "notification_siyuan_testing": {
+    "message": "正在测试思源连接...",
+    "description": "测试思源连接通知"
+  },
+  "notification_siyuan_test_success": {
+    "message": "思源连接测试成功",
+    "description": "思源测试成功通知"
+  },
+  "notification_siyuan_test_failed": {
+    "message": "思源连接测试失败",
+    "description": "思源测试失败通知"
+  },
   "notification_connection_test_failed": {
     "message": "连接测试失败: $error$",
     "description": "连接测试失败通知",
@@ -1088,6 +1122,10 @@
     "message": "思源笔记集成",
     "description": "SiYuan settings section title"
   },
+  "siyuan_settings_description": {
+    "message": "将 Chat2Note 连接到本地或远程的思源实例。",
+    "description": "SiYuan settings description"
+  },
   "general_settings_section": {
     "message": "通用设置",
     "description": "Section title for general settings"
@@ -1124,6 +1162,28 @@
     "message": "在思源中自动打开创建的文档",
     "description": "Description for open after creation toggle"
   },
+  "siyuan_target_hint": {
+    "message": "请确认思源桌面端或服务端 API 已启动并可访问。",
+    "description": "Hint shown for SiYuan target"
+  },
+  "siyuan_sample_note_title": {
+    "message": "Chat2Note 导出",
+    "description": "Sample SiYuan note title"
+  },
+  "siyuan_note_path_hint": {
+    "message": "笔记会以 $path$ 的形式保存到笔记本 $notebook$ 中。",
+    "description": "Hint showing the resulting SiYuan path",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      },
+      "notebook": {
+        "content": "$2",
+        "example": "20210805123456-abcdefg"
+      }
+    }
+  },
   "siyuan_test_connection": {
     "message": "测试连接",
     "description": "Test connection button for SiYuan"
@@ -1152,6 +1212,10 @@
     "message": "思源笔记中目标笔记本的ID",
     "description": "SiYuan notebook ID description"
   },
+  "siyuan_notebook_placeholder": {
+    "message": "目标笔记本",
+    "description": "Placeholder for notebook ID preview"
+  },
   "siyuan_api_url_description": {
     "message": "您的思源笔记实例的 API 地址（例如：http://localhost:6806）",
     "description": "SiYuan API URL description"
@@ -1175,6 +1239,10 @@
   "siyuan_disconnected": {
     "message": "连接已断开",
     "description": "SiYuan disconnected status"
+  },
+  "siyuan_connection_unknown": {
+    "message": "未知",
+    "description": "SiYuan unknown status"
   },
   "config_import_export_actions": {
     "message": "导入/导出操作",

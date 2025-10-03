@@ -13,6 +13,7 @@ import { initI18n } from '../../src/i18n'
 import { setStoredLanguage } from '../../src/i18n/language-manager'
 import Sidebar from './components/Sidebar'
 import ContentArea from './components/ContentArea'
+import { SiyuanService } from '../../src/services/siyuan'
 
 const ENCRYPTED_PLACEHOLDER = '***encrypted***'
 
@@ -84,10 +85,13 @@ export default function Options() {
       // Check connection status asynchronously to not block loading
       if (savedConfig?.notion.enabled) {
         // Use setTimeout to make it non-blocking
-        setTimeout(() => checkConnection(), 100)
+        setTimeout(() => checkNotionConnection(), 100)
       }
       if (savedConfig?.obsidian.enabled) {
         setConnectionStatus(prev => ({ ...prev, obsidian: 'connected' }))
+      }
+      if (savedConfig?.siyuan.enabled) {
+        setTimeout(() => checkSiyuanConnection(), 150)
       }
     } catch {
       notificationBoard.error(t('notification_settings_load_failed'))
@@ -139,7 +143,7 @@ export default function Options() {
       savingNotice.success(t('notification_settings_saved'))
 
       if (config.notion.enabled) {
-        await checkConnection()
+        await checkNotionConnection()
       } else {
         setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
       }
@@ -147,6 +151,11 @@ export default function Options() {
         setConnectionStatus(prev => ({ ...prev, obsidian: 'connected' }))
       } else {
         setConnectionStatus(prev => ({ ...prev, obsidian: 'disconnected' }))
+      }
+      if (config.siyuan.enabled) {
+        await checkSiyuanConnection()
+      } else {
+        setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
@@ -200,12 +209,42 @@ export default function Options() {
       }))
       notificationBoard.info(t('obsidian_connection_note'))
     } else if (software === 'siyuan') {
-      // TODO: Implement SiYuan connection testing
-      notificationBoard.info(t('siyuan_connection_coming_soon'))
+      if (
+        !config.siyuan.enabled ||
+        !config.siyuan.apiUrl ||
+        !config.siyuan.apiToken ||
+        !config.siyuan.notebookId
+      ) {
+        notificationBoard.error(t('notification_siyuan_config_incomplete'))
+        return
+      }
+
+      const testingNotice = notificationBoard.progress(t('notification_siyuan_testing'))
+      try {
+        setTesting(true)
+
+        const service = SiyuanService.create(config.siyuan)
+        const isConnected = await service.testConnection()
+        if (isConnected) {
+          setConnectionStatus(prev => ({ ...prev, siyuan: 'connected' }))
+          testingNotice.success(t('notification_siyuan_test_success'))
+        } else {
+          setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
+          testingNotice.error(t('notification_siyuan_test_failed'), { dismissible: true })
+        }
+      } catch (error) {
+        setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
+        const message = error instanceof Error ? error.message : 'Unknown error'
+        testingNotice.error(t('notification_connection_test_failed', [message]), {
+          dismissible: true,
+        })
+      } finally {
+        setTesting(false)
+      }
     }
   }
 
-  const checkConnection = async () => {
+  const checkNotionConnection = async () => {
     try {
       const service = await NotionService.createFromStorage()
       if (service) {
@@ -219,6 +258,23 @@ export default function Options() {
       }
     } catch {
       setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
+    }
+  }
+
+  const checkSiyuanConnection = async () => {
+    try {
+      const service = await SiyuanService.createFromStorage()
+      if (service) {
+        const isConnected = await service.testConnection()
+        setConnectionStatus(prev => ({
+          ...prev,
+          siyuan: isConnected ? 'connected' : 'disconnected',
+        }))
+      } else {
+        setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
+      }
+    } catch {
+      setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
     }
   }
 

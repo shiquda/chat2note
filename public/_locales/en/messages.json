@@ -145,6 +145,20 @@
       }
     }
   },
+  "notification_export_siyuan_success": {
+    "message": "Saved to SiYuan: $path$",
+    "description": "Success notification for SiYuan export",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      }
+    }
+  },
+  "notification_siyuan_not_configured": {
+    "message": "SiYuan integration is not configured. Please enable it in the settings before exporting.",
+    "description": "Error shown when trying to export without SiYuan configuration"
+  },
   "notification_obsidian_uri_too_long": {
     "message": "The note is too large to send via obsidian://. Please export as a Markdown file instead.",
     "description": "Error when the Obsidian URI would exceed length limits"
@@ -294,6 +308,10 @@
   "obsidian_format_required": {
     "message": "Obsidian export only supports Markdown. Please switch the format to Markdown.",
     "description": "Error shown when a non-Markdown format is selected"
+  },
+  "siyuan_format_required": {
+    "message": "SiYuan export only supports Markdown. Please switch the format to Markdown.",
+    "description": "Error shown when a non-Markdown format is selected for SiYuan"
   },
   "appearance": {
     "message": "Appearance",
@@ -787,6 +805,22 @@
     "message": "Notion connection test failed",
     "description": "Notion test failed notification"
   },
+  "notification_siyuan_config_incomplete": {
+    "message": "Please complete the SiYuan configuration first",
+    "description": "SiYuan config incomplete notification"
+  },
+  "notification_siyuan_testing": {
+    "message": "Testing SiYuan connection...",
+    "description": "Testing SiYuan connection notification"
+  },
+  "notification_siyuan_test_success": {
+    "message": "SiYuan connection test succeeded",
+    "description": "SiYuan test success notification"
+  },
+  "notification_siyuan_test_failed": {
+    "message": "SiYuan connection test failed",
+    "description": "SiYuan test failed notification"
+  },
   "notification_connection_test_failed": {
     "message": "Connection test failed: $error$",
     "description": "Connection test failed notification",
@@ -1120,6 +1154,10 @@
     "message": "SiYuan Integration",
     "description": "SiYuan settings section title"
   },
+  "siyuan_settings_description": {
+    "message": "Connect Chat2Note with your local or remote SiYuan instance.",
+    "description": "SiYuan settings description"
+  },
   "siyuan_enable": {
     "message": "Enable SiYuan integration",
     "description": "Toggle for enabling SiYuan"
@@ -1148,6 +1186,10 @@
     "message": "ID of the target notebook in SiYuan",
     "description": "SiYuan notebook ID description"
   },
+  "siyuan_notebook_placeholder": {
+    "message": "your notebook",
+    "description": "Placeholder for notebook ID preview"
+  },
   "siyuan_folder_path": {
     "message": "Folder Path",
     "description": "SiYuan folder path field label"
@@ -1164,6 +1206,28 @@
     "message": "Automatically open the created document in SiYuan",
     "description": "Description for open after creation toggle"
   },
+  "siyuan_target_hint": {
+    "message": "Make sure the SiYuan desktop or server API is running and accessible.",
+    "description": "Hint shown for SiYuan target"
+  },
+  "siyuan_sample_note_title": {
+    "message": "Chat2Note Export",
+    "description": "Sample SiYuan note title"
+  },
+  "siyuan_note_path_hint": {
+    "message": "Notes will be created as $path$ in notebook $notebook$.",
+    "description": "Hint showing the resulting SiYuan path",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "/inbox/Chat2Note Export.md"
+      },
+      "notebook": {
+        "content": "$2",
+        "example": "20210805123456-abcdefg"
+      }
+    }
+  },
   "siyuan_test_connection": {
     "message": "Test connection",
     "description": "Test connection button for SiYuan"
@@ -1179,6 +1243,10 @@
   "siyuan_disconnected": {
     "message": "Disconnected",
     "description": "SiYuan disconnected status"
+  },
+  "siyuan_connection_unknown": {
+    "message": "Unknown",
+    "description": "SiYuan unknown status"
   },
   "target_siyuan": {
     "message": "SiYuan",

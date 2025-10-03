@@ -314,190 +314,281 @@ export default function ContentArea({
     )
   }
 
-  const renderExportConfig = () => {
-    const targetOptions: Array<{ value: AppConfig['export']['defaultTarget']; label: string }> = [
-      { value: 'local', label: t('target_local') },
-      { value: 'notion', label: t('target_notion') },
-      { value: 'clipboard', label: t('target_clipboard') },
-      { value: 'obsidian', label: t('target_obsidian') },
-      { value: 'siyuan', label: t('target_siyuan') },
-    ]
+  const renderSiyuanConfig = () => {
+    const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'siyuan')
+    if (!software) return null
+
+    const folderPath = config.siyuan.folderPath?.trim() ?? ''
+    const noteTitle = t('siyuan_sample_note_title')
+    const notePathPreview = `/${folderPath ? `${folderPath}/` : ''}${noteTitle}.md`
+    const notebookPreview = config.siyuan.notebookId?.trim() || t('siyuan_notebook_placeholder')
 
     return (
       <div className="content-panel">
         <div className="panel-header">
-          <IconFileDownload className="panel-icon" />
-          <h2 className="panel-title">{t('export_settings')}</h2>
+          <software.icon className="panel-icon" />
+          <h2 className="panel-title">{t('siyuan_settings')}</h2>
+          <div className={`status ${connectionStatus.siyuan || 'unknown'}`}>
+            {connectionStatus.siyuan === 'connected' && (
+              <>
+                <IconCircleCheck className="status-icon" />
+                <span>{t('siyuan_connected')}</span>
+              </>
+            )}
+            {connectionStatus.siyuan === 'disconnected' && <span>{t('siyuan_disconnected')}</span>}
+            {connectionStatus.siyuan === 'unknown' && <span>{t('siyuan_connection_unknown')}</span>}
+          </div>
         </div>
 
         <div className="panel-content">
           <div className="form-group">
-            <label htmlFor="default-format">{t('export_default_format')}</label>
-            <p className="description">{t('export_default_format_description')}</p>
-            <select
-              id="default-format"
-              className="form-control"
-              value={config.export.defaultFormat}
-              onChange={e =>
-                onConfigUpdate({
-                  export: {
-                    ...config.export,
-                    defaultFormat: e.target.value as AppConfig['export']['defaultFormat'],
-                  },
-                })
-              }
-            >
-              <option value="markdown">Markdown (.md)</option>
-              <option value="json">JSON (.json)</option>
-              <option value="txt">Plain Text (.txt)</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="default-target">{t('export_default_target')}</label>
-            <p className="description">{t('export_default_target_description')}</p>
-            <select
-              id="default-target"
-              className="form-control"
-              value={config.export.defaultTarget}
-              onChange={e =>
-                onConfigUpdate({
-                  export: {
-                    ...config.export,
-                    defaultTarget: e.target.value as AppConfig['export']['defaultTarget'],
-                  },
-                })
-              }
-            >
-              {NOTEBOOK_SOFTWARES.map(software => (
-                <option key={software.id} value={software.id}>
-                  {software.name}
-                </option>
-              ))}
-              <option value="local">{t('target_local')}</option>
-              <option value="clipboard">{t('target_clipboard')}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="default-scope">{t('export_default_scope')}</label>
-            <p className="description">{t('export_default_scope_description')}</p>
-            <select
-              id="default-scope"
-              className="form-control"
-              value={config.export.defaultScope ?? 'all'}
-              onChange={e =>
-                onConfigUpdate({
-                  export: {
-                    ...config.export,
-                    defaultScope: e.target.value as AppConfig['export']['defaultScope'],
-                  },
-                })
-              }
-            >
-              <option value="all">{t('scope_all')}</option>
-              <option value="selected">{t('scope_selected')}</option>
-            </select>
-          </div>
-
-          <div className="form-group">
             <div className="checkbox-group">
               <input
                 type="checkbox"
-                id="include-metadata"
-                checked={config.export.includeMetadata}
+                id="siyuan-enabled"
+                checked={config.siyuan.enabled}
                 onChange={e =>
                   onConfigUpdate({
-                    export: { ...config.export, includeMetadata: e.target.checked },
+                    siyuan: { ...config.siyuan, enabled: e.target.checked },
                   })
                 }
               />
-              <label htmlFor="include-metadata">{t('include_metadata')}</label>
+              <label htmlFor="siyuan-enabled">{t('siyuan_enable')}</label>
             </div>
-            <p className="help-text">{t('export_include_metadata_description')}</p>
+            <p className="help-text">{t('siyuan_settings_description')}</p>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="filename-template">{t('export_filename_template')}</label>
-            <p className="description">{t('export_filename_template_description')}</p>
-            <input
-              type="text"
-              id="filename-template"
-              className="form-control"
-              placeholder={t('export_filename_template_placeholder')}
-              value={config.export.fileNameTemplate}
-              onChange={e =>
-                onConfigUpdate({
-                  export: { ...config.export, fileNameTemplate: e.target.value },
-                })
-              }
-            />
-          </div>
+          {config.siyuan.enabled && (
+            <>
+              <div className="form-group">
+                <label htmlFor="siyuan-api-url">{t('siyuan_api_url')}</label>
+                <p className="description">{t('siyuan_api_url_description')}</p>
+                <input
+                  type="text"
+                  id="siyuan-api-url"
+                  className="form-control"
+                  value={config.siyuan.apiUrl}
+                  placeholder="http://127.0.0.1:6806"
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, apiUrl: e.target.value },
+                    })
+                  }
+                />
+              </div>
 
-          <div className="form-group">
-            <label htmlFor="markdown-template">{t('export_markdown_template')}</label>
-            <p className="description">{t('export_markdown_template_description')}</p>
-            <textarea
-              id="markdown-template"
-              className="form-control"
-              rows={6}
-              spellCheck={false}
-              placeholder={t('export_markdown_template_placeholder')}
-              value={config.export.markdownTemplate}
-              onChange={e =>
-                onConfigUpdate({
-                  export: { ...config.export, markdownTemplate: e.target.value },
-                })
-              }
-            />
-          </div>
+              <div className="form-group">
+                <label htmlFor="siyuan-api-token">{t('siyuan_api_token')}</label>
+                <p className="description">{t('siyuan_api_token_description')}</p>
+                <input
+                  type="password"
+                  id="siyuan-api-token"
+                  className="form-control"
+                  value={config.siyuan.apiToken}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, apiToken: e.target.value },
+                    })
+                  }
+                />
+              </div>
 
-          <div className="form-group">
-            <label htmlFor="message-template">{t('export_message_template')}</label>
-            <p className="description">{t('export_message_template_description')}</p>
-            <textarea
-              id="message-template"
-              className="form-control"
-              rows={4}
-              spellCheck={false}
-              placeholder={t('export_message_template_placeholder')}
-              value={config.export.messageTemplate}
-              onChange={e =>
-                onConfigUpdate({
-                  export: { ...config.export, messageTemplate: e.target.value },
-                })
-              }
-            />
-          </div>
+              <div className="form-group">
+                <label htmlFor="siyuan-notebook-id">{t('siyuan_notebook_id')}</label>
+                <p className="description">{t('siyuan_notebook_id_description')}</p>
+                <input
+                  type="text"
+                  id="siyuan-notebook-id"
+                  className="form-control"
+                  value={config.siyuan.notebookId}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, notebookId: e.target.value },
+                    })
+                  }
+                />
+              </div>
 
-          <div className="form-group">
-            <label>{t('export_visible_targets')}</label>
-            <p className="description">{t('export_visible_targets_description')}</p>
-            <div className="checkbox-group-vertical">
-              {targetOptions.map(target => (
-                <div key={target.value} className="checkbox-group">
-                  <input
-                    type="checkbox"
-                    id={`visible-target-${target.value}`}
-                    checked={config.export.visibleTargets.includes(target.value)}
-                    onChange={e => {
-                      const newVisibleTargets = e.target.checked
-                        ? [...config.export.visibleTargets, target.value]
-                        : config.export.visibleTargets.filter(t => t !== target.value)
-                      onConfigUpdate({
-                        export: { ...config.export, visibleTargets: newVisibleTargets },
-                      })
-                    }}
-                  />
-                  <label htmlFor={`visible-target-${target.value}`}>{target.label}</label>
-                </div>
-              ))}
-            </div>
-          </div>
+              <div className="form-group">
+                <label htmlFor="siyuan-folder-path">{t('siyuan_folder_path')}</label>
+                <p className="description">{t('siyuan_folder_path_description')}</p>
+                <input
+                  type="text"
+                  id="siyuan-folder-path"
+                  className="form-control"
+                  value={config.siyuan.folderPath}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, folderPath: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group checkbox-group">
+                <input
+                  type="checkbox"
+                  id="siyuan-open-after-create"
+                  checked={config.siyuan.openAfterCreate}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, openAfterCreate: e.target.checked },
+                    })
+                  }
+                />
+                <label htmlFor="siyuan-open-after-create">{t('siyuan_open_after_create')}</label>
+              </div>
+              <p className="description">{t('siyuan_open_after_create_description')}</p>
+
+              <div className="form-group">
+                <button
+                  className="button"
+                  onClick={() => onTestConnection('siyuan')}
+                  disabled={
+                    testing ||
+                    !config.siyuan.apiUrl ||
+                    !config.siyuan.apiToken ||
+                    !config.siyuan.notebookId
+                  }
+                >
+                  {testing ? (
+                    <>
+                      <IconLoader2 className="icon spin" />
+                      <span>{t('siyuan_testing')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconCircleCheck className="icon" />
+                      <span>{t('siyuan_test_connection')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="hint">
+                <p>{t('siyuan_target_hint')}</p>
+                <p>{t('siyuan_note_path_hint', [notePathPreview, notebookPreview])}</p>
+              </div>
+            </>
+          )}
         </div>
       </div>
     )
   }
+
+  const renderExportConfig = () => (
+    <div className="content-panel">
+      <div className="panel-header">
+        <IconFileDownload className="panel-icon" />
+        <h2 className="panel-title">{t('export_settings')}</h2>
+      </div>
+
+      <div className="panel-content">
+        <div className="form-group">
+          <label htmlFor="default-format">{t('export_default_format')}</label>
+          <p className="description">{t('export_default_format_description')}</p>
+          <select
+            id="default-format"
+            className="form-control"
+            value={config.export.defaultFormat}
+            onChange={e =>
+              onConfigUpdate({
+                export: {
+                  ...config.export,
+                  defaultFormat: e.target.value as AppConfig['export']['defaultFormat'],
+                },
+              })
+            }
+          >
+            <option value="markdown">Markdown (.md)</option>
+            <option value="json">JSON (.json)</option>
+            <option value="txt">Plain Text (.txt)</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="default-target">{t('export_default_target')}</label>
+          <p className="description">{t('export_default_target_description')}</p>
+          <select
+            id="default-target"
+            className="form-control"
+            value={config.export.defaultTarget}
+            onChange={e =>
+              onConfigUpdate({
+                export: {
+                  ...config.export,
+                  defaultTarget: e.target.value as AppConfig['export']['defaultTarget'],
+                },
+              })
+            }
+          >
+            {NOTEBOOK_SOFTWARES.map(software => (
+              <option key={software.id} value={software.id}>
+                {software.name}
+              </option>
+            ))}
+            <option value="local">{t('target_local')}</option>
+            <option value="clipboard">{t('target_clipboard')}</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="default-scope">{t('export_default_scope')}</label>
+          <p className="description">{t('export_default_scope_description')}</p>
+          <select
+            id="default-scope"
+            className="form-control"
+            value={config.export.defaultScope ?? 'all'}
+            onChange={e =>
+              onConfigUpdate({
+                export: {
+                  ...config.export,
+                  defaultScope: e.target.value as AppConfig['export']['defaultScope'],
+                },
+              })
+            }
+          >
+            <option value="all">{t('scope_all')}</option>
+            <option value="selected">{t('scope_selected')}</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <div className="checkbox-group">
+            <input
+              type="checkbox"
+              id="include-metadata"
+              checked={config.export.includeMetadata}
+              onChange={e =>
+                onConfigUpdate({
+                  export: { ...config.export, includeMetadata: e.target.checked },
+                })
+              }
+            />
+            <label htmlFor="include-metadata">{t('include_metadata')}</label>
+          </div>
+          <p className="help-text">{t('export_include_metadata_description')}</p>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="filename-template">{t('export_filename_template')}</label>
+          <p className="description">{t('export_filename_template_description')}</p>
+          <input
+            type="text"
+            id="filename-template"
+            className="form-control"
+            placeholder={t('export_filename_template_placeholder')}
+            value={config.export.fileNameTemplate}
+            onChange={e =>
+              onConfigUpdate({
+                export: { ...config.export, fileNameTemplate: e.target.value },
+              })
+            }
+          />
+        </div>
+      </div>
+    </div>
+  )
 
   const renderAppearanceConfig = () => (
     <div className="content-panel">
@@ -559,33 +650,6 @@ export default function ContentArea({
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="floating-button-position">{t('floating_button_position')}</label>
-          <p className="description">{t('floating_button_position_description')}</p>
-          <select
-            id="floating-button-position"
-            className="form-control"
-            value={config.appearance.floatingButtonPosition}
-            onChange={event =>
-              onConfigUpdate({
-                appearance: {
-                  ...config.appearance,
-                  floatingButtonPosition: event.target
-                    .value as AppConfig['appearance']['floatingButtonPosition'],
-                },
-              })
-            }
-          >
-            <option value="top-right">{t('floating_button_position_top_right')}</option>
-            <option value="middle-right">{t('floating_button_position_middle_right')}</option>
-            <option value="bottom-right">{t('floating_button_position_bottom_right')}</option>
-            <option value="bottom-left">{t('floating_button_position_bottom_left')}</option>
-            <option value="middle-left">{t('floating_button_position_middle_left')}</option>
-            <option value="top-left">{t('floating_button_position_top_left')}</option>
-            <option value="hidden">{t('floating_button_position_hidden')}</option>
-          </select>
         </div>
       </div>
     </div>
@@ -765,6 +829,8 @@ export default function ContentArea({
         return renderNotionConfig()
       case 'obsidian':
         return renderObsidianConfig()
+      case 'siyuan':
+        return renderSiyuanConfig()
       case 'export':
         return renderExportConfig()
       case 'appearance':

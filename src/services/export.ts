@@ -6,12 +6,14 @@ import {
   LocalExportResult,
   ClipboardExportResult,
   ObsidianExportResult,
+  SiyuanExportResult,
 } from '../types/export'
 import { NotionService } from './notion'
 import { configStorage } from '../config/storage'
 import t from '../i18n'
 import { resolvePlatformLabel } from '../utils/platform'
 import { ObsidianService } from './obsidian'
+import { SiyuanService } from './siyuan'
 import { DEFAULT_CONFIG } from '../config/defaults'
 import { convertMathFormula, generateConversationMarkdown } from '../utils/markdown'
 
@@ -40,6 +42,10 @@ export class ExportService {
         }
       }
 
+      if (normalizedOptions.target === 'siyuan') {
+        normalizedOptions.format = 'markdown'
+      }
+
       switch (normalizedOptions.target) {
         case 'local':
           return this.exportToLocalFile(conversation, normalizedOptions, exportConfig)
@@ -49,6 +55,8 @@ export class ExportService {
           return this.exportToClipboard(conversation, normalizedOptions, exportConfig)
         case 'obsidian':
           return this.exportToObsidian(conversation, normalizedOptions, exportConfig)
+        case 'siyuan':
+          return this.exportToSiyuan(conversation, normalizedOptions)
         default:
           throw new Error(`Unsupported export target: ${options.target}`)
       }
@@ -188,6 +196,27 @@ export class ExportService {
         markdownTemplate: exportConfig.markdownTemplate,
         messageTemplate: exportConfig.messageTemplate,
       },
+    })
+  }
+
+  /**
+   * 导出到 思源笔记
+   */
+  async exportToSiyuan(
+    conversation: ChatConversation,
+    options: ExportOptions
+  ): Promise<SiyuanExportResult> {
+    const service = await SiyuanService.createFromStorage()
+    if (!service) {
+      return {
+        success: false,
+        error: t('notification_siyuan_not_configured'),
+      }
+    }
+
+    return service.exportConversation(conversation, {
+      includeMetadata: options.includeMetadata ?? true,
+      format: 'markdown',
     })
   }
 

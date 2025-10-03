@@ -80,6 +80,7 @@ class ConfigStorage {
       notion: { ...current.notion, ...(updates.notion ?? {}) },
       export: { ...current.export, ...(updates.export ?? {}) },
       obsidian: { ...current.obsidian, ...(updates.obsidian ?? {}) },
+      siyuan: { ...current.siyuan, ...(updates.siyuan ?? {}) },
       appearance: { ...current.appearance, ...(updates.appearance ?? {}) },
     }
 
@@ -94,6 +95,7 @@ class ConfigStorage {
   async validateConfig(config: AppConfig): Promise<ConfigValidationResult> {
     const errors: string[] = []
     const obsidianConfig = config.obsidian ?? DEFAULT_CONFIG.obsidian
+    const siyuanConfig = config.siyuan ?? DEFAULT_CONFIG.siyuan
 
     // 验证Notion配置
     if (config.notion.enabled) {
@@ -121,6 +123,10 @@ class ConfigStorage {
 
     if (config.export.defaultTarget === 'obsidian' && config.export.defaultFormat !== 'markdown') {
       errors.push('Obsidian export only supports Markdown format')
+    }
+
+    if (config.export.defaultTarget === 'siyuan' && config.export.defaultFormat !== 'markdown') {
+      errors.push('SiYuan export only supports Markdown format')
     }
 
     if (!['all', 'selected'].includes(config.export.defaultScope)) {
@@ -160,6 +166,32 @@ class ConfigStorage {
 
     if (obsidianConfig.folderPath && /[\\:*?"<>|]/.test(obsidianConfig.folderPath)) {
       errors.push('Obsidian folder path contains invalid characters')
+    }
+
+    if (siyuanConfig.enabled || config.export.defaultTarget === 'siyuan') {
+      if (!siyuanConfig.apiUrl || !siyuanConfig.apiUrl.trim()) {
+        errors.push('SiYuan API URL is required when SiYuan export is enabled')
+      }
+
+      if (siyuanConfig.apiUrl) {
+        try {
+          new URL(siyuanConfig.apiUrl)
+        } catch {
+          errors.push('SiYuan API URL is invalid')
+        }
+      }
+
+      if (!siyuanConfig.apiToken || !siyuanConfig.apiToken.trim()) {
+        errors.push('SiYuan API token is required when SiYuan export is enabled')
+      }
+
+      if (!siyuanConfig.notebookId || !siyuanConfig.notebookId.trim()) {
+        errors.push('SiYuan notebook ID is required when SiYuan export is enabled')
+      }
+
+      if (siyuanConfig.folderPath && /[\\:*?"<>|]/.test(siyuanConfig.folderPath)) {
+        errors.push('SiYuan folder path contains invalid characters')
+      }
     }
 
     // 验证文件名模板
