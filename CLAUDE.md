@@ -339,3 +339,5 @@ export const EXPORT_TARGETS = [
 Usage: `t('notification_export_success', ['Local file', 'Markdown'])`
 
 For more details, see `src/i18n/README.md`.
+
+- 在为除了英语以外的语言提供i18n支持的时候，使用pnpm i18n:translate all 而不是手动更新

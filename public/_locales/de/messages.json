@@ -1040,6 +1040,10 @@
     "message": "Erweiterte Einstellungen",
     "description": "Section title for advanced settings"
   },
+  "other_section": {
+    "message": "Sonstiges",
+    "description": "Section title for other pages"
+  },
   "general_settings_section": {
     "message": "Allgemeine Einstellungen",
     "description": "Section title for general settings"

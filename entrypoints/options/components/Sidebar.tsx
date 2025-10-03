@@ -138,6 +138,19 @@ export default function Sidebar({
       isActive: activeSection === 'appearance',
       onClick: () => onSectionChange('appearance'),
     },
+  ]
+
+  const advancedItems = [
+    {
+      id: 'advanced',
+      icon: IconSettings,
+      label: t('advanced_settings'),
+      isActive: activeSection === 'advanced',
+      onClick: () => onSectionChange('advanced'),
+    },
+  ]
+
+  const otherItems = [
     {
       id: 'about',
       icon: IconInfoCircle,
@@ -154,16 +167,6 @@ export default function Sidebar({
     },
   ]
 
-  const advancedItems = [
-    {
-      id: 'advanced',
-      icon: IconSettings,
-      label: t('advanced_settings'),
-      isActive: activeSection === 'advanced',
-      onClick: () => onSectionChange('advanced'),
-    },
-  ]
-
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -175,6 +178,7 @@ export default function Sidebar({
         <NavSection title={t('notebook_software_section')} items={notebookItems} />
         <NavSection title={t('general_settings_section')} items={generalItems} />
         <NavSection title={t('advanced_settings_section')} items={advancedItems} />
+        <NavSection title={t('other_section')} items={otherItems} />
       </nav>
     </aside>
   )

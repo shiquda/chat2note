@@ -1036,6 +1036,10 @@
     "message": "高级设置",
     "description": "Section title for advanced settings"
   },
+  "other_section": {
+    "message": "其他",
+    "description": "Section title for other pages"
+  },
   "siyuan_enable": {
     "message": "启用思源笔记集成",
     "description": "Toggle for enabling SiYuan"

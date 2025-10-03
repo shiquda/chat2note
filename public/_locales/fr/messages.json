@@ -1052,6 +1052,10 @@
     "message": "Paramètres avancés",
     "description": "Section title for advanced settings"
   },
+  "other_section": {
+    "message": "Autres",
+    "description": "Section title for other pages"
+  },
   "obsidian_connection_note": {
     "message": "Obsidian utilise un schéma d'URI pour l'intégration. Le statut de connexion reflète l'achèvement de la configuration.",
     "description": "Note about Obsidian connection"

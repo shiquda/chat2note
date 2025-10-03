@@ -507,32 +507,6 @@ export default function ContentArea({
       },
     ]
 
-    const supportLinks = [
-      {
-        label: t('about_support_email_label'),
-        href: 'mailto:hello@chat2note.app',
-      },
-      {
-        label: t('about_support_issue_label'),
-        href: 'https://github.com/chat2note/chat2note/issues',
-      },
-      {
-        label: t('about_support_docs_label'),
-        href: 'https://chat2note.app/docs',
-      },
-    ]
-
-    const resourceLinks = [
-      {
-        label: t('about_resources_release_notes'),
-        href: 'https://chat2note.app/releases',
-      },
-      {
-        label: t('about_resources_roadmap'),
-        href: 'https://chat2note.app/roadmap',
-      },
-    ]
-
     return (
       <div className="content-panel">
         <div className="panel-header">
@@ -573,35 +547,6 @@ export default function ContentArea({
               <p>{t('about_privacy_description')}</p>
             </div>
           </section>
-
-          <section className="about-section">
-            <h3 className="section-title">{t('about_support_title')}</h3>
-            <p className="help-text">{t('about_support_description')}</p>
-            <ul className="link-list">
-              {supportLinks.map(link => (
-                <li key={link.href}>
-                  <a href={link.href} target="_blank" rel="noreferrer">
-                    <IconExternalLink className="icon" />
-                    <span>{link.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="about-section">
-            <h3 className="section-title">{t('about_resources_title')}</h3>
-            <ul className="link-list">
-              {resourceLinks.map(link => (
-                <li key={link.href}>
-                  <a href={link.href} target="_blank" rel="noreferrer">
-                    <IconExternalLink className="icon" />
-                    <span>{link.label}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
         </div>
       </div>
     )
@@ -619,14 +564,6 @@ export default function ContentArea({
           Chat2Note relies on the following open source projects. All information on this page is
           intentionally provided in English to preserve the original license wording.
         </p>
-
-        <div className="card">
-          <div className="card-body">
-            The dependency list is curated manually for clarity. For the latest inventory, you can
-            run
-            <code> pnpm licenses list </code> within the project root.
-          </div>
-        </div>
 
         <div className="table-wrapper">
           <table className="license-table">

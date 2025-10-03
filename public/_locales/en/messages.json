@@ -1028,6 +1028,10 @@
     "message": "Advanced Settings",
     "description": "Section title for advanced settings"
   },
+  "other_section": {
+    "message": "Other",
+    "description": "Section title for other pages"
+  },
   "advanced_settings": {
     "message": "Advanced Settings",
     "description": "Advanced settings page title"
