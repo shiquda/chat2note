@@ -110,7 +110,7 @@
     "description": "找不到活动标签页的错误"
   },
   "error_not_supported_page": {
-    "message": "请打开 ChatGPT、Claude 或 DeepSeek 以导出对话。",
+    "message": "请打开 ChatGPT、Claude、DeepSeek、Grok 或其他支持的 AI 平台以导出对话。",
     "description": "不在支持的页面上的错误"
   },
   "notification_exporting": {

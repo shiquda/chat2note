@@ -32,6 +32,8 @@ export default defineConfig({
       '*://yuanbao.tencent.com/*',
       '*://doubao.com/*',
       '*://www.doubao.com/*',
+      '*://grok.com/*',
+      '*://www.grok.com/*',
       'https://api.notion.com/*',
     ],
     web_accessible_resources: [
@@ -53,6 +55,8 @@ export default defineConfig({
           '*://yuanbao.tencent.com/*',
           '*://doubao.com/*',
           '*://www.doubao.com/*',
+          '*://grok.com/*',
+          '*://www.grok.com/*',
         ],
       },
     ],

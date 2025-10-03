@@ -92,7 +92,7 @@
     "description": "Error when active tab not found"
   },
   "error_not_supported_page": {
-    "message": "Veuillez ouvrir ChatGPT, Claude ou DeepSeek pour exporter une conversation.",
+    "message": "Veuillez ouvrir ChatGPT, Claude, DeepSeek, Grok ou d'autres plateformes IA prises en charge pour exporter une conversation.",
     "description": "Error when not on supported page"
   },
   "notification_exporting": {

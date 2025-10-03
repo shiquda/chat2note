@@ -110,7 +110,7 @@
     "description": "Progress notification for export"
   },
   "error_not_supported_page": {
-    "message": "Bitte öffne ChatGPT, Claude oder DeepSeek, um einen Chat zu exportieren.",
+    "message": "Bitte öffne ChatGPT, Claude, DeepSeek, Grok oder andere unterstützte KI-Plattformen, um einen Chat zu exportieren.",
     "description": "Error when not on supported page"
   },
   "notification_export_success": {

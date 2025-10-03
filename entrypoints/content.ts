@@ -38,6 +38,8 @@ export default defineContentScript({
     '*://yuanbao.tencent.com/*',
     '*://doubao.com/*',
     '*://www.doubao.com/*',
+    '*://grok.com/*',
+    '*://www.grok.com/*',
   ],
   main() {
     void (async () => {

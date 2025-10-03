@@ -6,6 +6,7 @@ import { ClaudeParser } from './claude'
 import { KimiParser } from './kimi'
 import { YuanbaoParser } from './yuanbao'
 import { DoubaoParser } from './doubao'
+import { GrokParser } from './grok'
 
 /**
  * 解析器注册表
@@ -52,6 +53,11 @@ export class ParserRegistry {
     const doubaoParser = new DoubaoParser()
     ParserFactory.registerParser(doubaoParser)
     console.log('[ParserRegistry] Registered Doubao parser')
+
+    // 注册Grok解析器
+    const grokParser = new GrokParser()
+    ParserFactory.registerParser(grokParser)
+    console.log('[ParserRegistry] Registered Grok parser')
 
     console.log(
       `[ParserRegistry] Total parsers registered: ${ParserFactory.getAllParsers().length}`
