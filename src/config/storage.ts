@@ -48,8 +48,18 @@ class ConfigStorage {
       const configToPersist: AppConfig = {
         ...config,
         notion: { ...DEFAULT_CONFIG.notion, ...config.notion },
-        export: { ...DEFAULT_CONFIG.export, ...config.export },
+        export: {
+          ...DEFAULT_CONFIG.export,
+          ...config.export,
+          markdownTemplate: config.export.markdownTemplate?.trim()
+            ? config.export.markdownTemplate
+            : DEFAULT_CONFIG.export.markdownTemplate,
+          messageTemplate: config.export.messageTemplate?.trim()
+            ? config.export.messageTemplate
+            : DEFAULT_CONFIG.export.messageTemplate,
+        },
         obsidian: { ...DEFAULT_CONFIG.obsidian, ...config.obsidian },
+        siyuan: { ...DEFAULT_CONFIG.siyuan, ...config.siyuan },
         appearance: { ...DEFAULT_CONFIG.appearance, ...config.appearance },
         version: DEFAULT_CONFIG.version,
       }
@@ -103,7 +113,9 @@ class ConfigStorage {
       errors.push('Invalid default export format')
     }
 
-    if (!['local', 'notion', 'clipboard', 'obsidian'].includes(config.export.defaultTarget)) {
+    if (
+      !['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(config.export.defaultTarget)
+    ) {
       errors.push('Invalid default export target')
     }
 
@@ -140,6 +152,14 @@ class ConfigStorage {
     // 验证文件名模板
     if (!config.export.fileNameTemplate || config.export.fileNameTemplate.trim() === '') {
       errors.push('Filename template cannot be empty')
+    }
+
+    if (!config.export.markdownTemplate || config.export.markdownTemplate.trim() === '') {
+      errors.push('Markdown template cannot be empty')
+    }
+
+    if (!config.export.messageTemplate || config.export.messageTemplate.trim() === '') {
+      errors.push('Message template cannot be empty')
     }
 
     return {

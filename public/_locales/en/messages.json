@@ -603,6 +603,30 @@
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
   },
+  "export_markdown_template": {
+    "message": "Markdown template",
+    "description": "Markdown template setting label"
+  },
+  "export_markdown_template_description": {
+    "message": "Customize the markdown body. Available placeholders: {{title}}, {{metadata}}, {{messages}}, {{url}}, {{platform}}, {{exportedAt}}, {{exportedAtISO}}, {{messageCount}}.",
+    "description": "Markdown template description"
+  },
+  "export_markdown_template_placeholder": {
+    "message": "# {{title}}\\n\\n{{metadata}}{{messages}}",
+    "description": "Markdown template placeholder"
+  },
+  "export_message_template": {
+    "message": "Message template",
+    "description": "Message template setting label"
+  },
+  "export_message_template_description": {
+    "message": "Customize how each message is rendered. Placeholders: {{role}}, {{rawRole}}, {{content}}, {{index}}, {{messageCount}}, {{timestamp}}, {{timestampISO}}.",
+    "description": "Message template description"
+  },
+  "export_message_template_placeholder": {
+    "message": "## {{role}}\\n\\n{{content}}\\n\\n",
+    "description": "Message template placeholder"
+  },
   "export_visible_targets": {
     "message": "Visible export targets",
     "description": "Label for visible targets setting"

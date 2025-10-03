@@ -453,6 +453,30 @@
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
   },
+  "export_markdown_template": {
+    "message": "Modèle Markdown",
+    "description": "Markdown template setting label"
+  },
+  "export_markdown_template_description": {
+    "message": "Personnalisez le corps Markdown. Variables disponibles : {{title}}, {{metadata}}, {{messages}}, {{url}}, {{platform}}, {{exportedAt}}, {{exportedAtISO}}, {{messageCount}}.",
+    "description": "Markdown template description"
+  },
+  "export_markdown_template_placeholder": {
+    "message": "# {{title}}\\n\\n{{metadata}}{{messages}}",
+    "description": "Markdown template placeholder"
+  },
+  "export_message_template": {
+    "message": "Modèle de message",
+    "description": "Message template setting label"
+  },
+  "export_message_template_description": {
+    "message": "Personnalisez l'affichage de chaque message. Variables : {{role}}, {{rawRole}}, {{content}}, {{index}}, {{messageCount}}, {{timestamp}}, {{timestampISO}}.",
+    "description": "Message template description"
+  },
+  "export_message_template_placeholder": {
+    "message": "## {{role}}\\n\\n{{content}}\\n\\n",
+    "description": "Message template placeholder"
+  },
   "filename_variables_title": {
     "message": "Variables de modèle de nom de fichier",
     "description": "Filename variables card title"

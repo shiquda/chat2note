@@ -34,6 +34,8 @@ export interface ExportConfig {
   includeMetadata: boolean
   defaultScope: 'all' | 'selected'
   fileNameTemplate: string
+  markdownTemplate: string
+  messageTemplate: string
   visibleTargets: ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan')[]
 }
 

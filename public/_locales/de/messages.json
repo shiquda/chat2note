@@ -599,6 +599,30 @@
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
   },
+  "export_markdown_template": {
+    "message": "Markdown-Vorlage",
+    "description": "Markdown template setting label"
+  },
+  "export_markdown_template_description": {
+    "message": "Markdown-Inhalt anpassen. Verfügbare Platzhalter: {{title}}, {{metadata}}, {{messages}}, {{url}}, {{platform}}, {{exportedAt}}, {{exportedAtISO}}, {{messageCount}}.",
+    "description": "Markdown template description"
+  },
+  "export_markdown_template_placeholder": {
+    "message": "# {{title}}\\n\\n{{metadata}}{{messages}}",
+    "description": "Markdown template placeholder"
+  },
+  "export_message_template": {
+    "message": "Nachrichtenvorlage",
+    "description": "Message template setting label"
+  },
+  "export_message_template_description": {
+    "message": "Darstellung einzelner Nachrichten anpassen. Platzhalter: {{role}}, {{rawRole}}, {{content}}, {{index}}, {{messageCount}}, {{timestamp}}, {{timestampISO}}.",
+    "description": "Message template description"
+  },
+  "export_message_template_placeholder": {
+    "message": "## {{role}}\\n\\n{{content}}\\n\\n",
+    "description": "Message template placeholder"
+  },
   "export_default_scope_description": {
     "message": "Wählen Sie standardmäßig, ob gesamte Konversationen oder nur ausgewählte Nachrichten exportiert werden sollen",
     "description": "Default scope description"
