@@ -223,8 +223,8 @@ export function t(key: TranslationKey, substitutions?: Substitutions): string {
       // Sort placeholder names by their content value ($1, $2, etc.)
       const sortedPlaceholders = Object.entries(messageEntry.placeholders)
         .sort(([, a], [, b]) => {
-          const aNum = parseInt(a.content.match(/\d+/)?.[0] || '999', 10)
-          const bNum = parseInt(b.content.match(/\d+/)?.[0] || '999', 10)
+          const aNum = parseInt((a as { content: string }).content.match(/\d+/)?.[0] || '999', 10)
+          const bNum = parseInt((b as { content: string }).content.match(/\d+/)?.[0] || '999', 10)
           return aNum - bNum
         })
         .map(([name]) => name)
@@ -249,8 +249,8 @@ export function t(key: TranslationKey, substitutions?: Substitutions): string {
     // Single string substitution: replace the first placeholder
     if (messageEntry.placeholders) {
       const firstPlaceholder = Object.entries(messageEntry.placeholders).sort(([, a], [, b]) => {
-        const aNum = parseInt(a.content.match(/\d+/)?.[0] || '999', 10)
-        const bNum = parseInt(b.content.match(/\d+/)?.[0] || '999', 10)
+        const aNum = parseInt((a as { content: string }).content.match(/\d+/)?.[0] || '999', 10)
+        const bNum = parseInt((b as { content: string }).content.match(/\d+/)?.[0] || '999', 10)
         return aNum - bNum
       })[0]
       if (firstPlaceholder) {
@@ -262,7 +262,7 @@ export function t(key: TranslationKey, substitutions?: Substitutions): string {
   }
 
   // Replace all placeholders in the message
-  message = message.replace(/\$([^$]+)\$/g, (match, placeholderName) => {
+  message = message.replace(/\$([^$]+)\$/g, (match: string, placeholderName: string) => {
     const value = substitutionMap.get(placeholderName.toLowerCase())
     return value !== undefined ? value : match
   })
