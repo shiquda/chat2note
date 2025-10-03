@@ -335,6 +335,42 @@
     "message": "Benutzeroberfläche auf Französisch anzeigen",
     "description": "French language description"
   },
+  "floating_button_position": {
+    "message": "Position des schwebenden Buttons",
+    "description": "Label für die Platzierung des schwebenden Export-Buttons"
+  },
+  "floating_button_position_description": {
+    "message": "Wähle, wo der schwebende Export-Button angezeigt wird oder blende ihn vollständig aus.",
+    "description": "Beschreibung für die Einstellung der Button-Position"
+  },
+  "floating_button_position_top_right": {
+    "message": "Oben rechts",
+    "description": "Positionierungsoption"
+  },
+  "floating_button_position_middle_right": {
+    "message": "Mittig rechts",
+    "description": "Positionierungsoption"
+  },
+  "floating_button_position_bottom_right": {
+    "message": "Unten rechts",
+    "description": "Positionierungsoption"
+  },
+  "floating_button_position_bottom_left": {
+    "message": "Unten links",
+    "description": "Positionierungsoption"
+  },
+  "floating_button_position_middle_left": {
+    "message": "Mittig links",
+    "description": "Positionierungsoption"
+  },
+  "floating_button_position_top_left": {
+    "message": "Oben links",
+    "description": "Positionierungsoption"
+  },
+  "floating_button_position_hidden": {
+    "message": "Ausblenden",
+    "description": "Option zum Verstecken des Buttons"
+  },
   "language_zh_cn_desc": {
     "message": "Oberfläche auf Chinesisch (vereinfacht) anzeigen",
     "description": "Simplified Chinese language description"
@@ -598,6 +634,30 @@
   "export_filename_template_placeholder": {
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
+  },
+  "export_markdown_template": {
+    "message": "Markdown-Vorlage",
+    "description": "Markdown template setting label"
+  },
+  "export_markdown_template_description": {
+    "message": "Markdown-Inhalt anpassen. Verfügbare Platzhalter: {{title}}, {{metadata}}, {{messages}}, {{url}}, {{platform}}, {{exportedAt}}, {{exportedAtISO}}, {{messageCount}}.",
+    "description": "Markdown template description"
+  },
+  "export_markdown_template_placeholder": {
+    "message": "# {{title}}\\n\\n{{metadata}}{{messages}}",
+    "description": "Markdown template placeholder"
+  },
+  "export_message_template": {
+    "message": "Nachrichtenvorlage",
+    "description": "Message template setting label"
+  },
+  "export_message_template_description": {
+    "message": "Darstellung einzelner Nachrichten anpassen. Platzhalter: {{role}}, {{rawRole}}, {{content}}, {{index}}, {{messageCount}}, {{timestamp}}, {{timestampISO}}.",
+    "description": "Message template description"
+  },
+  "export_message_template_placeholder": {
+    "message": "## {{role}}\\n\\n{{content}}\\n\\n",
+    "description": "Message template placeholder"
   },
   "export_default_scope_description": {
     "message": "Wählen Sie standardmäßig, ob gesamte Konversationen oder nur ausgewählte Nachrichten exportiert werden sollen",

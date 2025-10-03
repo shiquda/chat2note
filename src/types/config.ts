@@ -34,12 +34,24 @@ export interface ExportConfig {
   includeMetadata: boolean
   defaultScope: 'all' | 'selected'
   fileNameTemplate: string
+  markdownTemplate: string
+  messageTemplate: string
   visibleTargets: ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan')[]
 }
+
+export type FloatingButtonPosition =
+  | 'top-right'
+  | 'middle-right'
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'middle-left'
+  | 'top-left'
+  | 'hidden'
 
 export interface AppearanceConfig {
   theme: 'dark' | 'light' | 'system'
   language: LanguagePreference
+  floatingButtonPosition: FloatingButtonPosition
 }
 
 export interface AppConfig {

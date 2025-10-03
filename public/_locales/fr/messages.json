@@ -201,6 +201,42 @@
     "message": "Afficher l'interface en chinois simplifié",
     "description": "Simplified Chinese language description"
   },
+  "floating_button_position": {
+    "message": "Position du bouton flottant",
+    "description": "Libellé pour le placement du bouton d'export flottant"
+  },
+  "floating_button_position_description": {
+    "message": "Choisissez où le bouton d'export flottant apparaît ou masquez-le totalement.",
+    "description": "Description de la position du bouton flottant"
+  },
+  "floating_button_position_top_right": {
+    "message": "En haut à droite",
+    "description": "Option de placement"
+  },
+  "floating_button_position_middle_right": {
+    "message": "Au centre à droite",
+    "description": "Option de placement"
+  },
+  "floating_button_position_bottom_right": {
+    "message": "En bas à droite",
+    "description": "Option de placement"
+  },
+  "floating_button_position_bottom_left": {
+    "message": "En bas à gauche",
+    "description": "Option de placement"
+  },
+  "floating_button_position_middle_left": {
+    "message": "Au centre à gauche",
+    "description": "Option de placement"
+  },
+  "floating_button_position_top_left": {
+    "message": "En haut à gauche",
+    "description": "Option de placement"
+  },
+  "floating_button_position_hidden": {
+    "message": "Masqué",
+    "description": "Option pour masquer le bouton"
+  },
   "theme_system": {
     "message": "Système",
     "description": "System theme option"
@@ -452,6 +488,30 @@
   "export_filename_template_placeholder": {
     "message": "{{title}}_{{date}}",
     "description": "Filename template placeholder"
+  },
+  "export_markdown_template": {
+    "message": "Modèle Markdown",
+    "description": "Markdown template setting label"
+  },
+  "export_markdown_template_description": {
+    "message": "Personnalisez le corps Markdown. Variables disponibles : {{title}}, {{metadata}}, {{messages}}, {{url}}, {{platform}}, {{exportedAt}}, {{exportedAtISO}}, {{messageCount}}.",
+    "description": "Markdown template description"
+  },
+  "export_markdown_template_placeholder": {
+    "message": "# {{title}}\\n\\n{{metadata}}{{messages}}",
+    "description": "Markdown template placeholder"
+  },
+  "export_message_template": {
+    "message": "Modèle de message",
+    "description": "Message template setting label"
+  },
+  "export_message_template_description": {
+    "message": "Personnalisez l'affichage de chaque message. Variables : {{role}}, {{rawRole}}, {{content}}, {{index}}, {{messageCount}}, {{timestamp}}, {{timestampISO}}.",
+    "description": "Message template description"
+  },
+  "export_message_template_placeholder": {
+    "message": "## {{role}}\\n\\n{{content}}\\n\\n",
+    "description": "Message template placeholder"
   },
   "filename_variables_title": {
     "message": "Variables de modèle de nom de fichier",

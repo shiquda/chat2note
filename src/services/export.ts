@@ -1,4 +1,5 @@
 import { ChatConversation } from '../types/chat'
+import type { AppConfig } from '../types/config'
 import {
   ExportOptions,
   ExportResult,
@@ -11,6 +12,7 @@ import { configStorage } from '../config/storage'
 import t from '../i18n'
 import { resolvePlatformLabel } from '../utils/platform'
 import { ObsidianService } from './obsidian'
+import { DEFAULT_CONFIG } from '../config/defaults'
 import { convertMathFormula, generateConversationMarkdown } from '../utils/markdown'
 
 export class ExportService {
@@ -22,12 +24,16 @@ export class ExportService {
     options: ExportOptions
   ): Promise<ExportResult> {
     try {
+      const config = await configStorage.getConfig()
+      const exportConfig = {
+        ...DEFAULT_CONFIG.export,
+        ...(config?.export ?? {}),
+      }
       const normalizedOptions: ExportOptions = {
         ...options,
       }
 
       if (normalizedOptions.target === 'obsidian') {
-        const config = await configStorage.getConfig()
         const shouldForceMarkdown = config?.obsidian?.strictMarkdown !== false
         if (shouldForceMarkdown) {
           normalizedOptions.format = 'markdown'
@@ -36,13 +42,13 @@ export class ExportService {
 
       switch (normalizedOptions.target) {
         case 'local':
-          return this.exportToLocalFile(conversation, normalizedOptions)
+          return this.exportToLocalFile(conversation, normalizedOptions, exportConfig)
         case 'notion':
-          return this.exportToNotion(conversation, normalizedOptions)
+          return this.exportToNotion(conversation, normalizedOptions, exportConfig)
         case 'clipboard':
-          return this.exportToClipboard(conversation, normalizedOptions)
+          return this.exportToClipboard(conversation, normalizedOptions, exportConfig)
         case 'obsidian':
-          return this.exportToObsidian(conversation, normalizedOptions)
+          return this.exportToObsidian(conversation, normalizedOptions, exportConfig)
         default:
           throw new Error(`Unsupported export target: ${options.target}`)
       }
@@ -60,10 +66,11 @@ export class ExportService {
    */
   async exportToLocalFile(
     conversation: ChatConversation,
-    options: ExportOptions
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
   ): Promise<LocalExportResult> {
     try {
-      const content = this.generateContent(conversation, options)
+      const content = this.generateContent(conversation, options, exportConfig)
       const filename = this.generateFilename(conversation, options.format)
       const mimeType = this.getMimeType(options.format)
 
@@ -87,7 +94,11 @@ export class ExportService {
   /**
    * 导出到Notion
    */
-  async exportToNotion(conversation: ChatConversation, options: ExportOptions): Promise<any> {
+  async exportToNotion(
+    conversation: ChatConversation,
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
+  ): Promise<any> {
     try {
       // 检查Notion是否已配置
       const isConfigured = await configStorage.isNotionConfigured()
@@ -107,6 +118,10 @@ export class ExportService {
       const result = await notion.exportConversation(conversation, {
         includeMetadata: options.includeMetadata,
         format: options.format === 'txt' ? 'plain' : 'markdown',
+        templates: {
+          markdownTemplate: exportConfig.markdownTemplate,
+          messageTemplate: exportConfig.messageTemplate,
+        },
       })
 
       return result
@@ -123,10 +138,11 @@ export class ExportService {
    */
   async exportToClipboard(
     conversation: ChatConversation,
-    options: ExportOptions
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
   ): Promise<ClipboardExportResult> {
     try {
-      const content = this.generateContent(conversation, options)
+      const content = this.generateContent(conversation, options, exportConfig)
 
       // 剪切板操作必须在content script中执行，返回需要处理的内容
       return {
@@ -153,7 +169,8 @@ export class ExportService {
    */
   async exportToObsidian(
     conversation: ChatConversation,
-    options: ExportOptions
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
   ): Promise<ObsidianExportResult> {
     const service = await ObsidianService.createFromStorage()
     if (!service) {
@@ -167,16 +184,24 @@ export class ExportService {
     return service.exportConversation(conversation, {
       includeMetadata: options.includeMetadata ?? true,
       format: options.format,
+      templates: {
+        markdownTemplate: exportConfig.markdownTemplate,
+        messageTemplate: exportConfig.messageTemplate,
+      },
     })
   }
 
   /**
    * 生成内容（根据格式）
    */
-  private generateContent(conversation: ChatConversation, options: ExportOptions): string {
+  private generateContent(
+    conversation: ChatConversation,
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
+  ): string {
     switch (options.format) {
       case 'markdown':
-        return this.generateMarkdown(conversation, options.includeMetadata ?? true)
+        return this.generateMarkdown(conversation, options.includeMetadata ?? true, exportConfig)
       case 'json':
         return this.generateJson(conversation, options.includeMetadata ?? true)
       case 'txt':
@@ -189,8 +214,15 @@ export class ExportService {
   /**
    * 生成Markdown格式
    */
-  private generateMarkdown(conversation: ChatConversation, includeMetadata: boolean): string {
-    return generateConversationMarkdown(conversation, includeMetadata)
+  private generateMarkdown(
+    conversation: ChatConversation,
+    includeMetadata: boolean,
+    exportConfig: AppConfig['export']
+  ): string {
+    return generateConversationMarkdown(conversation, includeMetadata, {
+      markdownTemplate: exportConfig.markdownTemplate,
+      messageTemplate: exportConfig.messageTemplate,
+    })
   }
 
   /**

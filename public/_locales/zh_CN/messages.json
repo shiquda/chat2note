@@ -335,6 +335,42 @@
     "message": "以简体中文显示界面",
     "description": "简体中文描述"
   },
+  "floating_button_position": {
+    "message": "悬浮球位置",
+    "description": "悬浮导出按钮位置设置标签"
+  },
+  "floating_button_position_description": {
+    "message": "选择悬浮导出按钮出现的位置，或直接将其隐藏。",
+    "description": "悬浮导出按钮位置设置说明"
+  },
+  "floating_button_position_top_right": {
+    "message": "右上角",
+    "description": "悬浮球位置选项"
+  },
+  "floating_button_position_middle_right": {
+    "message": "右侧居中",
+    "description": "悬浮球位置选项"
+  },
+  "floating_button_position_bottom_right": {
+    "message": "右下角",
+    "description": "悬浮球位置选项"
+  },
+  "floating_button_position_bottom_left": {
+    "message": "左下角",
+    "description": "悬浮球位置选项"
+  },
+  "floating_button_position_middle_left": {
+    "message": "左侧居中",
+    "description": "悬浮球位置选项"
+  },
+  "floating_button_position_top_left": {
+    "message": "左上角",
+    "description": "悬浮球位置选项"
+  },
+  "floating_button_position_hidden": {
+    "message": "隐藏",
+    "description": "悬浮球隐藏选项"
+  },
   "theme_system": {
     "message": "跟随系统",
     "description": "系统主题选项"
@@ -586,6 +622,30 @@
   "export_filename_template_placeholder": {
     "message": "{{title}}_{{date}}",
     "description": "文件名模板占位符"
+  },
+  "export_markdown_template": {
+    "message": "Markdown 模板",
+    "description": "Markdown 模板设置标签"
+  },
+  "export_markdown_template_description": {
+    "message": "自定义 Markdown 主体，可用占位符：{{title}}、{{metadata}}、{{messages}}、{{url}}、{{platform}}、{{exportedAt}}、{{exportedAtISO}}、{{messageCount}}。",
+    "description": "Markdown 模板描述"
+  },
+  "export_markdown_template_placeholder": {
+    "message": "# {{title}}\\n\\n{{metadata}}{{messages}}",
+    "description": "Markdown 模板占位提示"
+  },
+  "export_message_template": {
+    "message": "消息模板",
+    "description": "消息模板设置标签"
+  },
+  "export_message_template_description": {
+    "message": "自定义每条消息的渲染，可用占位符：{{role}}、{{rawRole}}、{{content}}、{{index}}、{{messageCount}}、{{timestamp}}、{{timestampISO}}。",
+    "description": "消息模板描述"
+  },
+  "export_message_template_placeholder": {
+    "message": "## {{role}}\\n\\n{{content}}\\n\\n",
+    "description": "消息模板占位提示"
   },
   "filename_variables_title": {
     "message": "文件名模板变量",

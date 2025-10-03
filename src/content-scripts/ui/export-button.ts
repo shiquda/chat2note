@@ -1,6 +1,7 @@
 import type { ChatConversation } from '../../types/chat'
 import type { ExportOptions } from '../../types/export'
 import type { ExportTargetDefinition } from '../../config/ui-constants'
+import type { FloatingButtonPosition } from '../../types/config'
 import { MessageSelectionManager } from './selection-manager'
 import { MessagePreviewCard } from './preview-card'
 import { createIcon, getMainButtonIcon } from '../utils/icons'
@@ -16,6 +17,7 @@ export interface ExportButtonConfig {
   cachedDefaultOptions: ExportOptions
   getConversation: () => Promise<{ conversation: ChatConversation | null; error?: string }>
   sendExportRequest: (conversation: ChatConversation, options: ExportOptions) => Promise<any>
+  floatingButtonPosition: FloatingButtonPosition
 }
 
 /**
@@ -30,12 +32,12 @@ export class ExportButton {
   private isPanelOpen = false
   private currentScope: ExportOptions['scope'] = 'all'
   private scopeButtons: Record<'all' | 'selected', HTMLButtonElement>
+  private placementClass?: string
 
   constructor(config: ExportButtonConfig) {
     this.config = config
     this.currentScope = config.cachedDefaultOptions.scope ?? 'all'
     config.selectionManager.setScope(this.currentScope)
-
     // Create main container
     this.container = this.createContainer()
 
@@ -53,6 +55,9 @@ export class ExportButton {
 
     // Setup event listeners
     this.setupEventListeners()
+
+    // Apply initial placement configuration
+    this.setPlacement(config.floatingButtonPosition)
   }
 
   private createContainer(): HTMLElement {
@@ -360,6 +365,26 @@ export class ExportButton {
    */
   getElement(): HTMLElement {
     return this.container
+  }
+
+  setPlacement(position: FloatingButtonPosition) {
+    if (this.placementClass) {
+      this.container.classList.remove(this.placementClass)
+    }
+    this.container.classList.remove('chat2note-hidden')
+
+    if (position === 'hidden') {
+      this.container.classList.add('chat2note-hidden')
+      this.container.setAttribute('aria-hidden', 'true')
+      this.closePanel()
+      this.placementClass = undefined
+      return
+    }
+
+    const newClass = `chat2note-position-${position}`
+    this.placementClass = newClass
+    this.container.classList.add(newClass)
+    this.container.setAttribute('aria-hidden', 'false')
   }
 
   /**

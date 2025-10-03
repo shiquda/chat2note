@@ -5,21 +5,11 @@ import { CryptoUtils } from '../utils/crypto'
 import { markdownToBlocks } from '@tryfabric/martian'
 import { resolvePlatformLabel, UNKNOWN_PLATFORM_LABEL } from '../utils/platform'
 import t from '../i18n'
-
-/**
- * 转换LaTeX公式格式
- * 将 LaTeX 公式语法转换为更通用的格式
- * - \[...\] -> $$...$$ (块级公式)
- * - \(...\) -> $...$ (行内公式)
- */
-export function convertMathFormula(input: string): string {
-  if (!input) return input
-
-  let result = input
-  result = result.replaceAll('\\[', '$$$$').replaceAll('\\]', '$$$$')
-  result = result.replaceAll('\\(', '$$').replaceAll('\\)', '$$')
-  return result
-}
+import {
+  convertMathFormula,
+  generateConversationMarkdown,
+  type ConversationMarkdownTemplates,
+} from '../utils/markdown'
 
 // 自定义 Notion 客户端，使用浏览器 fetch API
 class NotionClient {
@@ -217,6 +207,7 @@ export class NotionService {
     options: {
       includeMetadata?: boolean
       format?: 'markdown' | 'plain'
+      templates?: ConversationMarkdownTemplates
     } = {}
   ): Promise<NotionExportResult> {
     if (!this.client || !this.config) {
@@ -230,7 +221,12 @@ export class NotionService {
       const pageProperties = this.preparePageProperties(conversation, includeMetadata)
 
       // 准备页面内容
-      const pageContent = this.preparePageContent(conversation, format)
+      const pageContent = this.preparePageContent(
+        conversation,
+        format,
+        includeMetadata,
+        options.templates
+      )
 
       // 创建Notion页面
       const page = await this.createPage(pageProperties, pageContent)
@@ -314,40 +310,28 @@ export class NotionService {
    */
   private preparePageContent(
     conversation: ChatConversation,
-    format: 'markdown' | 'plain'
+    format: 'markdown' | 'plain',
+    includeMetadata: boolean,
+    templates?: ConversationMarkdownTemplates
   ): Array<any> {
     if (format === 'markdown') {
       // 使用martian库处理完整的markdown内容
-      return this.prepareMarkdownContent(conversation)
+      return this.prepareMarkdownContent(conversation, includeMetadata, templates)
     } else {
       // 纯文本格式保持原有逻辑
-      return this.preparePlainContent(conversation)
+      return this.preparePlainContent(conversation, includeMetadata)
     }
   }
 
   /**
    * 准备Markdown格式的内容（使用martian库）
    */
-  private prepareMarkdownContent(conversation: ChatConversation): Array<any> {
-    // 构建完整的markdown文档
-    let markdownContent = `# ${conversation.title}\n\n`
-    const platformLabel = resolvePlatformLabel(conversation)
-
-    // 添加元数据
-    markdownContent += `## Conversation Details\n\n`
-    markdownContent += `**Source:** [${conversation.url}](${conversation.url})\n\n`
-    markdownContent += `**Platform:** ${platformLabel}\n\n`
-    markdownContent += `**Exported at:** ${new Date(conversation.extractedAt).toLocaleString()}\n\n`
-    markdownContent += `---\n\n`
-
-    // 添加对话内容
-    conversation.messages.forEach(message => {
-      const role = message.role === 'user' ? 'User' : 'Assistant'
-      markdownContent += `## ${role}\n\n`
-      // 转换LaTeX公式格式
-      const processedContent = convertMathFormula(message.content)
-      markdownContent += `${processedContent}\n\n`
-    })
+  private prepareMarkdownContent(
+    conversation: ChatConversation,
+    includeMetadata: boolean,
+    templates?: ConversationMarkdownTemplates
+  ): Array<any> {
+    const markdownContent = generateConversationMarkdown(conversation, includeMetadata, templates)
 
     // 使用martian库将完整的markdown转换为Notion blocks
     return this.parseMarkdownToBlocks(markdownContent)
@@ -356,7 +340,10 @@ export class NotionService {
   /**
    * 准备纯文本格式的内容
    */
-  private preparePlainContent(conversation: ChatConversation): Array<any> {
+  private preparePlainContent(
+    conversation: ChatConversation,
+    includeMetadata: boolean
+  ): Array<any> {
     const content: Array<any> = []
     const platformLabel = resolvePlatformLabel(conversation)
 
@@ -369,54 +356,59 @@ export class NotionService {
       },
     })
 
-    // 添加元数据
-    content.push({
-      object: 'block',
-      type: 'heading_2',
-      heading_2: {
-        rich_text: [{ type: 'text', text: { content: 'Conversation Details' } }],
-      },
-    })
+    if (includeMetadata) {
+      // 添加元数据
+      content.push({
+        object: 'block',
+        type: 'heading_2',
+        heading_2: {
+          rich_text: [{ type: 'text', text: { content: 'Conversation Details' } }],
+        },
+      })
 
-    content.push({
-      object: 'block',
-      type: 'paragraph',
-      paragraph: {
-        rich_text: [
-          { type: 'text', text: { content: 'Source: ' } },
-          { type: 'text', text: { content: conversation.url, link: { url: conversation.url } } },
-        ],
-      },
-    })
+      content.push({
+        object: 'block',
+        type: 'paragraph',
+        paragraph: {
+          rich_text: [
+            { type: 'text', text: { content: 'Source: ' } },
+            { type: 'text', text: { content: conversation.url, link: { url: conversation.url } } },
+          ],
+        },
+      })
 
-    content.push({
-      object: 'block',
-      type: 'paragraph',
-      paragraph: {
-        rich_text: [
-          { type: 'text', text: { content: 'Platform: ' } },
-          { type: 'text', text: { content: platformLabel } },
-        ],
-      },
-    })
+      content.push({
+        object: 'block',
+        type: 'paragraph',
+        paragraph: {
+          rich_text: [
+            { type: 'text', text: { content: 'Platform: ' } },
+            { type: 'text', text: { content: platformLabel } },
+          ],
+        },
+      })
 
-    content.push({
-      object: 'block',
-      type: 'paragraph',
-      paragraph: {
-        rich_text: [
-          { type: 'text', text: { content: 'Exported at: ' } },
-          { type: 'text', text: { content: new Date(conversation.extractedAt).toLocaleString() } },
-        ],
-      },
-    })
+      content.push({
+        object: 'block',
+        type: 'paragraph',
+        paragraph: {
+          rich_text: [
+            { type: 'text', text: { content: 'Exported at: ' } },
+            {
+              type: 'text',
+              text: { content: new Date(conversation.extractedAt).toLocaleString() },
+            },
+          ],
+        },
+      })
 
-    // 添加分隔线
-    content.push({
-      object: 'block',
-      type: 'divider',
-      divider: {},
-    })
+      // 添加分隔线
+      content.push({
+        object: 'block',
+        type: 'divider',
+        divider: {},
+      })
+    }
 
     // 添加对话内容
     conversation.messages.forEach(message => {

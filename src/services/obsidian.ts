@@ -2,7 +2,7 @@ import { ChatConversation } from '../types/chat'
 import { ObsidianConfig } from '../types/config'
 import { ExportOptions, ObsidianExportResult } from '../types/export'
 import { configStorage } from '../config/storage'
-import { generateConversationMarkdown } from '../utils/markdown'
+import { generateConversationMarkdown, type ConversationMarkdownTemplates } from '../utils/markdown'
 import { resolvePlatformLabel } from '../utils/platform'
 import t from '../i18n'
 
@@ -46,7 +46,9 @@ export class ObsidianService {
 
   async exportConversation(
     conversation: ChatConversation,
-    options: Pick<ExportOptions, 'includeMetadata' | 'format'> = {
+    options: Pick<ExportOptions, 'includeMetadata' | 'format'> & {
+      templates?: ConversationMarkdownTemplates
+    } = {
       includeMetadata: true,
       format: 'markdown',
     }
@@ -73,7 +75,11 @@ export class ObsidianService {
     ]
     const frontmatter = `---\n${frontmatterLines.join('\n')}\n---\n\n`
 
-    const markdownBody = generateConversationMarkdown(conversation, options.includeMetadata ?? true)
+    const markdownBody = generateConversationMarkdown(
+      conversation,
+      options.includeMetadata ?? true,
+      options.templates
+    )
     const fullContent = `${frontmatter}${markdownBody}`
 
     // Remove potentially problematic characters
