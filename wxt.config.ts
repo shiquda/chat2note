@@ -77,6 +77,16 @@ export default defineConfig({
     // Chrome 数据持久化配置 - 恢复但避免 Chrome DevTools Protocol 问题
     chromiumProfile: resolve('.wxt/chrome-data'),
     keepProfileChanges: true,
+    // Chrome 启动参数 - 绕过 Cloudflare 和 Google OAuth 检测
+    chromiumArgs: [
+      '--disable-blink-features=AutomationControlled', // 隐藏自动化标志
+      '--disable-features=PrivacySandboxSettings4',
+      '--no-first-run',
+      '--disable-infobars',
+      '--excludeSwitches=enable-automation', // 移除自动化标识
+      '--disable-dev-shm-usage', // 避免共享内存问题
+      '--disable-gpu', // 禁用GPU加速
+    ],
     // Firefox 数据持久化配置 (如果需要独立的开发环境配置文件)
     // firefoxProfile: resolve(".wxt/firefox-profile"),
   },
