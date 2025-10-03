@@ -136,6 +136,42 @@ body {
 
 select.form-control {
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 3rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%),
+    linear-gradient(var(--control-border), var(--control-border));
+  background-position:
+    calc(100% - 1.5rem) center,
+    calc(100% - 1rem) center,
+    calc(100% - 2.5rem) center;
+  background-size:
+    8px 8px,
+    8px 8px,
+    1px 55%;
+  background-repeat: no-repeat;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+select.form-control:hover {
+  background-color: var(--bg-subtle);
+}
+
+select.form-control:focus {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--control-focus) 50%),
+    linear-gradient(135deg, var(--control-focus) 50%, transparent 50%),
+    linear-gradient(var(--control-focus), var(--control-focus));
+}
+
+select.form-control::-ms-expand {
+  display: none;
 }
 
 .checkbox-group {
