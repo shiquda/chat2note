@@ -1263,5 +1263,13 @@
   "export_visible_targets_description": {
     "message": "选择在浮动导出按钮中显示的导出目标",
     "description": "Description for visible targets setting"
+  },
+  "obsidian_include_yaml_frontmatter_label": {
+    "message": "包含 YAML 前置元数据",
+    "description": "Label for YAML frontmatter toggle"
+  },
+  "obsidian_include_yaml_frontmatter_description": {
+    "message": "在笔记顶部添加包含元数据（标题、来源、平台、导出日期）的 YAML 前置内容。",
+    "description": "Description for YAML frontmatter toggle"
   }
 }

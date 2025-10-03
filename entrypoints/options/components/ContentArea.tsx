@@ -303,6 +303,23 @@ export default function ContentArea({
               </div>
               <p className="description">{t('obsidian_enforce_markdown_description')}</p>
 
+              <div className="form-group checkbox-group">
+                <input
+                  type="checkbox"
+                  id="obsidian-include-yaml-frontmatter"
+                  checked={config.obsidian.includeYamlFrontmatter}
+                  onChange={e =>
+                    onConfigUpdate({
+                      obsidian: { ...config.obsidian, includeYamlFrontmatter: e.target.checked },
+                    })
+                  }
+                />
+                <label htmlFor="obsidian-include-yaml-frontmatter">
+                  {t('obsidian_include_yaml_frontmatter_label')}
+                </label>
+              </div>
+              <p className="description">{t('obsidian_include_yaml_frontmatter_description')}</p>
+
               <div className="hint">
                 <p>{t('obsidian_target_hint')}</p>
                 <p>{obsidianPathPreview}</p>

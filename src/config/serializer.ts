@@ -127,6 +127,10 @@ export function migrateConfig(
     obsidianSource.strictMarkdown ?? stored.obsidianStrictMarkdown,
     DEFAULT_CONFIG.obsidian.strictMarkdown
   )
+  const obsidianIncludeYamlFrontmatter = normalizeBoolean(
+    obsidianSource.includeYamlFrontmatter ?? stored.obsidianIncludeYamlFrontmatter,
+    DEFAULT_CONFIG.obsidian.includeYamlFrontmatter
+  )
 
   const siyuanApiUrl = normalizeString(siyuanSource.apiUrl ?? stored.siyuanApiUrl ?? stored.apiUrl)
   const siyuanApiToken = normalizeString(
@@ -199,6 +203,7 @@ export function migrateConfig(
         ? obsidianOpenModeCandidate
         : DEFAULT_CONFIG.obsidian.openMode,
       strictMarkdown: obsidianStrictMarkdown,
+      includeYamlFrontmatter: obsidianIncludeYamlFrontmatter,
     },
     siyuan: {
       enabled: siyuanEnabled,

@@ -3,7 +3,6 @@ import { SiyuanConfig } from '../types/config'
 import { ExportOptions, SiyuanExportResult } from '../types/export'
 import { configStorage } from '../config/storage'
 import { generateConversationMarkdown } from '../utils/markdown'
-import { resolvePlatformLabel } from '../utils/platform'
 import t from '../i18n'
 
 const FALLBACK_NOTE_TITLE = 'Chat2Note Export'
@@ -139,16 +138,7 @@ export class SiyuanService {
     const fileName = `${safeTitle || FALLBACK_NOTE_TITLE}.md`
     const path = `/${folderPath}/${fileName}`.replace(/\/{2,}/g, '/')
 
-    const platformLabel = resolvePlatformLabel(conversation)
-    const frontmatterLines = [
-      `title: "${this.escapeYaml(conversation.title || FALLBACK_NOTE_TITLE)}"`,
-      `source: "${this.escapeYaml(conversation.url)}"`,
-      `platform: "${this.escapeYaml(platformLabel)}"`,
-      `exported_at: ${new Date().toISOString()}`,
-    ]
-    const frontmatter = `---\n${frontmatterLines.join('\n')}\n---\n\n`
-    const markdownBody = generateConversationMarkdown(conversation, options.includeMetadata ?? true)
-    const fullContent = `${frontmatter}${markdownBody}`
+    const fullContent = generateConversationMarkdown(conversation, options.includeMetadata ?? true)
 
     const sanitizedContent = fullContent
       .replace(/[\u2018\u2019]/g, "'")
@@ -291,9 +281,5 @@ export class SiyuanService {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 80)
-  }
-
-  private escapeYaml(value: string): string {
-    return value.replace(/"/g, '\\"')
   }
 }

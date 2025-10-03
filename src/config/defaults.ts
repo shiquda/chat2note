@@ -17,6 +17,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     folderPath: '',
     openMode: 'note',
     strictMarkdown: true,
+    includeYamlFrontmatter: false,
   },
   siyuan: {
     enabled: false,

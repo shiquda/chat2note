@@ -66,27 +66,24 @@ export class ObsidianService {
     const fileName = `${safeTitle || FALLBACK_NOTE_TITLE}.md`
     const notePath = folderPath ? `${folderPath}/${fileName}` : fileName
 
-    const platformLabel = resolvePlatformLabel(conversation)
-    const frontmatterLines = [
-      `title: "${escapeYaml(conversation.title || FALLBACK_NOTE_TITLE)}"`,
-      `source: "${escapeYaml(conversation.url)}"`,
-      `platform: "${escapeYaml(platformLabel)}"`,
-      `exported_at: ${new Date().toISOString()}`,
-    ]
-    const frontmatter = `---\n${frontmatterLines.join('\n')}\n---\n\n`
-
     const markdownBody = generateConversationMarkdown(
       conversation,
       options.includeMetadata ?? true,
       options.templates
     )
-    const fullContent = `${frontmatter}${markdownBody}`
 
-    // Remove potentially problematic characters
-    const sanitizedContent = fullContent
-      .replace(/[\u2018\u2019]/g, "'") // Smart quotes to regular quotes
-      .replace(/[\u201C\u201D]/g, '"') // Smart double quotes
-      .replace(/[\u2013\u2014]/g, '-') // Em/en dashes to hyphens
+    let fullContent = markdownBody
+    if (this.config.includeYamlFrontmatter) {
+      const platformLabel = resolvePlatformLabel(conversation)
+      const frontmatterLines = [
+        `title: "${escapeYaml(conversation.title || FALLBACK_NOTE_TITLE)}"`,
+        `source: "${escapeYaml(conversation.url)}"`,
+        `platform: "${escapeYaml(platformLabel)}"`,
+        `exported_at: ${new Date().toISOString()}`,
+      ]
+      const frontmatter = `---\n${frontmatterLines.join('\n')}\n---\n\n`
+      fullContent = `${frontmatter}${markdownBody}`
+    }
 
     // Use clipboard approach like Cherry Studio to avoid URI length limits
     // Obsidian will read content from clipboard when &clipboard parameter is present
@@ -139,7 +136,7 @@ export class ObsidianService {
         notePath,
         vault: this.config.vaultName,
         requiresContentScript: true,
-        clipboardContent: sanitizedContent, // Content to be copied to clipboard
+        clipboardContent: fullContent, // Content to be copied to clipboard
       },
     }
   }

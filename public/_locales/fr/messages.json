@@ -1263,5 +1263,13 @@
   "export_visible_targets_description": {
     "message": "Choisissez quelles destinations d'exportation apparaissent dans le bouton d'exportation flottant",
     "description": "Description for visible targets setting"
+  },
+  "obsidian_include_yaml_frontmatter_label": {
+    "message": "Inclure le frontmatter YAML",
+    "description": "Label for YAML frontmatter toggle"
+  },
+  "obsidian_include_yaml_frontmatter_description": {
+    "message": "Ajouter un frontmatter YAML avec des métadonnées (titre, source, plateforme, date d'export) en haut de la note.",
+    "description": "Description for YAML frontmatter toggle"
   }
 }

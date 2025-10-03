@@ -271,6 +271,14 @@
     "message": "Obsidian only supports Markdown content. Keep this enabled to enforce Markdown automatically.",
     "description": "Description for strict Markdown toggle"
   },
+  "obsidian_include_yaml_frontmatter_label": {
+    "message": "Include YAML frontmatter",
+    "description": "Label for YAML frontmatter toggle"
+  },
+  "obsidian_include_yaml_frontmatter_description": {
+    "message": "Add YAML frontmatter with metadata (title, source, platform, export date) at the top of the note.",
+    "description": "Description for YAML frontmatter toggle"
+  },
   "obsidian_note_path_hint": {
     "message": "Notes will be saved as $path$ inside \"$vault$\".",
     "description": "Hint showing the resulting Obsidian path",

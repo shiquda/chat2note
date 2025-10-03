@@ -32,7 +32,10 @@ export class ExportService {
         ...(config?.export ?? {}),
       }
       const normalizedOptions: ExportOptions = {
-        ...options,
+        includeMetadata: options.includeMetadata ?? exportConfig.includeMetadata,
+        format: options.format ?? exportConfig.defaultFormat,
+        target: options.target ?? exportConfig.defaultTarget,
+        scope: options.scope ?? exportConfig.defaultScope,
       }
 
       if (normalizedOptions.target === 'obsidian') {
@@ -215,7 +218,7 @@ export class ExportService {
     }
 
     return service.exportConversation(conversation, {
-      includeMetadata: options.includeMetadata ?? true,
+      includeMetadata: options.includeMetadata,
       format: 'markdown',
     })
   }

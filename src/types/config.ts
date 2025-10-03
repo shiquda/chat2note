@@ -12,6 +12,7 @@ export interface ObsidianConfig {
   folderPath: string
   openMode: 'none' | 'note' | 'vault'
   strictMarkdown: boolean
+  includeYamlFrontmatter: boolean
 }
 
 export interface SiyuanConfig {
