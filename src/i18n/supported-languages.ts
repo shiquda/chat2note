@@ -1,4 +1,4 @@
-export const SELECTABLE_LANGUAGES = ['en', 'zh_CN', 'fr', 'de'] as const
+export const SELECTABLE_LANGUAGES = ['en', 'zh_CN', 'fr', 'de', 'es', 'pt', 'ja', 'ko'] as const
 
 export const LANGUAGE_PREFERENCE_VALUES = ['auto', ...SELECTABLE_LANGUAGES] as const
 
@@ -8,6 +8,8 @@ export type LanguagePreference = (typeof LANGUAGE_PREFERENCE_VALUES)[number]
 
 const LANGUAGE_NATIVE_NAME_OVERRIDES: Partial<Record<SelectableLanguage, string>> = {
   zh_CN: '简体中文',
+  ja: '日本語',
+  ko: '한국어',
 }
 
 const displayNameCache = new Map<SelectableLanguage, string>()

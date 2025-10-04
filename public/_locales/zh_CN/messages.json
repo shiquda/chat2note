@@ -1367,5 +1367,37 @@
   "siyuan_set_block_attributes_description": {
     "message": "将对话元数据设置为块属性（custom-source-url、custom-platform、custom-exported-at 等），便于组织和搜索。",
     "description": "Description for block attributes toggle in SiYuan settings"
+  },
+  "language_pt": {
+    "message": "葡萄牙语",
+    "description": "Portuguese language option"
+  },
+  "language_ja": {
+    "message": "日语",
+    "description": "Japanese language option"
+  },
+  "language_pt_desc": {
+    "message": "以葡萄牙语显示界面",
+    "description": "Portuguese language description"
+  },
+  "language_es": {
+    "message": "西班牙语",
+    "description": "Spanish language option"
+  },
+  "language_ja_desc": {
+    "message": "以日语显示界面",
+    "description": "Japanese language description"
+  },
+  "language_ko": {
+    "message": "韩语",
+    "description": "Korean language option"
+  },
+  "language_es_desc": {
+    "message": "以西班牙语显示界面",
+    "description": "Spanish language description"
+  },
+  "language_ko_desc": {
+    "message": "以韩语显示界面",
+    "description": "Korean language description"
   }
 }

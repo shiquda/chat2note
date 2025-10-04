@@ -1367,5 +1367,37 @@
   "siyuan_set_block_attributes_description": {
     "message": "Définir les métadonnées de la conversation comme attributs de bloc (custom-source-url, custom-platform, custom-exported-at, etc.) pour une meilleure organisation et recherche.",
     "description": "Description for block attributes toggle in SiYuan settings"
+  },
+  "language_es": {
+    "message": "Espagnol",
+    "description": "Spanish language option"
+  },
+  "language_ja": {
+    "message": "Japonais",
+    "description": "Japanese language option"
+  },
+  "language_es_desc": {
+    "message": "Afficher l'interface en espagnol",
+    "description": "Spanish language description"
+  },
+  "language_pt": {
+    "message": "Portugais",
+    "description": "Portuguese language option"
+  },
+  "language_ja_desc": {
+    "message": "Afficher l'interface en japonais",
+    "description": "Japanese language description"
+  },
+  "language_ko_desc": {
+    "message": "Afficher l'interface en coréen",
+    "description": "Korean language description"
+  },
+  "language_ko": {
+    "message": "Coréen",
+    "description": "Korean language option"
+  },
+  "language_pt_desc": {
+    "message": "Afficher l'interface en portugais",
+    "description": "Portuguese language description"
   }
 }

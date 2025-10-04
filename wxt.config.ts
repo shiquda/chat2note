@@ -43,6 +43,10 @@ export default defineConfig({
           '_locales/zh_CN/messages.json',
           '_locales/fr/messages.json',
           '_locales/de/messages.json',
+          '_locales/es/messages.json',
+          '_locales/pt/messages.json',
+          '_locales/ja/messages.json',
+          '_locales/ko/messages.json',
         ],
         matches: [
           '*://chat.openai.com/*',
@@ -66,7 +70,7 @@ export default defineConfig({
     },
     applications: {
       gecko: {
-        id: 'chat2note@shiquda.link',
+        id: 'hello@chat2note.com',
         strict_min_version: '128.0',
       },
     },

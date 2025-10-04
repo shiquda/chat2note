@@ -417,6 +417,38 @@
     "message": "Display interface in German",
     "description": "German language description"
   },
+  "language_es": {
+    "message": "Español",
+    "description": "Spanish language option"
+  },
+  "language_es_desc": {
+    "message": "Display interface in Spanish",
+    "description": "Spanish language description"
+  },
+  "language_pt": {
+    "message": "Português",
+    "description": "Portuguese language option"
+  },
+  "language_pt_desc": {
+    "message": "Display interface in Portuguese",
+    "description": "Portuguese language description"
+  },
+  "language_ja": {
+    "message": "日本語",
+    "description": "Japanese language option"
+  },
+  "language_ja_desc": {
+    "message": "Display interface in Japanese",
+    "description": "Japanese language description"
+  },
+  "language_ko": {
+    "message": "한국어",
+    "description": "Korean language option"
+  },
+  "language_ko_desc": {
+    "message": "Display interface in Korean",
+    "description": "Korean language description"
+  },
   "theme_system": {
     "message": "System",
     "description": "System theme option"

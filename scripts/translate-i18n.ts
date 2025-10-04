@@ -35,6 +35,22 @@ const LANGUAGES = {
     name: 'German',
     nativeName: 'Deutsch',
   },
+  es: {
+    name: 'Spanish',
+    nativeName: 'Español',
+  },
+  pt: {
+    name: 'Portuguese',
+    nativeName: 'Português',
+  },
+  ja: {
+    name: 'Japanese',
+    nativeName: '日本語',
+  },
+  ko: {
+    name: 'Korean',
+    nativeName: '한국어',
+  },
   // Add more languages here
 }
 
