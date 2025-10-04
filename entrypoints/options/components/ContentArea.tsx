@@ -688,17 +688,40 @@ export default function ContentArea({
               <div className="form-group checkbox-group">
                 <input
                   type="checkbox"
-                  id="siyuan-open-after-create"
-                  checked={config.siyuan.openAfterCreate}
+                  id="siyuan-set-block-attributes"
+                  checked={config.siyuan.setBlockAttributes}
                   onChange={e =>
                     onConfigUpdate({
-                      siyuan: { ...config.siyuan, openAfterCreate: e.target.checked },
+                      siyuan: { ...config.siyuan, setBlockAttributes: e.target.checked },
                     })
                   }
                 />
-                <label htmlFor="siyuan-open-after-create">{t('siyuan_open_after_create')}</label>
+                <label htmlFor="siyuan-set-block-attributes">
+                  {t('siyuan_set_block_attributes_label')}
+                </label>
               </div>
-              <p className="description">{t('siyuan_open_after_create_description')}</p>
+              <p className="description">{t('siyuan_set_block_attributes_description')}</p>
+
+              <div className="form-group checkbox-group">
+                <input
+                  type="checkbox"
+                  id="siyuan-include-yaml-frontmatter"
+                  checked={config.siyuan.includeYamlFrontmatter}
+                  onChange={e =>
+                    onConfigUpdate({
+                      siyuan: { ...config.siyuan, includeYamlFrontmatter: e.target.checked },
+                    })
+                  }
+                />
+                <label htmlFor="siyuan-include-yaml-frontmatter">
+                  {t('siyuan_include_yaml_frontmatter_label')}
+                </label>
+              </div>
+              <p className="description">{t('siyuan_include_yaml_frontmatter_description')}</p>
+              <div className="info-callout">
+                <IconInfoCircle className="icon" />
+                <p>{t('siyuan_yaml_frontmatter_note')}</p>
+              </div>
 
               <div className="form-group">
                 <button

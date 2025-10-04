@@ -13,32 +13,43 @@ interface SiyuanApiResponse<T = unknown> {
   data?: T
 }
 
-interface CreateDocResponse {
-  id?: string
-  path?: string
-}
+type CreateDocResponse = string // 思源笔记直接返回文档ID字符串
 
 export class SiyuanService {
   private constructor(private readonly config: SiyuanConfig) {}
 
   static async createFromStorage(): Promise<SiyuanService | null> {
     const appConfig = await configStorage.getConfig()
+    console.log('[SiYuan] Raw config from storage:', appConfig?.siyuan)
+
     if (!appConfig?.siyuan || !appConfig.siyuan.enabled) {
+      console.log('[SiYuan] SiYuan not enabled')
       return null
     }
 
     const { apiUrl, apiToken, notebookId } = appConfig.siyuan
+    console.log('[SiYuan] Config check:', {
+      hasApiUrl: !!apiUrl?.trim(),
+      hasApiToken: !!apiToken?.trim(),
+      hasNotebookId: !!notebookId?.trim(),
+      setBlockAttributes: appConfig.siyuan.setBlockAttributes,
+    })
+
     if (!apiUrl?.trim() || !apiToken?.trim() || !notebookId?.trim()) {
+      console.log('[SiYuan] Missing required fields')
       return null
     }
 
-    return new SiyuanService({
+    const service = new SiyuanService({
       ...appConfig.siyuan,
       apiUrl: apiUrl.trim(),
       apiToken: apiToken.trim(),
       notebookId: notebookId.trim(),
       folderPath: appConfig.siyuan.folderPath?.trim() ?? '',
     })
+
+    console.log('[SiYuan] Service created successfully')
+    return service
   }
 
   static create(config: SiyuanConfig): SiyuanService {
@@ -116,7 +127,8 @@ export class SiyuanService {
 
   async exportConversation(
     conversation: ChatConversation,
-    options: Pick<ExportOptions, 'includeMetadata' | 'format'>
+    options: Pick<ExportOptions, 'includeMetadata' | 'format'>,
+    templates: { markdownTemplate?: string; messageTemplate?: string } = {}
   ): Promise<SiyuanExportResult> {
     if (options.format && options.format !== 'markdown') {
       return {
@@ -138,7 +150,12 @@ export class SiyuanService {
     const fileName = safeTitle || FALLBACK_NOTE_TITLE
     const path = `/${folderPath}/${fileName}`.replace(/\/{2,}/g, '/')
 
-    const fullContent = generateConversationMarkdown(conversation, options.includeMetadata ?? true)
+    const fullContent = generateConversationMarkdown(
+      conversation,
+      options.includeMetadata ?? true,
+      templates,
+      this.config.includeYamlFrontmatter
+    )
 
     const sanitizedContent = fullContent
       .replace(/[\u2018\u2019]/g, "'")
@@ -171,6 +188,7 @@ export class SiyuanService {
       }
 
       const createResponseParsed = JSON.parse(responseText) as SiyuanApiResponse<CreateDocResponse>
+      console.log('[SiYuan] createDocWithMd response:', createResponseParsed)
 
       if (createResponseParsed.code !== 0) {
         const errorMessage = createResponseParsed.msg || 'Failed to create document in SiYuan'
@@ -182,33 +200,41 @@ export class SiyuanService {
         }
       }
 
-      const docId = createResponseParsed.data?.id
+      // 思源笔记的 data 字段直接就是文档ID字符串
+      const docId = createResponseParsed.data
+      console.log('[SiYuan] Extracted docId:', docId)
+      console.log('[SiYuan] Document created, checking block attributes:', {
+        docId,
+        setBlockAttributes: this.config.setBlockAttributes,
+        conversationHasData: !!conversation,
+      })
 
-      if (this.config.openAfterCreate) {
+      // 设置块属性（元数据）
+      if (docId && this.config.setBlockAttributes) {
+        console.log('[SiYuan] Starting block attributes setting process')
         try {
-          await this.request('/api/filetree/openDoc', {
-            notebook: this.config.notebookId,
-            path: path,
-          })
-        } catch (error) {
-          console.warn('[SiYuan] Failed to open document after creation:', error)
+          await this.setBlockAttributes(docId, conversation)
+          console.log('[SiYuan] Block attributes setting completed')
+        } catch (attrError) {
+          console.warn('[SiYuan] Failed to set block attributes:', attrError)
+          // 不影响主要导出功能，只记录警告
         }
+      } else {
+        console.log('[SiYuan] Skipping block attributes:', {
+          hasDocId: !!docId,
+          setBlockAttributes: this.config.setBlockAttributes,
+        })
       }
-
-      const uri = docId ? `siyuan://blocks/${docId}` : undefined
 
       return {
         success: true,
         message: t('notification_export_siyuan_success', [path]),
         notebookId: this.config.notebookId,
         notePath: path,
-        uri,
         data: {
           notebookId: this.config.notebookId,
           notePath: path,
-          uri,
           docId,
-          openAfterCreate: this.config.openAfterCreate,
         },
       }
     } catch (error) {
@@ -231,9 +257,9 @@ export class SiyuanService {
       'Content-Type': 'application/json',
     }
 
-    // SiYuan API uses token-based authentication
+    // SiYuan API uses token-based authentication (consistent with createDocWithMd)
     if (this.config.apiToken) {
-      headers['Authorization'] = `token ${this.config.apiToken}`
+      headers['Authorization'] = `Token ${this.config.apiToken}`
     }
 
     const response = await fetch(url, {
@@ -281,5 +307,101 @@ export class SiyuanService {
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 80)
+  }
+
+  /**
+   * 设置块属性（元数据）
+   */
+  private async setBlockAttributes(docId: string, conversation: ChatConversation): Promise<void> {
+    console.log('[SiYuan] setBlockAttributes called with:', {
+      docId,
+      hasApiUrl: !!this.config.apiUrl,
+      hasApiToken: !!this.config.apiToken,
+      apiUrl: this.config.apiUrl,
+    })
+
+    if (!this.config.apiUrl || !this.config.apiToken) {
+      console.warn('[SiYuan] Missing API URL or token, skipping block attributes')
+      return
+    }
+
+    const attrs: Record<string, string> = {}
+
+    // 设置源URL
+    if (conversation.url) {
+      attrs['custom-source-url'] = conversation.url
+    }
+
+    // 设置平台
+    if (conversation.platform) {
+      attrs['custom-platform'] = conversation.platform
+    }
+
+    // 设置导出时间
+    attrs['custom-exported-at'] = new Date(conversation.extractedAt).toISOString()
+
+    // 设置消息数量
+    attrs['custom-message-count'] = conversation.messages.length.toString()
+
+    // 如果有标题，设置标题
+    if (conversation.title) {
+      attrs['custom-title'] = conversation.title
+    }
+
+    console.log('[SiYuan] Prepared attributes:', {
+      attrCount: Object.keys(attrs).length,
+      attrs: attrs,
+    })
+
+    // 使用思源API设置块属性
+    const setAttrsUrl = `${this.config.apiUrl}/api/attr/setBlockAttrs`
+
+    console.log('[SiYuan] Making API call to:', setAttrsUrl)
+    console.log('[SiYuan] Request payload:', {
+      id: docId,
+      attrs: attrs,
+    })
+
+    try {
+      const response = await fetch(setAttrsUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Token ${this.config.apiToken}`,
+        },
+        body: JSON.stringify({
+          id: docId,
+          attrs: attrs,
+        }),
+      })
+
+      console.log('[SiYuan] API response status:', response.status)
+      console.log('[SiYuan] API response headers:', Object.fromEntries(response.headers.entries()))
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('[SiYuan] API error response:', errorText)
+        throw new Error(
+          `Set block attributes API failed with status ${response.status}: ${errorText}`
+        )
+      }
+
+      const responseText = await response.text()
+      console.log('[SiYuan] API response body:', responseText)
+
+      if (responseText.trim()) {
+        const result = JSON.parse(responseText) as SiyuanApiResponse
+        console.log('[SiYuan] Parsed API response:', result)
+
+        if (result.code !== 0) {
+          console.warn('[SiYuan] Set block attributes warning:', result.msg)
+        } else {
+          console.log('[SiYuan] ✓ Successfully set block attributes')
+        }
+      }
+    } catch (error) {
+      console.error('[SiYuan] Failed to set block attributes:', error)
+      throw error
+    }
   }
 }

@@ -36,7 +36,8 @@ export interface SiyuanConfig {
   apiToken: string
   notebookId: string
   folderPath: string
-  openAfterCreate: boolean
+  includeYamlFrontmatter: boolean
+  setBlockAttributes: boolean
 }
 
 // Base interface for notebook software configurations

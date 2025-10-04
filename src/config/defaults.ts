@@ -50,7 +50,8 @@ export const DEFAULT_CONFIG: AppConfig = {
     apiToken: '',
     notebookId: '',
     folderPath: '',
-    openAfterCreate: false,
+    includeYamlFrontmatter: false,
+    setBlockAttributes: true,
   },
   export: {
     defaultFormat: 'markdown',

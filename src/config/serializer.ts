@@ -185,13 +185,13 @@ export function migrateConfig(
   const siyuanFolderPath = normalizeString(
     siyuanSource.folderPath ?? stored.siyuanFolderPath ?? stored.folderPath
   )
-  const siyuanOpenAfterCreate = normalizeBoolean(
-    siyuanSource.openAfterCreate ?? stored.siyuanOpenAfterCreate,
-    DEFAULT_CONFIG.siyuan.openAfterCreate
-  )
   const siyuanEnabled = normalizeBoolean(
     siyuanSource.enabled ?? stored.siyuanEnabled,
     DEFAULT_CONFIG.siyuan.enabled
+  )
+  const siyuanSetBlockAttributes = normalizeBoolean(
+    siyuanSource.setBlockAttributes ?? stored.siyuanSetBlockAttributes,
+    DEFAULT_CONFIG.siyuan.setBlockAttributes
   )
 
   const migratedConfig: AppConfig = {
@@ -256,7 +256,8 @@ export function migrateConfig(
       apiToken: siyuanApiToken,
       notebookId: siyuanNotebookId,
       folderPath: siyuanFolderPath,
-      openAfterCreate: siyuanOpenAfterCreate,
+      includeYamlFrontmatter: false, // 默认值为false，与Obsidian保持一致
+      setBlockAttributes: siyuanSetBlockAttributes,
     },
     appearance: {
       theme: allowedThemes.includes(themeCandidate as AppConfig['appearance']['theme'])

@@ -1359,5 +1359,17 @@
   "format_txt": {
     "message": "Texte brut",
     "description": "Plain text format (alias for format_plain_text)"
+  },
+  "siyuan_include_yaml_frontmatter_label": {
+    "message": "Inclure le frontmatter YAML",
+    "description": "Label for YAML frontmatter toggle in SiYuan settings"
+  },
+  "siyuan_include_yaml_frontmatter_description": {
+    "message": "Ajouter un frontmatter YAML avec les métadonnées (titre, source, plateforme, date d'export) en haut de la note.",
+    "description": "Description for YAML frontmatter toggle in SiYuan settings"
+  },
+  "siyuan_yaml_frontmatter_note": {
+    "message": "Note : SiYuan a la prise en charge du YAML frontmatter désactivée par défaut. Vous devez l'activer manuellement dans les paramètres de SiYuan (Paramètres → Export → Activer le front-matter Markdown) pour que les métadonnées soient correctement reconnues.",
+    "description": "Information note about SiYuan YAML frontmatter requirement"
   }
 }
