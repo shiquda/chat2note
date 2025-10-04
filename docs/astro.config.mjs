@@ -42,39 +42,26 @@ export default defineConfig({
           autogenerate: { directory: 'docs/getting-started' },
         },
         {
-          label: 'User Guide',
-          translations: {
-            'zh-CN': '用户指南',
-          },
-          autogenerate: { directory: 'docs/user-guide' },
-        },
-        {
           label: 'Integrations',
           translations: {
             'zh-CN': '集成',
           },
-          autogenerate: { directory: 'docs/integrations' },
-        },
-        {
-          label: 'Troubleshooting',
-          translations: {
-            'zh-CN': '故障排除',
-          },
-          autogenerate: { directory: 'docs/troubleshooting' },
-        },
-        {
-          label: 'Advanced',
-          translations: {
-            'zh-CN': '高级',
-          },
-          autogenerate: { directory: 'docs/advanced' },
-        },
-        {
-          label: 'Development',
-          translations: {
-            'zh-CN': '开发',
-          },
-          autogenerate: { directory: 'docs/development' },
+          items: [
+            {
+              label: 'AI Platforms',
+              translations: {
+                'zh-CN': 'AI平台',
+              },
+              autogenerate: { directory: 'docs/integrations/ai-platforms' },
+            },
+            {
+              label: 'Note-Taking Platforms',
+              translations: {
+                'zh-CN': '笔记平台',
+              },
+              autogenerate: { directory: 'docs/integrations/note-taking' },
+            },
+          ],
         },
       ],
       customCss: [

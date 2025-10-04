@@ -25,7 +25,7 @@ Chat2Note 从流行的AI聊天平台中提取对话，并将其导出为各种�
 
 目前支持：
 
-- ChatGPT (chat.openai.com)
+- ChatGPT (chatgpt.com)
 - Claude (claude.ai)
 - DeepSeek (chat.deepseek.com)
 - Gemini (gemini.google.com)

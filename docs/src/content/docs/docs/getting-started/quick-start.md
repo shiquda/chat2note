@@ -72,8 +72,6 @@ Click the **Export** button. Depending on your target:
 
 - **Configure Notion integration**: [Notion Setup Guide](/integrations/notion)
 - **Configure Obsidian integration**: [Obsidian Setup Guide](/integrations/obsidian)
-- **Learn about advanced features**: [User Guide](/user-guide/basic-usage)
-- **Troubleshooting**: [Common Issues](/troubleshooting/common-issues)
 
 ## Tips
 
@@ -81,7 +79,3 @@ Click the **Export** button. Depending on your target:
 - Set up **Notion** or **Obsidian** integration for seamless workflow
 - Use **message selection** to export only relevant parts of long conversations
 - The **clipboard** option is great for quick copy-paste operations
-
-## Need Help?
-
-If you encounter any issues, check out our [FAQ](/troubleshooting/faq) or [common issues guide](/troubleshooting/common-issues).

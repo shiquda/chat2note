@@ -25,7 +25,7 @@ All processing happens locally in your browser. No data is ever sent to external
 
 Currently supports:
 
-- ChatGPT (chat.openai.com)
+- ChatGPT (chatgpt.com)
 - Claude (claude.ai)
 - DeepSeek (chat.deepseek.com)
 - Gemini (gemini.google.com)
