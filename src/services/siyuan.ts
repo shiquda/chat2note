@@ -76,9 +76,16 @@ export class SiyuanService {
       console.log('[SiYuan] Testing openNotebook with ID:', this.config.notebookId)
 
       try {
+        const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+
+        // 添加Authorization头，思源笔记API可能需要它来正确识别请求
+        if (this.config.apiToken) {
+          headers['Authorization'] = `Token ${this.config.apiToken}`
+        }
+
         const response = await fetch(openNotebookUrl, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ notebook: this.config.notebookId }),
         })
 
