@@ -87,6 +87,16 @@ export function createMessageListener(exportHandler: ExportHandler) {
       return false // No response needed
     }
 
+    // Handle clear notifications from background script
+    if ((message as any).type === 'CLEAR_NOTIFICATIONS') {
+      // Clear all notifications by removing the notification board
+      const board = document.getElementById('chat2note-notification-board')
+      if (board) {
+        board.remove()
+      }
+      return false // No response needed
+    }
+
     return false
   }
 }

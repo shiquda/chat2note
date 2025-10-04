@@ -164,8 +164,12 @@ export default defineBackground(() => {
             }
           : undefined
 
-        // Send success notification to content script
+        // Clear existing notifications and show success notification
         try {
+          await chrome.tabs.sendMessage(tab.id, {
+            type: 'CLEAR_NOTIFICATIONS',
+          })
+
           await chrome.tabs.sendMessage(tab.id, {
             type: 'SHOW_NOTIFICATION',
             notificationType: 'success',
@@ -178,8 +182,12 @@ export default defineBackground(() => {
       } else {
         console.error('Keyboard shortcut export failed:', response?.result?.error)
 
-        // Send error notification to content script
+        // Clear existing notifications and send error notification
         try {
+          await chrome.tabs.sendMessage(tab.id, {
+            type: 'CLEAR_NOTIFICATIONS',
+          })
+
           await chrome.tabs.sendMessage(tab.id, {
             type: 'SHOW_NOTIFICATION',
             notificationType: 'error',
