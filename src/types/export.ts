@@ -14,6 +14,7 @@ export interface ExportResult {
   error?: string
   data?: any
   pageUrl?: string
+  handled?: boolean
 }
 
 export interface NotionExportResult extends ExportResult {

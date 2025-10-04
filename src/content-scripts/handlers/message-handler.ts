@@ -20,7 +20,10 @@ export function createMessageListener(exportHandler: ExportHandler) {
         const preparation = await exportHandler.prepareExportPayload(overrides)
         if (!preparation?.payload) {
           const errorMessage = preparation?.error ?? 'Export aborted'
-          sendResponse({ success: false, result: { success: false, error: errorMessage } })
+          sendResponse({
+            success: false,
+            result: { success: false, error: errorMessage, handled: preparation?.handled },
+          })
           return
         }
 
@@ -30,7 +33,10 @@ export function createMessageListener(exportHandler: ExportHandler) {
       } catch (err) {
         const messageText = err instanceof Error ? err.message : 'Unknown error'
         notificationBoard.error(t('notification_export_failed') + ': ' + messageText)
-        sendResponse({ success: false, error: messageText })
+        sendResponse({
+          success: false,
+          result: { success: false, error: messageText, handled: true },
+        })
       }
     }
 

@@ -7,17 +7,31 @@ import t from '../../i18n'
 /**
  * Export handler for managing conversation export flow
  */
+type ConversationResult = {
+  conversation: ChatConversation | null
+  error?: string
+  handled?: boolean
+}
+
+type PrepareExportPayloadResult =
+  | {
+      payload: { conversation: ChatConversation; options: ExportOptions }
+      error?: undefined
+      handled?: boolean
+    }
+  | { payload?: undefined; error: string; handled?: boolean }
+
 export class ExportHandler {
   private selectionManager: MessageSelectionManager
   private cachedDefaultOptions: ExportOptions
   private siteName: string
-  private getConversation: () => Promise<{ conversation: ChatConversation | null; error?: string }>
+  private getConversation: () => Promise<ConversationResult>
 
   constructor(
     selectionManager: MessageSelectionManager,
     cachedDefaultOptions: ExportOptions,
     siteName: string,
-    getConversation: () => Promise<{ conversation: ChatConversation | null; error?: string }>
+    getConversation: () => Promise<ConversationResult>
   ) {
     this.selectionManager = selectionManager
     this.cachedDefaultOptions = cachedDefaultOptions
@@ -28,19 +42,15 @@ export class ExportHandler {
   /**
    * Prepare export payload with conversation data and options
    */
-  async prepareExportPayload(overrides?: Partial<ExportOptions>): Promise<
-    | {
-        payload: { conversation: ChatConversation; options: ExportOptions }
-        error?: undefined
-      }
-    | { payload?: undefined; error: string }
-  > {
+  async prepareExportPayload(
+    overrides?: Partial<ExportOptions>
+  ): Promise<PrepareExportPayloadResult> {
     const resolvedScope = overrides?.scope ?? this.selectionManager.getScope()
     this.selectionManager.setScope(resolvedScope)
 
-    const { conversation, error } = await this.getConversation()
+    const { conversation, error, handled } = await this.getConversation()
     if (!conversation) {
-      return { error: error ?? t('error_no_conversation_generic') }
+      return { error: error ?? t('error_no_conversation_generic'), handled }
     }
 
     let conversationToExport = conversation
@@ -49,13 +59,13 @@ export class ExportHandler {
       if (!this.selectionManager.hasSelection()) {
         const message = t('notification_export_selection_empty')
         notificationBoard.info(message)
-        return { error: message }
+        return { error: message, handled: true }
       }
       conversationToExport = this.selectionManager.filterConversation(conversation)
       if (!conversationToExport.messages.length) {
         const message = t('notification_export_selection_invalid')
         notificationBoard.error(message)
-        return { error: message }
+        return { error: message, handled: true }
       }
     }
 

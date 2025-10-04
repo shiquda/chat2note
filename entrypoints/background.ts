@@ -383,6 +383,10 @@ export default defineBackground(() => {
           console.error('Context menu export failed')
           // Send error notification to content script
           try {
+            if (response?.result?.handled) {
+              return
+            }
+
             await chrome.tabs.sendMessage(tab.id!, {
               type: 'SHOW_NOTIFICATION',
               notificationType: 'error',

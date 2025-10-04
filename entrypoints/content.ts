@@ -140,13 +140,14 @@ export default defineContentScript({
       const getConversation = async (): Promise<{
         conversation: ChatConversation | null
         error?: string
+        handled?: boolean
       }> => {
         try {
           const conversation = await parser.extractConversation()
           if (!conversation) {
             const errorMessage = t('error_no_conversation', { site: siteName })
             notificationBoard.error(errorMessage)
-            return { conversation: null, error: errorMessage }
+            return { conversation: null, error: errorMessage, handled: true }
           }
 
           return { conversation }
@@ -154,7 +155,7 @@ export default defineContentScript({
           const message = error instanceof Error ? error.message : t('error_unknown')
           const errorMessage = t('error_extract_conversation', { error: message })
           notificationBoard.error(errorMessage)
-          return { conversation: null, error: errorMessage }
+          return { conversation: null, error: errorMessage, handled: true }
         }
       }
 
