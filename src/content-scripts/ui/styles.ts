@@ -16,6 +16,12 @@ export function generateStyles(containerId: string): string {
   gap: 8px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: var(--text-primary);
+  pointer-events: none;
+}
+
+#${containerId} .chat2note-main-button,
+#${containerId} .chat2note-options-panel {
+  pointer-events: auto;
 }
 
 #${containerId}.chat2note-hidden {
