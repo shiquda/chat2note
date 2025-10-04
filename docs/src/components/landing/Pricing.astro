@@ -1,0 +1,275 @@
+---
+const freeFeatures = [
+  { text: 'Up to 5 exports per day', available: true },
+  { text: 'Full conversation export only', available: true },
+  { text: 'Basic export formats (Markdown, JSON, TXT)', available: true },
+  { text: 'All supported platforms', available: true },
+  { text: 'Paginated export', available: false },
+  { text: 'Metadata export', available: false },
+  { text: 'Custom export templates', available: false },
+  { text: 'Priority support', available: false },
+]
+
+const proFeatures = [
+  { text: 'Unlimited exports', available: true },
+  { text: 'Paginated export', available: true },
+  { text: 'Metadata export', available: true },
+  { text: 'Custom export templates', available: true },
+  { text: 'All basic features', available: true },
+  { text: 'Priority support', available: true },
+  { text: 'Early access to new features', available: true },
+  { text: 'Exclusive Discord community', available: true },
+]
+
+const pricingOptions = [
+  {
+    period: 'Monthly',
+    price: '$1.99',
+    pricePerMonth: '$1.99/mo',
+    savings: null,
+    badge: null,
+  },
+  {
+    period: 'Quarterly',
+    price: '$4.99',
+    pricePerMonth: '$1.66/mo',
+    savings: 'Save 17%',
+    badge: null,
+  },
+  {
+    period: 'Yearly',
+    price: '$14.99',
+    pricePerMonth: '$1.25/mo',
+    savings: 'Save 37.5%',
+    badge: 'Best Value',
+  },
+  {
+    period: 'Lifetime',
+    price: '$24.99',
+    pricePerMonth: 'One-time',
+    savings: 'Save 80%+',
+    badge: 'Limited Offer',
+  },
+]
+
+const promotions = [
+  {
+    icon: '🎁',
+    title: '14 Day Free Trial',
+    description: 'Try Pro features risk-free for 2 weeks',
+  },
+  {
+    icon: '🐦',
+    title: 'Early Bird Special',
+    description: 'Limited-time discount for early adopters',
+  },
+  {
+    icon: '👥',
+    title: 'Referral Rewards',
+    description: 'Invite friends and earn trial extensions',
+  },
+  {
+    icon: '💡',
+    title: 'Contributor Benefits',
+    description: 'Get 30-day Pro access for valuable feedback',
+  },
+]
+---
+
+<section id="pricing" class="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-950">
+  <div class="container mx-auto max-w-7xl">
+    <!-- Section Header -->
+    <div class="text-center mb-16">
+      <h2 class="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white mb-4">
+        Simple, Transparent Pricing
+      </h2>
+      <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        Start free and upgrade to Pro when you need more. No hidden fees, cancel anytime.
+      </p>
+    </div>
+
+    <!-- Free vs Pro Comparison -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto mb-16">
+      <!-- Free Plan -->
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border-2 border-gray-200 dark:border-gray-700 shadow-lg">
+        <div class="text-center mb-8">
+          <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Free</h3>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">Perfect for trying out Chat2Note</p>
+          <div class="text-5xl font-extrabold text-gray-900 dark:text-white">$0</div>
+          <div class="text-gray-600 dark:text-gray-400 mt-2">Forever</div>
+        </div>
+
+        <ul class="space-y-4 mb-8">
+          {
+            freeFeatures.map((feature) => (
+              <li class="flex items-start">
+                <svg
+                  class:list={[
+                    'w-5 h-5 mr-3 mt-0.5 flex-shrink-0',
+                    feature.available ? 'text-green-500' : 'text-gray-300 dark:text-gray-600',
+                  ]}
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  {feature.available ? (
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clip-rule="evenodd"
+                    />
+                  ) : (
+                    <path
+                      fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                      clip-rule="evenodd"
+                    />
+                  )}
+                </svg>
+                <span
+                  class:list={[
+                    feature.available
+                      ? 'text-gray-700 dark:text-gray-300'
+                      : 'text-gray-400 dark:text-gray-500 line-through',
+                  ]}
+                >
+                  {feature.text}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <a
+          href="#download"
+          class="block w-full py-3 px-6 rounded-xl font-bold text-center transition-all hover:-translate-y-1 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-white"
+        >
+          Get Started Free
+        </a>
+      </div>
+
+      <!-- Pro Plan with Features -->
+      <div class="bg-gradient-to-br from-primary-50 to-blue-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border-2 border-primary-500 shadow-2xl relative">
+        <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+          <span class="inline-block bg-gradient-to-r from-primary-500 to-blue-500 text-white px-4 py-1 rounded-full text-sm font-bold">
+            Most Popular
+          </span>
+        </div>
+
+        <div class="text-center mb-8">
+          <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Pro</h3>
+          <p class="text-gray-600 dark:text-gray-400 mb-4">
+            Unlock unlimited exports and advanced features
+          </p>
+          <div class="text-5xl font-extrabold text-gray-900 dark:text-white">From $6.67</div>
+          <div class="text-gray-600 dark:text-gray-400 mt-2">per month</div>
+        </div>
+
+        <ul class="space-y-4 mb-8">
+          {
+            proFeatures.map((feature) => (
+              <li class="flex items-start">
+                <svg
+                  class="w-5 h-5 mr-3 mt-0.5 flex-shrink-0 text-primary-500"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span class="text-gray-700 dark:text-gray-300">{feature.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <a
+          href="#pricing-options"
+          class="block w-full py-3 px-6 rounded-xl font-bold text-center transition-all hover:-translate-y-1 bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl"
+        >
+          Choose Your Plan
+        </a>
+      </div>
+    </div>
+
+    <!-- Pro Pricing Options -->
+    <div id="pricing-options" class="max-w-6xl mx-auto mb-16">
+      <h3 class="text-3xl font-bold text-center text-gray-900 dark:text-white mb-8">
+        Choose Your Pro Plan
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {
+          pricingOptions.map((option) => (
+            <div
+              class:list={[
+                'relative bg-white dark:bg-gray-800 rounded-xl p-6 border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1',
+                option.badge
+                  ? 'border-primary-500'
+                  : 'border-gray-200 dark:border-gray-700 hover:border-primary-300',
+              ]}
+            >
+              {option.badge && (
+                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                  <span class="inline-block bg-gradient-to-r from-primary-500 to-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold">
+                    {option.badge}
+                  </span>
+                </div>
+              )}
+
+              <div class="text-center">
+                <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                  {option.period}
+                </h4>
+                <div class="text-3xl font-extrabold text-gray-900 dark:text-white mb-1">
+                  {option.price}
+                </div>
+                <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                  {option.pricePerMonth}
+                </div>
+                {option.savings && (
+                  <div class="inline-block bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-xs font-semibold mb-4">
+                    {option.savings}
+                  </div>
+                )}
+                <a
+                  href="#download"
+                  class:list={[
+                    'block w-full py-2 px-4 rounded-lg font-semibold text-center transition-all mt-4',
+                    option.badge
+                      ? 'bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-700 hover:to-blue-700 text-white'
+                      : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-white',
+                  ]}
+                >
+                  Select
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Promotions Section -->
+    <div class="bg-gradient-to-br from-primary-50 to-blue-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 sm:p-12">
+      <h3 class="text-3xl font-bold text-center text-gray-900 dark:text-white mb-8">
+        Launch Promotions
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {
+          promotions.map((promo) => (
+            <div class="text-center p-6 bg-white dark:bg-gray-800 rounded-xl">
+              <div class="text-4xl mb-3">{promo.icon}</div>
+              <h4 class="font-bold text-gray-900 dark:text-white mb-2">{promo.title}</h4>
+              <p class="text-sm text-gray-600 dark:text-gray-400">{promo.description}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="text-center text-gray-600 dark:text-gray-400 mt-8 text-sm">
+        * Promotion details and availability may vary. Terms and conditions apply.
+      </p>
+    </div>
+  </div>
+</section>
