@@ -143,7 +143,8 @@ export default function Options() {
       savingNotice.success(t('notification_settings_saved'))
 
       if (config.notion.enabled) {
-        await checkNotionConnection()
+        setConnectionStatus(prev => ({ ...prev, notion: 'unknown' }))
+        void checkNotionConnection()
       } else {
         setConnectionStatus(prev => ({ ...prev, notion: 'disconnected' }))
       }
