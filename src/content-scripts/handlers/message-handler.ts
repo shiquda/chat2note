@@ -3,6 +3,7 @@ import type { ExportHandler } from './export-handler'
 import { handleClipboardExport } from './clipboard-handler'
 import { handleObsidianExport } from './obsidian-handler'
 import { notificationBoard } from '../../services/notification-board'
+import type { NotificationOptions } from '../../services/notification-board'
 import t from '../../i18n'
 
 /**
@@ -72,9 +73,10 @@ export function createMessageListener(exportHandler: ExportHandler) {
         | 'error'
         | 'progress'
       const notificationMessage = (message as any).message as string
+      const link = (message as any).link as NotificationOptions['link'] | undefined
 
       if (notificationBoard[notificationType]) {
-        notificationBoard[notificationType](notificationMessage, { dismissible: true })
+        notificationBoard[notificationType](notificationMessage, { dismissible: true, link })
       }
       return false // No response needed
     }

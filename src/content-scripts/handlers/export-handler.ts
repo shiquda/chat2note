@@ -102,7 +102,13 @@ export class ExportHandler {
   ) {
     if (response?.success) {
       const message = response.result?.message ?? t('notification_export_success_generic')
-      progressNotice.success(message)
+      const linkOptions = response.result?.pageUrl
+        ? {
+            label: t('notification_view_in_notion'),
+            href: response.result.pageUrl,
+          }
+        : undefined
+      progressNotice.success(message, linkOptions ? { link: linkOptions } : undefined)
     } else {
       const errorMessage = response?.result?.error ?? t('notification_export_failed')
       progressNotice.error(errorMessage, { dismissible: true })

@@ -135,7 +135,7 @@ export class SiyuanService {
     // 处理路径：如果用户未提供folderPath，则默认使用"Chat2Note"
     const folderPath = this.normalizeFolderPath(this.config.folderPath) || 'Chat2Note'
     const safeTitle = this.sanitizeFileName(conversation.title || FALLBACK_NOTE_TITLE)
-    const fileName = `${safeTitle || FALLBACK_NOTE_TITLE}.md`
+    const fileName = safeTitle || FALLBACK_NOTE_TITLE
     const path = `/${folderPath}/${fileName}`.replace(/\/{2,}/g, '/')
 
     const fullContent = generateConversationMarkdown(conversation, options.includeMetadata ?? true)

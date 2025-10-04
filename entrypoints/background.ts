@@ -235,12 +235,21 @@ export default defineBackground(() => {
             }
           }
 
+          const notificationMessage = response.result?.message ?? successMessage
+          const link = response.result?.pageUrl
+            ? {
+                label: t('notification_view_in_notion'),
+                href: response.result.pageUrl,
+              }
+            : undefined
+
           // Send success notification to content script
           try {
             await chrome.tabs.sendMessage(tab.id!, {
               type: 'SHOW_NOTIFICATION',
               notificationType: 'success',
-              message: successMessage,
+              message: notificationMessage,
+              link,
             })
           } catch (notificationError) {
             console.error('Failed to send success notification:', notificationError)
