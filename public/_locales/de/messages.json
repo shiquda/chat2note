@@ -1355,5 +1355,9 @@
   "notion_include_properties_description": {
     "message": "Export-URL, Exportzeit, Plattform und Nachrichtenanzahl in Datenbankeigenschaften exportieren. Dies ist unabhängig von der Option 'Metadaten in Exporte einbeziehen', die sich nur auf den Markdown-Inhalt auswirkt.",
     "description": "Notion include properties description"
+  },
+  "format_txt": {
+    "message": "Reiner Text",
+    "description": "Plain text format (alias for format_plain_text)"
   }
 }

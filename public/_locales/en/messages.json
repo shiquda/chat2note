@@ -89,6 +89,10 @@
     "message": "Plain text",
     "description": "Plain text format"
   },
+  "format_txt": {
+    "message": "Plain text",
+    "description": "Plain text format (alias for format_plain_text)"
+  },
   "notion_hint": {
     "message": "Configure the Notion integration in Settings first.",
     "description": "Hint for Notion configuration"

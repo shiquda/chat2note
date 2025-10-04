@@ -67,7 +67,17 @@ function extractUsedKeys(): Set<string> {
           // Find all t() calls
           let match
           while ((match = tFunctionPattern.exec(content)) !== null) {
-            usedKeys.add(match[1])
+            const key = match[1]
+
+            // Handle special case: format_${format} -> expand to possible format keys
+            if (key === 'format_${format}') {
+              // Add the possible format keys based on the export format types
+              usedKeys.add('format_markdown')
+              usedKeys.add('format_json')
+              usedKeys.add('format_txt')
+            } else {
+              usedKeys.add(key)
+            }
           }
         }
       }

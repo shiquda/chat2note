@@ -1355,5 +1355,9 @@
   "notion_include_properties_description": {
     "message": "将导出URL、导出时间、平台和消息数量导出至数据库属性。此功能独立于“在导出中包含元数据”选项，该选项仅影响Markdown内容。",
     "description": "Notion include properties description"
+  },
+  "format_txt": {
+    "message": "纯文本",
+    "description": "Plain text format (alias for format_plain_text)"
   }
 }

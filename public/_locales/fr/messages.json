@@ -1355,5 +1355,9 @@
   "notion_include_properties_description": {
     "message": "Exporte l'URL, l'heure d'exportation, la plateforme et le nombre de messages vers les propriétés de la base de données. Ceci est indépendant de l'option 'Inclure les métadonnées dans les exports' qui affecte uniquement le contenu Markdown.",
     "description": "Notion include properties description"
+  },
+  "format_txt": {
+    "message": "Texte brut",
+    "description": "Plain text format (alias for format_plain_text)"
   }
 }
