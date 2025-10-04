@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import type { ChangeEvent } from 'react'
-import { IconLoader2, IconDeviceFloppy, IconArrowBackUp } from '@tabler/icons-react'
+import { IconLoader2, IconDeviceFloppy } from '@tabler/icons-react'
 import type { AppConfig } from '../../src/types/config'
 import { configStorage } from '../../src/config/storage'
 import { CryptoUtils } from '../../src/utils/crypto'
@@ -382,6 +382,10 @@ export default function Options() {
     setConfig(prev => ({ ...prev, ...updates }))
   }
 
+  const handleImportButtonClick = () => {
+    fileInputRef.current?.click()
+  }
+
   useEffect(() => {
     const shouldForceMarkdown =
       config.export.defaultTarget === 'obsidian' && config.obsidian.strictMarkdown
@@ -425,7 +429,7 @@ export default function Options() {
         onResetConfig={resetConfig}
         onTestConnection={testConnection}
         onExportConfig={handleExportConfig}
-        onImportConfig={handleImportConfig}
+        onImportClick={handleImportButtonClick}
         testing={testing}
         saving={saving}
       />
@@ -438,34 +442,30 @@ export default function Options() {
         onChange={handleImportConfig}
       />
 
-      {/* Global save button bar */}
-      <div className="global-save-bar">
-        <div className="save-status">
-          {config.version !== DEFAULT_CONFIG.version && (
-            <span className="version-info">
-              {t('config_version_info', [config.version, DEFAULT_CONFIG.version])}
-            </span>
+      <div className="floating-save" role="status" aria-live="polite">
+        {config.version !== DEFAULT_CONFIG.version && (
+          <span className="floating-save__badge">
+            {t('config_version_info', [config.version, DEFAULT_CONFIG.version])}
+          </span>
+        )}
+        <button
+          type="button"
+          className="button primary floating-save__button"
+          onClick={saveConfig}
+          disabled={saving}
+        >
+          {saving ? (
+            <>
+              <IconLoader2 className="icon spin" />
+              <span>{t('saving')}</span>
+            </>
+          ) : (
+            <>
+              <IconDeviceFloppy className="icon" />
+              <span>{t('save_settings')}</span>
+            </>
           )}
-        </div>
-        <div className="button-group">
-          <button className="button primary" onClick={saveConfig} disabled={saving}>
-            {saving ? (
-              <>
-                <IconLoader2 className="icon spin" />
-                <span>{t('saving')}</span>
-              </>
-            ) : (
-              <>
-                <IconDeviceFloppy className="icon" />
-                <span>{t('save_settings')}</span>
-              </>
-            )}
-          </button>
-          <button className="button secondary" onClick={resetConfig} disabled={saving}>
-            <IconArrowBackUp className="icon" />
-            <span>{t('reset_settings')}</span>
-          </button>
-        </div>
+        </button>
       </div>
     </div>
   )

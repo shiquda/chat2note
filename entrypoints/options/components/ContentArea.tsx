@@ -80,7 +80,7 @@ interface ContentAreaProps {
   onResetConfig: () => void
   onTestConnection: (software: string) => void
   onExportConfig: () => void
-  onImportConfig: (event: React.ChangeEvent<HTMLInputElement>) => void
+  onImportClick: () => void
   testing: boolean
   saving: boolean
 }
@@ -94,7 +94,7 @@ export default function ContentArea({
   onResetConfig,
   onTestConnection,
   onExportConfig,
-  onImportConfig,
+  onImportClick,
   testing,
   saving,
 }: ContentAreaProps) {
@@ -1160,17 +1160,15 @@ export default function ContentArea({
               <IconFileDownload className="icon" />
               <span>{t('export_config')}</span>
             </button>
-            <label className="button primary">
+            <button
+              className="button primary"
+              type="button"
+              onClick={onImportClick}
+              disabled={saving}
+            >
               <IconUpload className="icon" />
               <span>{t('import_config')}</span>
-              <input
-                type="file"
-                accept=".json"
-                style={{ display: 'none' }}
-                onChange={onImportConfig}
-                disabled={saving}
-              />
-            </label>
+            </button>
           </div>
         </div>
 

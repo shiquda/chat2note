@@ -477,22 +477,14 @@ label.button:disabled {
   color: var(--text-muted);
 }
 
-.version-info {
-  text-align: center;
-  padding: 1.1rem;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
-}
-
 /* Sidebar Styles */
 .sidebar {
   grid-column: 1;
   background: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
   padding: 2rem 1.5rem;
-  /* Reserve space for the fixed save bar when scrolling */
-  padding-bottom: calc(2rem + 100px);
+  /* Reserve space for the floating action button when scrolling */
+  padding-bottom: calc(2rem + 140px);
   overflow-y: auto;
   position: sticky;
   top: 0;
@@ -648,8 +640,8 @@ label.button:disabled {
 .content-area {
   grid-column: 2;
   padding: 2rem 2.5rem;
-  /* Extra bottom padding keeps content clear of the fixed save bar */
-  padding-bottom: calc(2rem + 100px);
+  /* Extra bottom padding keeps content clear of the floating action button */
+  padding-bottom: calc(2rem + 140px);
   overflow-y: auto;
   height: 100vh;
 }
@@ -935,14 +927,14 @@ label.button:disabled {
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
     padding: 1.5rem;
-    padding-bottom: calc(1.5rem + 100px);
+    padding-bottom: calc(1.5rem + 140px);
   }
 
   .content-area {
     grid-column: 1;
     grid-row: 2;
     padding: 1.5rem;
-    padding-bottom: calc(1.5rem + 100px);
+    padding-bottom: calc(1.5rem + 140px);
     height: auto;
     overflow: visible;
   }
@@ -964,12 +956,12 @@ label.button:disabled {
 @media (max-width: 600px) {
   .sidebar {
     padding: 1rem;
-    padding-bottom: calc(1rem + 100px);
+    padding-bottom: calc(1rem + 140px);
   }
 
   .content-area {
     padding: 1rem;
-    padding-bottom: calc(1rem + 100px);
+    padding-bottom: calc(1rem + 140px);
   }
 
   .content-panel {
@@ -996,73 +988,62 @@ label.button:disabled {
   }
 }
 
-/* Global Save Bar */
-.global-save-bar {
+/* Floating Save Button */
+.floating-save {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  right: 2rem;
+  bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+  z-index: 110;
+}
+
+.floating-save__badge {
   background: var(--bg-surface);
-  border-top: 1px solid var(--border-subtle);
-  padding: 1rem 2rem;
-  box-shadow: 0 -4px 20px var(--shadow-soft);
-  z-index: 100;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.global-save-bar .button-group {
-  display: flex;
-  gap: 0.65rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-/* Global save bar buttons inherit base button styles */
-.global-save-bar .button.primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  background: var(--accent-strong);
-  box-shadow: 0 12px 24px var(--shadow-strong);
-}
-
-.global-save-bar .button.secondary:hover:not(:disabled) {
-  background: var(--bg-subtle);
-  box-shadow: 0 10px 20px var(--shadow-soft);
-}
-
-.save-status {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.version-info {
-  font-size: 0.85rem;
   color: var(--text-muted);
-  padding: 0.5rem 1rem;
-  background: var(--bg-subtle);
-  border-radius: 6px;
   border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.82rem;
+  box-shadow: 0 10px 24px var(--shadow-soft);
 }
 
-@media (max-width: 768px) {
-  .global-save-bar {
-    flex-direction: column;
-    gap: 1rem;
-    padding: 1rem;
+.floating-save__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.8rem;
+  border-radius: 999px;
+  box-shadow: 0 20px 40px var(--shadow-strong);
+}
+
+.floating-save__button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.floating-save__button:disabled {
+  box-shadow: 0 12px 24px var(--shadow-soft);
+  cursor: not-allowed;
+}
+
+@media (max-width: 968px) {
+  .floating-save {
+    right: 1.5rem;
+    bottom: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .floating-save {
+    right: 1rem;
+    bottom: 1.25rem;
   }
 
-  .global-save-bar .button-group {
+  .floating-save__button {
     width: 100%;
     justify-content: center;
-  }
-
-  .save-status {
-    order: -1;
-  }
-
-  .content-area {
-    padding-bottom: 140px; /* More space for mobile save bar */
+    padding: 0.85rem 1.5rem;
   }
 }
