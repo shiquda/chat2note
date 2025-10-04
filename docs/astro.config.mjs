@@ -16,7 +16,8 @@ export default defineConfig({
       title: 'Chat2Note',
       description: 'Privacy-first browser extension for exporting AI chat conversations',
       logo: {
-        src: './public/logo.svg',
+        src: './src/assets/logo.svg',
+        replacesTitle: true,
       },
       social: {
         github: 'https://github.com/Chat2Note',
