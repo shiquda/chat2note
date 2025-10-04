@@ -4,7 +4,6 @@ import {
   IconNotebook,
   IconFileDownload,
   IconSettings,
-  IconWorld,
   IconChevronDown,
   IconChevronRight,
   IconCircleCheck,
@@ -12,6 +11,7 @@ import {
   IconHelp,
   IconInfoCircle,
   IconLicense,
+  IconPalette,
 } from '@tabler/icons-react'
 import { NOTEBOOK_SOFTWARES } from '../../../src/config/ui-constants'
 import { useTranslation } from '../../../src/i18n/react'
@@ -133,7 +133,7 @@ export default function Sidebar({
     },
     {
       id: 'appearance',
-      icon: IconWorld,
+      icon: IconPalette,
       label: t('appearance'),
       isActive: activeSection === 'appearance',
       onClick: () => onSectionChange('appearance'),
