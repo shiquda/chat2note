@@ -1,7 +1,6 @@
 import {
   IconCircleCheck,
   IconFileDownload,
-  IconWorld,
   IconSettings,
   IconLoader2,
   IconUpload,
@@ -10,6 +9,10 @@ import {
   IconShieldCheck,
   IconExternalLink,
   IconLicense,
+  IconPalette,
+  IconDeviceDesktop,
+  IconSunHigh,
+  IconMoonStars,
 } from '@tabler/icons-react'
 import { useTranslation } from '../../../src/i18n/react'
 import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
@@ -911,7 +914,7 @@ export default function ContentArea({
   const renderAppearanceConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
-        <IconWorld className="panel-icon" />
+        <IconPalette className="panel-icon" />
         <h2 className="panel-title">{t('appearance')}</h2>
       </div>
 
@@ -946,9 +949,24 @@ export default function ContentArea({
           <label>{t('theme_settings')}</label>
           <div className="theme-options">
             {[
-              { value: 'system', label: t('theme_system'), desc: t('theme_system_desc') },
-              { value: 'light', label: t('theme_light'), desc: t('theme_light_desc') },
-              { value: 'dark', label: t('theme_dark'), desc: t('theme_dark_desc') },
+              {
+                value: 'system',
+                label: t('theme_system'),
+                desc: t('theme_system_desc'),
+                icon: IconDeviceDesktop,
+              },
+              {
+                value: 'light',
+                label: t('theme_light'),
+                desc: t('theme_light_desc'),
+                icon: IconSunHigh,
+              },
+              {
+                value: 'dark',
+                label: t('theme_dark'),
+                desc: t('theme_dark_desc'),
+                icon: IconMoonStars,
+              },
             ].map(theme => (
               <button
                 key={theme.value}
@@ -962,7 +980,9 @@ export default function ContentArea({
                     },
                   })
                 }
+                aria-pressed={config.appearance.theme === theme.value}
               >
+                <theme.icon className="icon theme-option-icon" aria-hidden="true" />
                 <span className="theme-label">{theme.label}</span>
                 <span className="theme-description">{theme.desc}</span>
               </button>

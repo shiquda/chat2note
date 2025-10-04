@@ -428,11 +428,19 @@ label.button:disabled {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
-    background 0.2s ease;
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .theme-option .icon {
   color: inherit;
+}
+
+.theme-option-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--text-muted);
+  transition: color 0.2s ease;
 }
 
 .theme-option:hover {
@@ -441,11 +449,19 @@ label.button:disabled {
   box-shadow: 0 10px 20px var(--shadow-soft);
 }
 
+.theme-option:hover .theme-option-icon {
+  color: var(--text-secondary);
+}
+
 .theme-option.selected {
   border-color: var(--border-strong);
   background: var(--bg-subtle);
   color: var(--text-primary);
   box-shadow: 0 12px 26px var(--shadow-soft);
+}
+
+.theme-option.selected .theme-option-icon {
+  color: var(--accent-strong);
 }
 
 .theme-label {
