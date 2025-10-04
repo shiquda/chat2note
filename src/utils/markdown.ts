@@ -47,13 +47,55 @@ export function convertMathFormula(input: string): string {
   return s
 }
 
+function buildYamlFrontmatter(conversation: ChatConversation, platformLabel: string): string {
+  const exportedAt = new Date(conversation.extractedAt)
+  const frontmatter = {
+    title: conversation.title || 'Untitled Conversation',
+    source: conversation.url,
+    platform: platformLabel,
+    exported_at: exportedAt.toISOString(),
+    message_count: conversation.messages.length,
+    created_at: new Date(conversation.extractedAt).toISOString(),
+    tags: ['chat2note', platformLabel.toLowerCase().replace(/\s+/g, '-')],
+  }
+
+  // Remove undefined values
+  const cleanFrontmatter = Object.fromEntries(
+    Object.entries(frontmatter).filter(([_, value]) => value !== undefined)
+  )
+
+  const yamlLines = ['---']
+  for (const [key, value] of Object.entries(cleanFrontmatter)) {
+    if (Array.isArray(value)) {
+      yamlLines.push(`${key}: [${value.map(v => `"${v}"`).join(', ')}]`)
+    } else if (typeof value === 'string' && value.includes('\n')) {
+      // Handle multiline strings
+      yamlLines.push(`${key}: |`)
+      for (const line of value.split('\n')) {
+        yamlLines.push(`  ${line}`)
+      }
+    } else {
+      yamlLines.push(`${key}: ${typeof value === 'string' ? `"${value}"` : value}`)
+    }
+  }
+  yamlLines.push('---')
+  yamlLines.push('')
+
+  return yamlLines.join('\n')
+}
+
 function buildMetadataBlock(
   conversation: ChatConversation,
   includeMetadata: boolean,
-  platformLabel: string
+  platformLabel: string,
+  includeYamlFrontmatter: boolean = false
 ): string {
   if (!includeMetadata) {
     return ''
+  }
+
+  if (includeYamlFrontmatter) {
+    return buildYamlFrontmatter(conversation, platformLabel)
   }
 
   const exportedAt = new Date(conversation.extractedAt)
@@ -102,10 +144,16 @@ function buildMessageMarkdown(
 export function generateConversationMarkdown(
   conversation: ChatConversation,
   includeMetadata: boolean,
-  templates: ConversationMarkdownTemplates = {}
+  templates: ConversationMarkdownTemplates = {},
+  includeYamlFrontmatter: boolean = false
 ): string {
   const platformLabel = resolvePlatformLabel(conversation)
-  const metadataBlock = buildMetadataBlock(conversation, includeMetadata, platformLabel)
+  const metadataBlock = buildMetadataBlock(
+    conversation,
+    includeMetadata,
+    platformLabel,
+    includeYamlFrontmatter
+  )
   const messageMarkdown = buildMessageMarkdown(conversation, templates)
 
   const { locale: exportedAt, iso: exportedAtISO } = formatTimestamp(conversation.extractedAt)

@@ -154,7 +154,7 @@ export class SiyuanService {
       conversation,
       options.includeMetadata ?? true,
       templates,
-      this.config.includeYamlFrontmatter
+      false // 思源笔记始终不使用YAML frontmatter
     )
 
     const sanitizedContent = fullContent

@@ -1367,17 +1367,5 @@
   "siyuan_set_block_attributes_description": {
     "message": "Set conversation metadata as block attributes (custom-source-url, custom-platform, custom-exported-at, etc.) for better organization and search.",
     "description": "Description for block attributes toggle in SiYuan settings"
-  },
-  "siyuan_include_yaml_frontmatter_label": {
-    "message": "Include YAML frontmatter",
-    "description": "Label for YAML frontmatter toggle in SiYuan settings"
-  },
-  "siyuan_include_yaml_frontmatter_description": {
-    "message": "Add YAML frontmatter with metadata (title, source, platform, export date) at the top of the note.",
-    "description": "Description for YAML frontmatter toggle in SiYuan settings"
-  },
-  "siyuan_yaml_frontmatter_note": {
-    "message": "Note: SiYuan has YAML frontmatter support disabled by default. You need to enable it manually in SiYuan settings (Settings → Export → Enable Markdown front-matter) for the metadata to be properly recognized.",
-    "description": "Information note about SiYuan YAML frontmatter requirement"
   }
 }

@@ -50,7 +50,6 @@ export const DEFAULT_CONFIG: AppConfig = {
     apiToken: '',
     notebookId: '',
     folderPath: '',
-    includeYamlFrontmatter: false,
     setBlockAttributes: true,
   },
   export: {

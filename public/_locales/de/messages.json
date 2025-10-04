@@ -1360,16 +1360,12 @@
     "message": "Reiner Text",
     "description": "Plain text format (alias for format_plain_text)"
   },
-  "siyuan_include_yaml_frontmatter_label": {
-    "message": "YAML-Frontmatter einbeziehen",
-    "description": "Label for YAML frontmatter toggle in SiYuan settings"
+  "siyuan_set_block_attributes_label": {
+    "message": "Block-Attribute setzen",
+    "description": "Label for block attributes toggle in SiYuan settings"
   },
-  "siyuan_include_yaml_frontmatter_description": {
-    "message": "YAML-Frontmatter mit Metadaten (Titel, Quelle, Plattform, Exportdatum) am Anfang der Notiz hinzufügen.",
-    "description": "Description for YAML frontmatter toggle in SiYuan settings"
-  },
-  "siyuan_yaml_frontmatter_note": {
-    "message": "Hinweis: SiYuan hat die YAML-Frontmatter-Unterstützung standardmäßig deaktiviert. Sie müssen diese manuell in den SiYuan-Einstellungen aktivieren (Einstellungen → Export → Markdown Front-Matter aktivieren), damit die Metadaten korrekt erkannt werden.",
-    "description": "Information note about SiYuan YAML frontmatter requirement"
+  "siyuan_set_block_attributes_description": {
+    "message": "Setze Konversationsmetadaten als Blockattribute (custom-source-url, custom-platform, custom-exported-at, etc.) für bessere Organisation und Suche.",
+    "description": "Description for block attributes toggle in SiYuan settings"
   }
 }

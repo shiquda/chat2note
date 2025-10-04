@@ -1367,17 +1367,5 @@
   "siyuan_set_block_attributes_description": {
     "message": "将对话元数据设置为块属性（custom-source-url、custom-platform、custom-exported-at 等），便于组织和搜索。",
     "description": "Description for block attributes toggle in SiYuan settings"
-  },
-  "siyuan_include_yaml_frontmatter_description": {
-    "message": "在笔记顶部添加包含元数据（标题、来源、平台、导出日期）的 YAML 前置内容。",
-    "description": "Description for YAML frontmatter toggle in SiYuan settings"
-  },
-  "siyuan_include_yaml_frontmatter_label": {
-    "message": "包含 YAML 前置元数据",
-    "description": "Label for YAML frontmatter toggle in SiYuan settings"
-  },
-  "siyuan_yaml_frontmatter_note": {
-    "message": "注意：思源笔记默认禁用 YAML frontmatter 支持。您需要手动在思源设置中启用（设置 → 导出 → 启用 Markdown front-matter），元数据才能被正确识别。",
-    "description": "Information note about SiYuan YAML frontmatter requirement"
   }
 }

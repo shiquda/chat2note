@@ -36,7 +36,6 @@ export interface SiyuanConfig {
   apiToken: string
   notebookId: string
   folderPath: string
-  includeYamlFrontmatter: boolean
   setBlockAttributes: boolean
 }
 

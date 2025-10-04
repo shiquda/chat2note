@@ -256,7 +256,6 @@ export function migrateConfig(
       apiToken: siyuanApiToken,
       notebookId: siyuanNotebookId,
       folderPath: siyuanFolderPath,
-      includeYamlFrontmatter: false, // 默认值为false，与Obsidian保持一致
       setBlockAttributes: siyuanSetBlockAttributes,
     },
     appearance: {

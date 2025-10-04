@@ -59,7 +59,7 @@ export class ExportService {
         case 'obsidian':
           return this.exportToObsidian(conversation, normalizedOptions, exportConfig)
         case 'siyuan':
-          return this.exportToSiyuan(conversation, normalizedOptions)
+          return this.exportToSiyuan(conversation, normalizedOptions, exportConfig)
         default:
           throw new Error(`Unsupported export target: ${options.target}`)
       }
@@ -207,7 +207,8 @@ export class ExportService {
    */
   async exportToSiyuan(
     conversation: ChatConversation,
-    options: ExportOptions
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
   ): Promise<SiyuanExportResult> {
     const service = await SiyuanService.createFromStorage()
     if (!service) {
@@ -217,10 +218,17 @@ export class ExportService {
       }
     }
 
-    return service.exportConversation(conversation, {
-      includeMetadata: options.includeMetadata,
-      format: 'markdown',
-    })
+    return service.exportConversation(
+      conversation,
+      {
+        includeMetadata: options.includeMetadata,
+        format: 'markdown',
+      },
+      {
+        markdownTemplate: exportConfig.markdownTemplate,
+        messageTemplate: exportConfig.messageTemplate,
+      }
+    )
   }
 
   /**

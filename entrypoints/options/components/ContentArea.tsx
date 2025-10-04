@@ -702,27 +702,6 @@ export default function ContentArea({
               </div>
               <p className="description">{t('siyuan_set_block_attributes_description')}</p>
 
-              <div className="form-group checkbox-group">
-                <input
-                  type="checkbox"
-                  id="siyuan-include-yaml-frontmatter"
-                  checked={config.siyuan.includeYamlFrontmatter}
-                  onChange={e =>
-                    onConfigUpdate({
-                      siyuan: { ...config.siyuan, includeYamlFrontmatter: e.target.checked },
-                    })
-                  }
-                />
-                <label htmlFor="siyuan-include-yaml-frontmatter">
-                  {t('siyuan_include_yaml_frontmatter_label')}
-                </label>
-              </div>
-              <p className="description">{t('siyuan_include_yaml_frontmatter_description')}</p>
-              <div className="info-callout">
-                <IconInfoCircle className="icon" />
-                <p>{t('siyuan_yaml_frontmatter_note')}</p>
-              </div>
-
               <div className="form-group">
                 <button
                   className="button"
