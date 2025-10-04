@@ -1,6 +1,14 @@
-# WXT + React
+# Chat2Note
 
-This template should help get you started developing with React in WXT.
+Privacy-first browser extension for exporting AI chat conversations.
+
+> 📚 **Documentation**: See `/docs` directory for the official website and user manual
+
+## Quick Links
+
+- [Extension Documentation](./CLAUDE.md) - Development guide
+- [Website & Docs](./docs/README.md) - Official website (Astro + Starlight)
+- [Roadmap](./ROADMAP.md) - Project roadmap
 
 ## Markdown 导出模板
 

@@ -33,3 +33,8 @@ tmp/
 .env
 # Test files
 test-*.html
+
+# Docs site build output
+docs/dist/
+docs/.astro/
+docs/node_modules/
