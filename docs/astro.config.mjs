@@ -13,16 +13,16 @@ export default defineConfig({
       applyBaseStyles: false,
     }),
     starlight({
-      title: 'Chat2Note',
+      title: {
+        'en': 'Chat2Note Docs',
+        'zh-CN': 'Chat2Note 文档'
+      },
       description: 'Privacy-first browser extension for exporting AI chat conversations',
       logo: {
         src: './src/assets/logo.svg',
-        replacesTitle: true,
+        replacesTitle: false,
       },
-      social: {
-        github: 'https://github.com/Chat2Note',
-      },
-      defaultLocale: 'root',
+        defaultLocale: 'root',
       locales: {
         root: {
           label: 'English',
