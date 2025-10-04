@@ -25,6 +25,9 @@ devDependencies:
   '@eslint/js':
     specifier: ^9.36.0
     version: 9.36.0
+  '@tabler/icons':
+    specifier: ^3.35.0
+    version: 3.35.0
   '@types/chrome':
     specifier: ^0.1.12
     version: 0.1.12
@@ -1253,7 +1256,6 @@ packages:
       {
         integrity: sha512-yYXe+gJ56xlZFiXwV9zVoe3FWCGuZ/D7/G4ZIlDtGxSx5CGQK110wrnT29gUj52kEZoxqF7oURTk97GQxELOFQ==,
       }
-    dev: false
 
   /@types/babel__core@7.20.5:
     resolution:

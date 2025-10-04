@@ -21,6 +21,7 @@
     "typecheck": "tsc --noEmit",
     "i18n:check": "tsx scripts/check-i18n.ts",
     "i18n:translate": "tsx scripts/translate-i18n.ts",
+    "extract-icons": "node scripts/extract-svg-files.js",
     "postinstall": "wxt prepare",
     "prepare": "husky"
   },
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
+    "@tabler/icons": "^3.35.0",
     "@types/chrome": "^0.1.12",
     "@types/cli-progress": "^3.11.6",
     "@types/crypto-js": "^4.2.2",
