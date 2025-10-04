@@ -1,6 +1,6 @@
 ---
-title: Introduction
-description: Get started with Chat2Note, the privacy-first browser extension for exporting AI chat conversations.
+title: Introduction to Chat2Note - AI Conversation Export Tool for Notion & Obsidian
+description: Complete guide to Chat2Note, the privacy-first browser extension for exporting AI conversations to Notion databases and Obsidian vaults. Perfect for knowledge management and building your second brain.
 ---
 
 # Welcome to Chat2Note
@@ -48,10 +48,12 @@ Currently supports:
 
 Managing AI conversations is essential for:
 
-- **Knowledge Management** - Build your personal knowledge base
-- **Content Creation** - Use AI conversations as writing material
-- **Team Collaboration** - Share insights with your team
-- **Research** - Keep track of your AI-assisted research
+- **Knowledge Management** - Build your personal knowledge base with Notion and Obsidian
+- **Second Brain Building** - Create a digital garden in your Obsidian vault
+- **Content Creation** - Use AI conversations as writing material for blogs, articles, and documentation
+- **Research Workflow** - Keep track of your AI-assisted research in Notion databases
+- **Meeting Notes Automation** - Convert AI assistant conversations into organized meeting minutes
+- **Personal Knowledge Management (PKM)** - Structure your conversations for easy retrieval and reference
 
 ## Getting Started
 
