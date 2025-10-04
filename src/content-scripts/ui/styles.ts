@@ -19,6 +19,10 @@ export function generateStyles(containerId: string): string {
   pointer-events: none;
 }
 
+#${containerId}.chat2note-open {
+  pointer-events: auto;
+}
+
 #${containerId} .chat2note-main-button,
 #${containerId} .chat2note-options-panel {
   pointer-events: auto;
