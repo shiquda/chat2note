@@ -93,14 +93,14 @@ Chat2Note currently supports the following AI chat platforms. Each platform has 
 
 ## Platform Comparison
 
-| Feature | ChatGPT | Claude | DeepSeek | Gemini |
-|---------|---------|---------|----------|--------|
-| Extraction Method | DOM | API | API | DOM |
-| Code Blocks | ✅ | ✅ | ✅ | ✅ |
-| Markdown | ✅ | ✅ | ✅ | ✅ |
-| Images | ⚠️ | ❌ | ❌ | ⚠️ |
-| LaTeX | ✅ | ✅ | ✅ | ⚠️ |
-| Reliability | High | Very High | High | Medium |
+| Feature           | ChatGPT | Claude    | DeepSeek | Gemini |
+| ----------------- | ------- | --------- | -------- | ------ |
+| Extraction Method | DOM     | API       | API      | DOM    |
+| Code Blocks       | ✅      | ✅        | ✅       | ✅     |
+| Markdown          | ✅      | ✅        | ✅       | ✅     |
+| Images            | ⚠️      | ❌        | ❌       | ⚠️     |
+| LaTeX             | ✅      | ✅        | ✅       | ⚠️     |
+| Reliability       | High    | Very High | High     | Medium |
 
 ## Coming Soon
 

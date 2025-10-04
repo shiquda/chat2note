@@ -1,22 +1,24 @@
 ---
 const freeFeatures = [
-  { text: 'All supported AI & note platforms', available: true },
-  { text: 'Up to 5 exports per day', available: true },
-  { text: 'Basic export formats (Markdown, JSON, TXT)', available: true },
-  { text: 'Standard support', available: true },
-  { text: 'Selected export', available: false },
-  { text: 'Metadata export (Platform, URL, Time...)', available: false },
-  { text: 'Custom export templates', available: false },
+  { text: 'AI platforms', available: true, subtitle: 'ChatGPT, Claude, DeepSeek, Gemini' },
+  { text: 'Export targets', available: true, subtitle: 'Notion, Obsidian, Local Files, Clipboard' },
+  { text: 'Export formats', available: true, subtitle: 'Markdown, JSON, TXT' },
+  { text: 'Export scope', available: true, subtitle: 'Full conversation only', limited: true },
+  { text: 'Daily export limit', available: true, subtitle: 'Up to 5 exports per day', limited: true },
+  { text: 'Metadata export', available: false, subtitle: 'Platform, URL, timestamp' },
+  { text: 'Custom templates', available: false, subtitle: 'Create your own formats' },
+  { text: 'Support', available: true, subtitle: 'Email support' },
 ]
 
 const proFeatures = [
-  { text: 'All basic features', available: true },
-  { text: 'Unlimited exports', available: true },
-  { text: 'Selected export', available: true },
-  { text: 'Metadata export (Platform, URL, Time...)', available: true },
-  { text: 'Custom export templates', available: true },
-  { text: 'Priority support', available: true },
-  { text: 'Early access to new features', available: true },
+  { text: 'AI platforms', available: true, subtitle: 'ChatGPT, Claude, DeepSeek, Gemini + future' },
+  { text: 'Export targets', available: true, subtitle: 'Notion, Obsidian, Local Files, Clipboard + future' },
+  { text: 'Export formats', available: true, subtitle: 'Markdown, JSON, TXT + custom' },
+  { text: 'Export scope', available: true, subtitle: 'Full, selected messages, or by role' },
+  { text: 'Daily export limit', available: true, subtitle: 'Unlimited exports' },
+  { text: 'Metadata export', available: true, subtitle: 'Platform, URL, timestamp, and more' },
+  { text: 'Custom templates', available: true, subtitle: 'Create your own export formats' },
+  { text: 'Support', available: true, subtitle: 'Priority email support + early access' },
 ]
 
 const pricingOptions = [
@@ -69,7 +71,7 @@ const promotions = [
   {
     icon: '💡',
     title: 'Contributor Benefits',
-    description: 'Get 30-day Pro access for valuable feedback',
+    description: 'Get 7-90 day\'s Pro access for valuable feedback',
   },
 ]
 ---
@@ -89,7 +91,7 @@ const promotions = [
     <!-- Free vs Pro Comparison -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto mb-16">
       <!-- Free Plan -->
-      <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border-2 border-gray-200 dark:border-gray-700 shadow-lg">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 border-2 border-gray-200 dark:border-gray-700 shadow-lg flex flex-col">
         <div class="text-center mb-8">
           <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Free</h3>
           <p class="text-gray-600 dark:text-gray-400 mb-4">Perfect for trying out Chat2Note</p>
@@ -97,7 +99,7 @@ const promotions = [
           <div class="text-gray-600 dark:text-gray-400 mt-2">Forever</div>
         </div>
 
-        <ul class="space-y-4 mb-8">
+        <ul class="space-y-4 mb-8 flex-grow">
           {
             freeFeatures.map((feature) => (
               <li class="flex items-start">
@@ -123,15 +125,28 @@ const promotions = [
                     />
                   )}
                 </svg>
-                <span
-                  class:list={[
-                    feature.available
-                      ? 'text-gray-700 dark:text-gray-300'
-                      : 'text-gray-400 dark:text-gray-500 line-through',
-                  ]}
-                >
-                  {feature.text}
-                </span>
+                <div class="flex-1">
+                  <div
+                    class:list={[
+                      'font-medium',
+                      feature.available
+                        ? 'text-gray-900 dark:text-gray-100'
+                        : 'text-gray-400 dark:text-gray-500 line-through',
+                    ]}
+                  >
+                    {feature.text}
+                    {feature.limited && (
+                      <span class="inline-block ml-2 text-xs bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 px-2 py-0.5 rounded-full">
+                        Limited
+                      </span>
+                    )}
+                  </div>
+                  {feature.subtitle && (
+                    <div class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                      {feature.subtitle}
+                    </div>
+                  )}
+                </div>
               </li>
             ))
           }
@@ -146,7 +161,7 @@ const promotions = [
       </div>
 
       <!-- Pro Plan with Features -->
-      <div class="bg-gradient-to-br from-primary-50 to-blue-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border-2 border-primary-500 shadow-2xl relative">
+      <div class="bg-gradient-to-br from-primary-50 to-blue-50 dark:from-gray-800 dark:to-gray-900 rounded-2xl p-8 border-2 border-primary-500 shadow-2xl relative flex flex-col">
         <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
           <span class="inline-block bg-gradient-to-r from-primary-500 to-blue-500 text-white px-4 py-1 rounded-full text-sm font-bold">
             Most Popular
@@ -162,7 +177,7 @@ const promotions = [
           <div class="text-gray-600 dark:text-gray-400 mt-2">per month</div>
         </div>
 
-        <ul class="space-y-4 mb-8">
+        <ul class="space-y-4 mb-8 flex-grow">
           {
             proFeatures.map((feature) => (
               <li class="flex items-start">
@@ -177,7 +192,16 @@ const promotions = [
                     clip-rule="evenodd"
                   />
                 </svg>
-                <span class="text-gray-700 dark:text-gray-300">{feature.text}</span>
+                <div class="flex-1">
+                  <div class="font-medium text-gray-900 dark:text-gray-100">
+                    {feature.text}
+                  </div>
+                  {feature.subtitle && (
+                    <div class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                      {feature.subtitle}
+                    </div>
+                  )}
+                </div>
               </li>
             ))
           }
@@ -202,7 +226,7 @@ const promotions = [
           pricingOptions.map((option) => (
             <div
               class:list={[
-                'relative bg-white dark:bg-gray-800 rounded-xl p-6 border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1',
+                'relative bg-white dark:bg-gray-800 rounded-xl p-6 border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col',
                 option.badge
                   ? 'border-primary-500'
                   : 'border-gray-200 dark:border-gray-700 hover:border-primary-300',
@@ -216,7 +240,7 @@ const promotions = [
                 </div>
               )}
 
-              <div class="text-center">
+              <div class="text-center flex-grow">
                 <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-2">
                   {option.period}
                 </h4>
@@ -226,23 +250,25 @@ const promotions = [
                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                   {option.pricePerMonth}
                 </div>
-                {option.savings && (
-                  <div class="inline-block bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-xs font-semibold mb-4">
-                    {option.savings}
-                  </div>
-                )}
-                <a
-                  href="#download"
-                  class:list={[
-                    'block w-full py-2 px-4 rounded-lg font-semibold text-center transition-all mt-4',
-                    option.badge
-                      ? 'bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-700 hover:to-blue-700 text-white'
-                      : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-white',
-                  ]}
-                >
-                  Select
-                </a>
+                <div class="h-8 flex items-center justify-center mb-2">
+                  {option.savings && (
+                    <div class="inline-block bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-3 py-1 rounded-full text-xs font-semibold">
+                      {option.savings}
+                    </div>
+                  )}
+                </div>
               </div>
+              <a
+                href="#download"
+                class:list={[
+                  'block w-full py-2 px-4 rounded-lg font-semibold text-center transition-all',
+                  option.badge
+                    ? 'bg-gradient-to-r from-primary-600 to-blue-600 hover:from-primary-700 hover:to-blue-700 text-white'
+                    : 'bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-900 dark:text-white',
+                ]}
+              >
+                Select
+              </a>
             </div>
           ))
         }

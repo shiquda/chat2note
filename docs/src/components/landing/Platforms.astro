@@ -1,28 +1,65 @@
 ---
+import { Icon } from 'astro-icon/components'
+
 const platforms = [
   {
     name: 'ChatGPT',
     url: 'https://chat.openai.com',
-    description: 'Full conversation history with code blocks and markdown formatting',
     color: 'from-green-500 to-emerald-600',
+    icon: 'tabler:robot',
+    bgIcon: 'ChatGPT',
   },
   {
     name: 'Claude',
     url: 'https://claude.ai',
-    description: 'API-based extraction for reliable and consistent exports',
     color: 'from-amber-500 to-orange-600',
+    icon: 'tabler:brain',
+    bgIcon: 'Claude',
   },
   {
     name: 'DeepSeek',
     url: 'https://chat.deepseek.com',
-    description: 'Complete support for all conversation types and formats',
     color: 'from-blue-500 to-cyan-600',
+    icon: 'tabler:search',
+    bgIcon: 'DeepSeek',
   },
   {
     name: 'Gemini',
     url: 'https://gemini.google.com',
-    description: 'Rich content conversion with HTML-to-Markdown support',
     color: 'from-purple-500 to-pink-600',
+    icon: 'tabler:sparkles',
+    bgIcon: 'Gemini',
+  },
+]
+
+const exportTargets = [
+  {
+    name: 'Notion',
+    description: 'Export directly to your Notion databases with rich formatting',
+    color: 'from-gray-800 to-gray-900',
+    icon: 'tabler:notebook',
+    bgIcon: 'Notion',
+  },
+  {
+    name: 'Obsidian',
+    description: 'Save to your Obsidian vault with YAML frontmatter support',
+    color: 'from-purple-500 to-purple-600',
+    icon: 'tabler:notes',
+    bgIcon: 'Obsidian',
+  },
+  {
+    name: 'Local Files',
+    description: 'Download as Markdown, JSON, or TXT for maximum flexibility',
+    color: 'from-blue-500 to-blue-600',
+    icon: 'tabler:folder-down',
+    bgIcon: 'Files',
+  },
+  {
+    name: 'Clipboard',
+    description: 'Copy to clipboard for quick pasting into any application',
+    color: 'from-green-500 to-green-600',
+    icon: 'tabler:clipboard-copy',
+    bgIcon: 'Copy',
   },
 ]
 ---
@@ -44,19 +81,19 @@ const platforms = [
       {
         platforms.map((platform) => (
           <div class="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100 dark:border-gray-700">
+            {/* Background brand text with opacity */}
+            <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+              <div class={`text-9xl font-black bg-gradient-to-br ${platform.color} bg-clip-text text-transparent select-none`}>
+                {platform.bgIcon[0]}
+              </div>
+            </div>
             <div class={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${platform.color} opacity-10 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500`}></div>
             <div class="relative">
-              <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">
-                {platform.name}
-              </h3>
-              <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
-                {platform.description}
-              </p>
-              <div class="mt-4 flex items-center text-primary-600 dark:text-primary-400 font-medium text-sm group-hover:translate-x-1 transition-transform">
-                Learn more
-                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                </svg>
+              <div class="flex items-center gap-3 mb-3">
+                <Icon name={platform.icon} class="w-10 h-10 text-primary-600 dark:text-primary-400" />
+                <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  {platform.name}
+                </h3>
               </div>
             </div>
           </div>
@@ -73,6 +110,44 @@ const platforms = [
         <span class="text-primary-700 dark:text-primary-300 font-medium">
           More platforms coming soon - Perplexity AI, Poe, and more!
         </span>
+      </div>
+    </div>
+
+    <!-- Export Targets Section -->
+    <div class="mt-24">
+      <div class="text-center mb-12">
+        <h3 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          Export to Your Favorite Note-Taking Apps
+        </h3>
+        <p class="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          Seamlessly save your conversations to the tools you already use
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* AI Platforms */}
+        {exportTargets.map((target) => (
+          <div class="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100 dark:border-gray-700">
+            {/* Background brand text with opacity */}
+            <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+              <div class={`text-9xl font-black bg-gradient-to-br ${target.color} bg-clip-text text-transparent select-none`}>
+                {target.bgIcon[0]}
+              </div>
+            </div>
+            <div class={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${target.color} opacity-10 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-500`}></div>
+            <div class="relative">
+              <div class="flex items-center gap-3 mb-3">
+                <Icon name={target.icon} class="w-10 h-10 text-primary-600 dark:text-primary-400" />
+                <h4 class="text-2xl font-bold text-gray-900 dark:text-white">
+                  {target.name}
+                </h4>
+              </div>
+              <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+                {target.description}
+              </p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </div>

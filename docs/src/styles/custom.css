@@ -1,44 +1,92 @@
 /* Custom CSS for Chat2Note Documentation */
+/* Match landing page theme colors */
 
 :root {
-  --sl-color-accent-low: #e0f2fe;
-  --sl-color-accent: #0ea5e9;
-  --sl-color-accent-high: #0284c7;
+  /* Primary brand colors matching landing page */
+  --sl-color-accent-low: #dbeafe;
+  --sl-color-accent: #3b82f6;
+  --sl-color-accent-high: #2563eb;
+
+  /* Neutral colors */
   --sl-color-white: #ffffff;
-  --sl-color-gray-1: #f8fafc;
-  --sl-color-gray-2: #f1f5f9;
-  --sl-color-gray-3: #e2e8f0;
-  --sl-color-gray-4: #cbd5e1;
-  --sl-color-gray-5: #94a3b8;
-  --sl-color-gray-6: #64748b;
-  --sl-color-black: #0f172a;
+  --sl-color-gray-1: #f9fafb;
+  --sl-color-gray-2: #f3f4f6;
+  --sl-color-gray-3: #e5e7eb;
+  --sl-color-gray-4: #d1d5db;
+  --sl-color-gray-5: #9ca3af;
+  --sl-color-gray-6: #6b7280;
+  --sl-color-black: #111827;
+
+  /* Typography */
+  --sl-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-/* Dark mode overrides */
+/* Dark mode overrides matching landing page dark theme */
 :root[data-theme='dark'] {
-  --sl-color-accent-low: #075985;
-  --sl-color-accent: #0ea5e9;
-  --sl-color-accent-high: #38bdf8;
-  --sl-color-white: #0f172a;
-  --sl-color-gray-1: #1e293b;
-  --sl-color-gray-2: #334155;
-  --sl-color-gray-3: #475569;
-  --sl-color-gray-4: #64748b;
-  --sl-color-gray-5: #94a3b8;
-  --sl-color-gray-6: #cbd5e1;
-  --sl-color-black: #f8fafc;
+  --sl-color-accent-low: #1e3a8a;
+  --sl-color-accent: #3b82f6;
+  --sl-color-accent-high: #60a5fa;
+  --sl-color-white: #030712;
+  --sl-color-gray-1: #111827;
+  --sl-color-gray-2: #1f2937;
+  --sl-color-gray-3: #374151;
+  --sl-color-gray-4: #4b5563;
+  --sl-color-gray-5: #6b7280;
+  --sl-color-gray-6: #9ca3af;
+  --sl-color-black: #f9fafb;
 }
 
 /* Custom styling for feature cards */
 .feature-card {
   padding: 1.5rem;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   border: 1px solid var(--sl-color-gray-3);
   background: var(--sl-color-gray-1);
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
 }
 
 .feature-card:hover {
   border-color: var(--sl-color-accent);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.1), 0 4px 6px -4px rgba(59, 130, 246, 0.1);
+  transform: translateY(-2px);
 }
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom link styles matching landing page */
+.sl-markdown-content a:not(.card-link) {
+  color: var(--sl-color-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.sl-markdown-content a:not(.card-link):hover {
+  border-bottom-color: var(--sl-color-accent);
+}
+
+/* Code block improvements */
+.sl-markdown-content pre {
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+/* Callout/Aside blocks with landing page styling */
+.sl-markdown-content aside {
+  border-radius: 0.75rem;
+  border-width: 1px;
+}
+
+/* Header matching landing page */
+header.header {
+  backdrop-filter: blur(12px);
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+:root[data-theme='dark'] header.header {
+  background-color: rgba(3, 7, 18, 0.8);
+}
+

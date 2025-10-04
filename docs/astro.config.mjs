@@ -1,11 +1,13 @@
 import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import tailwind from '@astrojs/tailwind'
+import icon from 'astro-icon'
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://chat2note.com',
   integrations: [
+    icon(),
     tailwind({
       // Disable base styles to avoid conflicts with Starlight
       applyBaseStyles: false,
@@ -36,42 +38,42 @@ export default defineConfig({
           translations: {
             'zh-CN': '快速开始',
           },
-          autogenerate: { directory: 'getting-started' },
+          autogenerate: { directory: 'docs/getting-started' },
         },
         {
           label: 'User Guide',
           translations: {
             'zh-CN': '用户指南',
           },
-          autogenerate: { directory: 'user-guide' },
+          autogenerate: { directory: 'docs/user-guide' },
         },
         {
           label: 'Integrations',
           translations: {
             'zh-CN': '集成',
           },
-          autogenerate: { directory: 'integrations' },
+          autogenerate: { directory: 'docs/integrations' },
         },
         {
           label: 'Troubleshooting',
           translations: {
             'zh-CN': '故障排除',
           },
-          autogenerate: { directory: 'troubleshooting' },
+          autogenerate: { directory: 'docs/troubleshooting' },
         },
         {
           label: 'Advanced',
           translations: {
             'zh-CN': '高级',
           },
-          autogenerate: { directory: 'advanced' },
+          autogenerate: { directory: 'docs/advanced' },
         },
         {
           label: 'Development',
           translations: {
             'zh-CN': '开发',
           },
-          autogenerate: { directory: 'development' },
+          autogenerate: { directory: 'docs/development' },
         },
       ],
       customCss: [

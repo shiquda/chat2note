@@ -10,6 +10,7 @@ This guide will help you export your first AI chat conversation using Chat2Note.
 ## Step 1: Open a Supported Chat Platform
 
 Chat2Note works with:
+
 - [ChatGPT](https://chat.openai.com) or [chatgpt.com](https://chatgpt.com)
 - [Claude](https://claude.ai)
 - [DeepSeek](https://chat.deepseek.com)
@@ -30,17 +31,20 @@ Click this button to open the export interface.
 ## Step 4: Choose Your Export Options
 
 ### Select Export Format
+
 - **Markdown** - Preserves formatting, great for documentation
 - **JSON** - Structured data, good for programmatic use
 - **TXT** - Plain text, simple and compatible
 
 ### Select Export Target
+
 - **Local File** - Downloads to your computer
 - **Notion** - Exports to a Notion database (requires setup)
 - **Obsidian** - Saves to your Obsidian vault
 - **Clipboard** - Copies to clipboard for pasting elsewhere
 
 ### Choose Message Scope (Optional)
+
 - **All messages** - Export the entire conversation
 - **Selected messages** - Choose specific messages
 - **User messages only** - Export only your prompts
