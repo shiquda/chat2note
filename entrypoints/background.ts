@@ -102,6 +102,17 @@ export default defineBackground(() => {
 
       console.log('Keyboard shortcut triggered, attempting to export conversation')
 
+      // Show in-progress notification immediately
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: 'SHOW_NOTIFICATION',
+          notificationType: 'progress',
+          message: t('notification_export_in_progress'),
+        })
+      } catch (notificationError) {
+        console.error('Failed to show in-progress notification:', notificationError)
+      }
+
       // Get default export options
       const { exportService } = await import('../src/services/export')
       const defaultOptions = await exportService.getDefaultExportOptions()

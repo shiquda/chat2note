@@ -1402,5 +1402,8 @@
   },
   "notification_export_success_shortcut": {
     "message": "Conversation exportée via le raccourci"
+  },
+  "notification_export_in_progress": {
+    "message": "Exportation de la conversation en cours..."
   }
 }
