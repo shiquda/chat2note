@@ -1399,5 +1399,8 @@
   "language_ko": {
     "message": "Coreano",
     "description": "Korean language option"
+  },
+  "notification_export_success_shortcut": {
+    "message": "Conversa exportada via atalho"
   }
 }

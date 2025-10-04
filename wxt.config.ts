@@ -21,6 +21,15 @@ export default defineConfig({
       'tabs',
       'https://api.notion.com/*',
     ],
+    commands: {
+      'export-conversation': {
+        suggested_key: {
+          default: 'Ctrl+Shift+E',
+          mac: 'Command+Shift+E',
+        },
+        description: 'Export conversation with default settings',
+      },
+    },
     host_permissions: [
       '*://chat.openai.com/*',
       '*://chatgpt.com/*',

@@ -1108,6 +1108,9 @@
   "notification_export_success_generic": {
     "message": "Conversation exported successfully"
   },
+  "notification_export_success_shortcut": {
+    "message": "Conversation exported via shortcut"
+  },
   "notification_export_failed_with_reason": {
     "message": "Export failed: $reason$",
     "placeholders": {

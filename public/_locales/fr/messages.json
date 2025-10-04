@@ -1399,5 +1399,8 @@
   "language_pt_desc": {
     "message": "Afficher l'interface en portugais",
     "description": "Portuguese language description"
+  },
+  "notification_export_success_shortcut": {
+    "message": "Conversation exportée via le raccourci"
   }
 }

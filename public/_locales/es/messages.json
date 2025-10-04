@@ -1399,5 +1399,8 @@
   "language_ko_desc": {
     "message": "Mostrar la interfaz en coreano",
     "description": "Korean language description"
+  },
+  "notification_export_success_shortcut": {
+    "message": "Conversación exportada mediante atajo"
   }
 }

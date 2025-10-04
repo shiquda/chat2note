@@ -1399,5 +1399,8 @@
   "language_es_desc": {
     "message": "Oberfläche auf Spanisch anzeigen",
     "description": "Spanish language description"
+  },
+  "notification_export_success_shortcut": {
+    "message": "Konversation über Shortcut exportiert"
   }
 }

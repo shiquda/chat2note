@@ -1399,5 +1399,8 @@
   "language_es": {
     "message": "Español",
     "description": "Spanish language option"
+  },
+  "notification_export_success_shortcut": {
+    "message": "단축키로 대화 내보내기 완료"
   }
 }

@@ -65,6 +65,12 @@ export function createMessageListener(exportHandler: ExportHandler) {
       return true
     }
 
+    // Handle export from keyboard shortcut
+    if ((message as any).type === 'EXPORT_FROM_KEYBOARD_SHORTCUT') {
+      handleRequest((message as any).options as Partial<ExportOptions> | undefined)
+      return true
+    }
+
     // Handle show notification from background script
     if ((message as any).type === 'SHOW_NOTIFICATION') {
       const notificationType = (message as any).notificationType as

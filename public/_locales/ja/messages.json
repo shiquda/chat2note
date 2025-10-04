@@ -1399,5 +1399,8 @@
   "language_es_desc": {
     "message": "インターフェースをスペイン語で表示",
     "description": "Spanish language description"
+  },
+  "notification_export_success_shortcut": {
+    "message": "会話がショートカットからエクスポートされました"
   }
 }

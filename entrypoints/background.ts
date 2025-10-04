@@ -41,6 +41,13 @@ export default defineBackground(() => {
     }
   )
 
+  // Listen for keyboard shortcuts
+  chrome.commands.onCommand.addListener(async (command: string) => {
+    if (command === 'export-conversation') {
+      await handleKeyboardShortcutExport()
+    }
+  })
+
   // Listen for messages from the content script
   chrome.runtime.onMessage.addListener(
     (message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
@@ -76,6 +83,105 @@ export default defineBackground(() => {
       return false
     }
   )
+
+  async function handleKeyboardShortcutExport() {
+    try {
+      // Get the current active tab
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+
+      if (!tab || !tab.url || !tab.id) {
+        console.error('No active tab found or tab is invalid')
+        return
+      }
+
+      // Check if the current tab is on a supported chat platform
+      if (!SUPPORTED_CONTEXT_PATTERNS.some(pattern => matchUrlPattern(tab.url!, pattern))) {
+        console.log('Not on a supported chat platform, ignoring shortcut')
+        return
+      }
+
+      console.log('Keyboard shortcut triggered, attempting to export conversation')
+
+      // Get default export options
+      const { exportService } = await import('../src/services/export')
+      const defaultOptions = await exportService.getDefaultExportOptions()
+
+      // Send message to content script to extract and export conversation
+      const response = await chrome.tabs.sendMessage(tab.id, {
+        type: 'EXPORT_FROM_KEYBOARD_SHORTCUT',
+        options: defaultOptions,
+      })
+
+      if (response && response.success) {
+        console.log('Keyboard shortcut export succeeded')
+
+        // Generate success message based on export target and format
+        let successMessage = t('notification_export_success_shortcut')
+        if (response.result?.data) {
+          const data = response.result.data
+          const format = defaultOptions.format
+
+          if (data.filename) {
+            // Local file export
+            successMessage = t('notification_export_success', [
+              t('target_local'),
+              t(`format_${format}`),
+            ])
+          } else if (data.url || data.pageUrl) {
+            // Notion export
+            successMessage = t('notification_export_success', [
+              t('target_notion'),
+              t(`format_${format}`),
+            ])
+          } else if (data.notePath) {
+            // Obsidian export
+            successMessage = t('notification_export_obsidian_success', [data.notePath])
+          } else if (data.contentLength) {
+            // Clipboard export
+            successMessage = t('notification_export_success', [
+              t('target_clipboard'),
+              t(`format_${format}`),
+            ])
+          }
+        }
+
+        const notificationMessage = response.result?.message ?? successMessage
+        const link = response.result?.pageUrl
+          ? {
+              label: t('notification_view_in_notion'),
+              href: response.result.pageUrl,
+            }
+          : undefined
+
+        // Send success notification to content script
+        try {
+          await chrome.tabs.sendMessage(tab.id, {
+            type: 'SHOW_NOTIFICATION',
+            notificationType: 'success',
+            message: notificationMessage,
+            link,
+          })
+        } catch (notificationError) {
+          console.error('Failed to send success notification:', notificationError)
+        }
+      } else {
+        console.error('Keyboard shortcut export failed:', response?.result?.error)
+
+        // Send error notification to content script
+        try {
+          await chrome.tabs.sendMessage(tab.id, {
+            type: 'SHOW_NOTIFICATION',
+            notificationType: 'error',
+            message: response?.result?.error || t('notification_export_failed'),
+          })
+        } catch (notificationError) {
+          console.error('Failed to send error notification:', notificationError)
+        }
+      }
+    } catch (error) {
+      console.error('Error handling keyboard shortcut export:', error)
+    }
+  }
 
   async function handleExportConversation(
     conversation: ChatConversation,
