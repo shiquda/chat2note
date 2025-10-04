@@ -24,8 +24,10 @@ body {
   display: grid;
   grid-template-columns: 280px 1fr;
   min-height: 100vh;
+  height: 100vh;
   background: var(--bg-body);
   color: var(--text-primary);
+  overflow: hidden;
 }
 
 @media (max-width: 968px) {
@@ -489,6 +491,8 @@ label.button:disabled {
   background: var(--bg-surface);
   border-right: 1px solid var(--border-subtle);
   padding: 2rem 1.5rem;
+  /* Reserve space for the fixed save bar when scrolling */
+  padding-bottom: calc(2rem + 100px);
   overflow-y: auto;
   position: sticky;
   top: 0;
@@ -643,8 +647,11 @@ label.button:disabled {
 /* Content Area Styles */
 .content-area {
   grid-column: 2;
-  padding: 2rem 2.5rem 2rem;
+  padding: 2rem 2.5rem;
+  /* Extra bottom padding keeps content clear of the fixed save bar */
+  padding-bottom: calc(2rem + 100px);
   overflow-y: auto;
+  height: 100vh;
 }
 
 .content-container {
@@ -915,22 +922,29 @@ label.button:disabled {
   .container {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
+    height: auto;
+    overflow: visible;
   }
 
   .sidebar {
     grid-column: 1;
     grid-row: 1;
     height: auto;
+    overflow: visible;
     position: static;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
     padding: 1.5rem;
+    padding-bottom: calc(1.5rem + 100px);
   }
 
   .content-area {
     grid-column: 1;
     grid-row: 2;
     padding: 1.5rem;
+    padding-bottom: calc(1.5rem + 100px);
+    height: auto;
+    overflow: visible;
   }
 
   .sidebar-nav {
@@ -950,10 +964,12 @@ label.button:disabled {
 @media (max-width: 600px) {
   .sidebar {
     padding: 1rem;
+    padding-bottom: calc(1rem + 100px);
   }
 
   .content-area {
     padding: 1rem;
+    padding-bottom: calc(1rem + 100px);
   }
 
   .content-panel {
@@ -1028,11 +1044,6 @@ label.button:disabled {
   background: var(--bg-subtle);
   border-radius: 6px;
   border: 1px solid var(--border-subtle);
-}
-
-/* Adjust content area to account for fixed save bar */
-.content-area {
-  padding-bottom: 100px; /* Space for fixed save bar */
 }
 
 @media (max-width: 768px) {
