@@ -461,6 +461,30 @@
     "message": "アクティブな開発中",
     "description": "Value for project status badge"
   },
+  "about_website_label": {
+    "message": "公式サイト",
+    "description": "Label for official website card"
+  },
+  "about_website_description": {
+    "message": "chat2note.com で最新情報や機能、プランをチェックできます。",
+    "description": "Helper text for official website card"
+  },
+  "about_user_manual_label": {
+    "message": "ユーザーマニュアル",
+    "description": "Label for user manual card"
+  },
+  "about_user_manual_link_label": {
+    "message": "ドキュメントを開く",
+    "description": "Link text for user manual card"
+  },
+  "about_user_manual_description": {
+    "message": "インストールやエクスポート、ノート連携までを段階的に解説します。",
+    "description": "Helper text for user manual card"
+  },
+  "about_support_label": {
+    "message": "サポート用メール",
+    "description": "Label for support email card"
+  },
   "about_highlights_title": {
     "message": "Chat2Noteの特徴",
     "description": "Highlights section title"
@@ -490,7 +514,7 @@
     "description": "Highlight title for export"
   },
   "about_support_email_label": {
-    "message": "チームにメールする (hello@chat2note.app)",
+    "message": "チームにメールする (support@chat2note.com)",
     "description": "Support link text for email"
   },
   "about_highlight_integrations_title": {
@@ -502,8 +526,8 @@
     "description": "Highlight description for capture"
   },
   "about_support_description": {
-    "message": "ご連絡をお待ちしております。最適な方法でお問い合わせください。",
-    "description": "Support section description"
+    "message": "メールでご連絡ください。1営業日以内に返信いたします。",
+    "description": "Support card helper text"
   },
   "about_highlight_export_description": {
     "message": "Markdown、JSON、またはプレーンテキストとしてエクスポート。ファイル名とメタデータはカスタマイズ可能です。",
@@ -516,6 +540,38 @@
   "about_privacy_description": {
     "message": "すべての処理はお使いのブラウザ内で行われます。Chat2Noteは、明示的にノートブックの保存先を接続しない限り、会話をアップロードすることはありません。",
     "description": "Privacy section description"
+  },
+  "about_links_title": {
+    "message": "公式サイトとサポート",
+    "description": "Title for official links section"
+  },
+  "about_links_description": {
+    "message": "Chat2Note の公式チャネルで最新情報とサポートをご確認ください。",
+    "description": "Description for official links section"
+  },
+  "about_links_website": {
+    "message": "公式サイトを見る",
+    "description": "Link title for website card"
+  },
+  "about_links_website_description": {
+    "message": "chat2note.com でアップデートや機能、プランをチェックできます。",
+    "description": "Description for website link card"
+  },
+  "about_links_user_manual": {
+    "message": "ユーザーマニュアルを開く",
+    "description": "Link title for manual card"
+  },
+  "about_links_user_manual_description": {
+    "message": "会話の保存とエクスポート手順をステップごとに紹介しています。",
+    "description": "Description for manual link card"
+  },
+  "about_links_support": {
+    "message": "サポートに連絡する",
+    "description": "Link title for support card"
+  },
+  "about_links_support_description": {
+    "message": "support@chat2note.com までメールでお問い合わせください。",
+    "description": "Description for support link card"
   },
   "notion_api_token": {
     "message": "Notion APIトークン",

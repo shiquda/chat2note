@@ -465,6 +465,30 @@
     "message": "Aktive Entwicklung",
     "description": "Wert für den Projektstatus"
   },
+  "about_website_label": {
+    "message": "Offizielle Website",
+    "description": "Beschriftung für die Website-Karte"
+  },
+  "about_website_description": {
+    "message": "Erfahre mehr über Updates, Funktionen und Preise auf chat2note.com.",
+    "description": "Hilfetext für die Website-Karte"
+  },
+  "about_user_manual_label": {
+    "message": "Benutzerhandbuch",
+    "description": "Beschriftung für die Handbuch-Karte"
+  },
+  "about_user_manual_link_label": {
+    "message": "Dokumentation öffnen",
+    "description": "Linktext für die Handbuch-Karte"
+  },
+  "about_user_manual_description": {
+    "message": "Schritt-für-Schritt-Anleitungen zu Installation, Exporten und Integrationen.",
+    "description": "Hilfetext für die Handbuch-Karte"
+  },
+  "about_support_label": {
+    "message": "Support-E-Mail",
+    "description": "Beschriftung für die Support-E-Mail-Karte"
+  },
   "about_highlights_title": {
     "message": "Das macht Chat2Note besonders",
     "description": "Titel des Highlights-Abschnitts"
@@ -501,16 +525,48 @@
     "message": "Die Verarbeitung erfolgt ausschließlich im Browser. Chat2Note sendet nichts, solange du keine Zielintegration verbindest.",
     "description": "Beschreibung des Datenschutzabschnitts"
   },
+  "about_links_title": {
+    "message": "Offizielle Website & Support",
+    "description": "Titel für den Abschnitt mit offiziellen Links"
+  },
+  "about_links_description": {
+    "message": "Nutze die offiziellen Chat2Note-Kanäle, um Neuigkeiten zu erhalten und Unterstützung zu bekommen.",
+    "description": "Beschreibung für den Abschnitt mit offiziellen Links"
+  },
+  "about_links_website": {
+    "message": "Offizielle Website besuchen",
+    "description": "Linktitel für die Website-Karte"
+  },
+  "about_links_website_description": {
+    "message": "Informiere dich über Features, Updates und Preise auf chat2note.com.",
+    "description": "Beschreibung für den Website-Link"
+  },
+  "about_links_user_manual": {
+    "message": "Benutzerhandbuch öffnen",
+    "description": "Linktitel für die Handbuch-Karte"
+  },
+  "about_links_user_manual_description": {
+    "message": "Ausführliche Schritt-für-Schritt-Anleitungen zum Erfassen und Exportieren deiner Chats.",
+    "description": "Beschreibung für den Handbuch-Link"
+  },
+  "about_links_support": {
+    "message": "Support kontaktieren",
+    "description": "Linktitel für die Support-Karte"
+  },
+  "about_links_support_description": {
+    "message": "Schreibe an support@chat2note.com, wenn du Hilfe oder Feedback hast.",
+    "description": "Beschreibung für den Support-Link"
+  },
   "about_support_title": {
     "message": "Hilfe nötig oder Lust mitzumachen?",
     "description": "Titel des Support-Abschnitts"
   },
   "about_support_description": {
-    "message": "Melde dich über den Kanal, der dir am besten passt.",
-    "description": "Beschreibung des Support-Abschnitts"
+    "message": "Schreib uns eine E-Mail – wir antworten innerhalb eines Werktags.",
+    "description": "Hilfetext für die Support-E-Mail-Karte"
   },
   "about_support_email_label": {
-    "message": "Schreib dem Team eine E-Mail (hello@chat2note.app)",
+    "message": "Schreib dem Team eine E-Mail (support@chat2note.com)",
     "description": "Linktext für den E-Mail-Support"
   },
   "about_support_issue_label": {

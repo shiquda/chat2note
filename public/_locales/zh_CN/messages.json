@@ -441,6 +441,30 @@
     "message": "持续迭代中",
     "description": "项目状态值"
   },
+  "about_website_label": {
+    "message": "官方网站",
+    "description": "官网卡片标签"
+  },
+  "about_website_description": {
+    "message": "在 chat2note.com 获取最新功能介绍、更新动态与订阅信息。",
+    "description": "官网卡片辅助文案"
+  },
+  "about_user_manual_label": {
+    "message": "用户手册",
+    "description": "手册卡片标签"
+  },
+  "about_user_manual_link_label": {
+    "message": "打开文档中心",
+    "description": "手册卡片链接文本"
+  },
+  "about_user_manual_description": {
+    "message": "逐步指导你完成安装、导出配置以及与笔记工具联动。",
+    "description": "手册卡片辅助文案"
+  },
+  "about_support_label": {
+    "message": "支持邮箱",
+    "description": "支持邮箱卡片标签"
+  },
   "about_highlights_title": {
     "message": "Chat2Note 的亮点",
     "description": "亮点模块标题"
@@ -477,16 +501,48 @@
     "message": "所有处理都在浏览器本地完成；除非你主动连接目标笔记库，否则不会上传对话内容。",
     "description": "隐私模块描述"
   },
+  "about_links_title": {
+    "message": "官网与支持",
+    "description": "官方资源模块标题"
+  },
+  "about_links_description": {
+    "message": "访问 Chat2Note 的官方渠道，获取最新资讯与使用帮助。",
+    "description": "官方资源模块描述"
+  },
+  "about_links_website": {
+    "message": "前往官方网站",
+    "description": "官网链接标题"
+  },
+  "about_links_website_description": {
+    "message": "在 chat2note.com 查看功能亮点、版本更新和订阅方案。",
+    "description": "官网链接描述"
+  },
+  "about_links_user_manual": {
+    "message": "打开用户手册",
+    "description": "手册链接标题"
+  },
+  "about_links_user_manual_description": {
+    "message": "获取捕获与导出对话的操作步骤与最佳实践。",
+    "description": "手册链接描述"
+  },
+  "about_links_support": {
+    "message": "联系支持团队",
+    "description": "支持链接标题"
+  },
+  "about_links_support_description": {
+    "message": "如需帮助或反馈，请发送邮件至 support@chat2note.com。",
+    "description": "支持链接描述"
+  },
   "about_support_title": {
     "message": "需要帮助或想参与贡献？",
     "description": "支持模块标题"
   },
   "about_support_description": {
-    "message": "欢迎随时联系，我们会尽快回应。",
-    "description": "支持模块描述"
+    "message": "邮件联系我们，我们会在 1 个工作日内回复。",
+    "description": "支持邮箱卡片描述"
   },
   "about_support_email_label": {
-    "message": "发送邮件给团队（hello@chat2note.app）",
+    "message": "发送邮件给团队（support@chat2note.com）",
     "description": "支持链接：邮件"
   },
   "about_support_issue_label": {

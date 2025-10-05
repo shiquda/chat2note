@@ -461,6 +461,30 @@
     "message": "활성 개발 중",
     "description": "Value for project status badge"
   },
+  "about_website_label": {
+    "message": "공식 웹사이트",
+    "description": "Label for official website card"
+  },
+  "about_website_description": {
+    "message": "chat2note.com에서 최신 업데이트, 기능, 요금제를 확인하세요.",
+    "description": "Helper text for official website card"
+  },
+  "about_user_manual_label": {
+    "message": "사용자 매뉴얼",
+    "description": "Label for user manual card"
+  },
+  "about_user_manual_link_label": {
+    "message": "문서 열기",
+    "description": "Link text for user manual card"
+  },
+  "about_user_manual_description": {
+    "message": "설치, 내보내기, 통합 설정을 단계별로 안내합니다.",
+    "description": "Helper text for user manual card"
+  },
+  "about_support_label": {
+    "message": "지원 이메일",
+    "description": "Label for support email card"
+  },
   "open_source_nav": {
     "message": "오픈소스 라이선스",
     "description": "Sidebar navigation label for open source page"
@@ -490,7 +514,7 @@
     "description": "Highlight title for integrations"
   },
   "about_support_email_label": {
-    "message": "팀에 이메일 보내기 (hello@chat2note.app)",
+    "message": "팀에 이메일 보내기 (support@chat2note.com)",
     "description": "Support link text for email"
   },
   "about_highlight_integrations_description": {
@@ -505,13 +529,45 @@
     "message": "모든 처리 과정은 사용자의 브라우저 내에서 이루어집니다. Chat2Note는 사용자가 명시적으로 노트북 대상을 연결하지 않는 한 대화 내용을 절대 업로드하지 않습니다.",
     "description": "Privacy section description"
   },
+  "about_links_title": {
+    "message": "공식 웹사이트 및 지원",
+    "description": "Title for official links section"
+  },
+  "about_links_description": {
+    "message": "Chat2Note 공식 채널에서 최신 소식과 도움말을 확인하세요.",
+    "description": "Description for official links section"
+  },
+  "about_links_website": {
+    "message": "공식 웹사이트 방문",
+    "description": "Link title for website card"
+  },
+  "about_links_website_description": {
+    "message": "chat2note.com에서 기능, 업데이트, 요금제를 살펴보세요.",
+    "description": "Description for website link card"
+  },
+  "about_links_user_manual": {
+    "message": "사용자 매뉴얼 열기",
+    "description": "Link title for manual card"
+  },
+  "about_links_user_manual_description": {
+    "message": "대화 캡처와 내보내기 방법을 단계별로 안내합니다.",
+    "description": "Description for manual link card"
+  },
+  "about_links_support": {
+    "message": "지원팀에 문의하기",
+    "description": "Link title for support card"
+  },
+  "about_links_support_description": {
+    "message": "도움이나 의견이 필요하면 support@chat2note.com 으로 이메일을 보내주세요.",
+    "description": "Description for support link card"
+  },
   "about_highlight_capture_description": {
     "message": "역할 인식 형식 및 컨텍스트 메타데이터를 포함한 전체 AI 채팅 세션을 캡처합니다.",
     "description": "Highlight description for capture"
   },
   "about_support_description": {
-    "message": "문의사항이 있으시면 언제든지 연락주세요. 가장 편한 채널을 선택해 주세요.",
-    "description": "Support section description"
+    "message": "이메일을 보내주시면 1영업일 이내에 답변드릴게요.",
+    "description": "Support card helper text"
   },
   "about_highlight_export_description": {
     "message": "Markdown, JSON 또는 일반 텍스트로 내보내기. 사용자 지정 가능한 파일 이름과 메타데이터를 포함합니다.",

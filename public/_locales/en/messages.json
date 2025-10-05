@@ -501,6 +501,30 @@
     "message": "Active development",
     "description": "Value for project status badge"
   },
+  "about_website_label": {
+    "message": "Official website",
+    "description": "Label for official website card"
+  },
+  "about_website_description": {
+    "message": "Discover the latest product news, feature highlights, and pricing on chat2note.com.",
+    "description": "Helper text for official website card"
+  },
+  "about_user_manual_label": {
+    "message": "User manual",
+    "description": "Label for user manual card"
+  },
+  "about_user_manual_link_label": {
+    "message": "Open documentation",
+    "description": "Link text for user manual card"
+  },
+  "about_user_manual_description": {
+    "message": "Step-by-step guides covering installation, exports, and notebook integrations.",
+    "description": "Helper text for user manual card"
+  },
+  "about_support_label": {
+    "message": "Support email",
+    "description": "Label for support email card"
+  },
   "about_highlights_title": {
     "message": "What makes Chat2Note different",
     "description": "Highlights section title"
@@ -537,16 +561,48 @@
     "message": "All processing happens in your browser. Chat2Note never uploads your conversations unless you explicitly connect a notebook destination.",
     "description": "Privacy section description"
   },
+  "about_links_title": {
+    "message": "Official resources",
+    "description": "Title for official links section"
+  },
+  "about_links_description": {
+    "message": "Visit our official channels to stay updated and get help when you need it.",
+    "description": "Description for official links section"
+  },
+  "about_links_website": {
+    "message": "Visit the official website",
+    "description": "Link title for website card"
+  },
+  "about_links_website_description": {
+    "message": "See feature overviews, pricing options, and announcements on chat2note.com.",
+    "description": "Description for website link card"
+  },
+  "about_links_user_manual": {
+    "message": "Open the user manual",
+    "description": "Link title for manual card"
+  },
+  "about_links_user_manual_description": {
+    "message": "Read how-to articles and best practices for exporting conversations.",
+    "description": "Description for manual link card"
+  },
+  "about_links_support": {
+    "message": "Contact support",
+    "description": "Link title for support card"
+  },
+  "about_links_support_description": {
+    "message": "Email our team at support@chat2note.com for assistance or feedback.",
+    "description": "Description for support link card"
+  },
   "about_support_title": {
     "message": "Need help or want to contribute?",
     "description": "Support section title"
   },
   "about_support_description": {
-    "message": "We're happy to hear from you. Choose the channel that works best for you.",
-    "description": "Support section description"
+    "message": "Email us any time and we'll get back within one business day.",
+    "description": "Support card helper text"
   },
   "about_support_email_label": {
-    "message": "Email the team (hello@chat2note.app)",
+    "message": "Email the team (support@chat2note.com)",
     "description": "Support link text for email"
   },
   "about_support_issue_label": {

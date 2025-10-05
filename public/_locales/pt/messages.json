@@ -457,6 +457,30 @@
     "message": "Desenvolvimento ativo",
     "description": "Value for project status badge"
   },
+  "about_website_label": {
+    "message": "Site oficial",
+    "description": "Label for official website card"
+  },
+  "about_website_description": {
+    "message": "Conheça atualizações, recursos e planos em chat2note.com.",
+    "description": "Helper text for official website card"
+  },
+  "about_user_manual_label": {
+    "message": "Manual do usuário",
+    "description": "Label for user manual card"
+  },
+  "about_user_manual_link_label": {
+    "message": "Abrir documentação",
+    "description": "Link text for user manual card"
+  },
+  "about_user_manual_description": {
+    "message": "Tutoriais passo a passo sobre instalação, exportações e integrações.",
+    "description": "Helper text for user manual card"
+  },
+  "about_support_label": {
+    "message": "E-mail de suporte",
+    "description": "Label for support email card"
+  },
   "theme_dark_desc": {
     "message": "Superfícies escuras com texto claro",
     "description": "Dark theme description"
@@ -498,8 +522,8 @@
     "description": "Highlight description for export"
   },
   "about_support_description": {
-    "message": "Ficamos felizes em saber de você. Escolha o canal que funciona melhor para você.",
-    "description": "Support section description"
+    "message": "Envie um e-mail e responderemos em até um dia útil.",
+    "description": "Support card helper text"
   },
   "about_highlight_capture_description": {
     "message": "Capture sessões completas de chat de IA com formatação consciente de funções e metadados contextuais.",
@@ -513,8 +537,40 @@
     "message": "Todo o processamento acontece no seu navegador. O Chat2Note nunca faz upload das suas conversas, a menos que você conecte explicitamente um destino de bloco de notas.",
     "description": "Privacy section description"
   },
+  "about_links_title": {
+    "message": "Site oficial e suporte",
+    "description": "Title for official links section"
+  },
+  "about_links_description": {
+    "message": "Acesse os canais oficiais do Chat2Note para novidades e ajuda.",
+    "description": "Description for official links section"
+  },
+  "about_links_website": {
+    "message": "Visitar o site oficial",
+    "description": "Link title for website card"
+  },
+  "about_links_website_description": {
+    "message": "Veja anúncios, recursos e planos em chat2note.com.",
+    "description": "Description for website link card"
+  },
+  "about_links_user_manual": {
+    "message": "Abrir o manual do usuário",
+    "description": "Link title for manual card"
+  },
+  "about_links_user_manual_description": {
+    "message": "Guias detalhados para capturar e exportar conversas.",
+    "description": "Description for manual link card"
+  },
+  "about_links_support": {
+    "message": "Falar com o suporte",
+    "description": "Link title for support card"
+  },
+  "about_links_support_description": {
+    "message": "Envie um e-mail para support@chat2note.com para receber ajuda ou enviar feedback.",
+    "description": "Description for support link card"
+  },
   "about_support_email_label": {
-    "message": "Enviar email para a equipe (hello@chat2note.app)",
+    "message": "Enviar email para a equipe (support@chat2note.com)",
     "description": "Support link text for email"
   },
   "about_resources_roadmap": {

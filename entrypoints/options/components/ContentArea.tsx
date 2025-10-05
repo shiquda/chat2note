@@ -13,6 +13,9 @@ import {
   IconDeviceDesktop,
   IconSunHigh,
   IconMoonStars,
+  IconWorld,
+  IconBook,
+  IconMail,
 } from '@tabler/icons-react'
 import { useTranslation } from '../../../src/i18n/react'
 import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
@@ -1038,6 +1041,30 @@ export default function ContentArea({
       },
     ]
 
+    const resourceLinks = [
+      {
+        icon: IconWorld,
+        title: t('about_links_website'),
+        description: t('about_links_website_description'),
+        href: 'https://chat2note.com',
+        external: true,
+      },
+      {
+        icon: IconBook,
+        title: t('about_links_user_manual'),
+        description: t('about_links_user_manual_description'),
+        href: 'https://chat2note.com/docs',
+        external: true,
+      },
+      {
+        icon: IconMail,
+        title: t('about_links_support'),
+        description: t('about_links_support_description'),
+        href: 'mailto:support@chat2note.com',
+        external: false,
+      },
+    ]
+
     return (
       <div className="content-panel">
         <div className="panel-header">
@@ -1057,6 +1084,37 @@ export default function ContentArea({
               <span className="metadata-label">{t('about_status_label')}</span>
               <span className="metadata-value">{t('about_status_value')}</span>
             </div>
+            <div className="metadata-card">
+              <span className="metadata-label">{t('about_website_label')}</span>
+              <a
+                className="metadata-link"
+                href="https://chat2note.com"
+                target="_blank"
+                rel="noreferrer"
+              >
+                chat2note.com
+              </a>
+              <p className="metadata-description">{t('about_website_description')}</p>
+            </div>
+            <div className="metadata-card">
+              <span className="metadata-label">{t('about_user_manual_label')}</span>
+              <a
+                className="metadata-link"
+                href="https://chat2note.com/docs"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t('about_user_manual_link_label')}
+              </a>
+              <p className="metadata-description">{t('about_user_manual_description')}</p>
+            </div>
+            <div className="metadata-card">
+              <span className="metadata-label">{t('about_support_label')}</span>
+              <a className="metadata-link" href="mailto:support@chat2note.com">
+                support@chat2note.com
+              </a>
+              <p className="metadata-description">{t('about_support_description')}</p>
+            </div>
           </div>
 
           <section className="about-section">
@@ -1069,6 +1127,34 @@ export default function ContentArea({
                 </li>
               ))}
             </ul>
+          </section>
+
+          <section className="about-section">
+            <h3 className="section-title">{t('about_links_title')}</h3>
+            <p className="section-description">{t('about_links_description')}</p>
+            <div className="resource-grid">
+              {resourceLinks.map(link => {
+                const Icon = link.icon
+                return (
+                  <a
+                    key={link.title}
+                    className="resource-card"
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noreferrer' : undefined}
+                  >
+                    <Icon className="resource-icon" aria-hidden="true" />
+                    <div className="resource-content">
+                      <span className="resource-title">{link.title}</span>
+                      <p className="resource-description">{link.description}</p>
+                    </div>
+                    {link.external && (
+                      <IconExternalLink className="resource-external-icon" aria-hidden="true" />
+                    )}
+                  </a>
+                )
+              })}
+            </div>
           </section>
 
           <section className="about-section">
