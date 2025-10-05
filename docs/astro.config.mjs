@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import tailwind from '@astrojs/tailwind'
 import icon from 'astro-icon'
-import { imagetools } from 'astro-image-tools'
 
 // https://astro.build/config
 export default defineConfig({
