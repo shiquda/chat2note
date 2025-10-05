@@ -1,7 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components'
 
-const platforms = [
+const primaryPlatforms = [
   {
     name: 'ChatGPT',
     url: 'https://chat.openai.com',
@@ -29,6 +29,29 @@ const platforms = [
     color: 'from-purple-500 to-pink-600',
     icon: 'tabler:sparkles',
     bgIcon: 'Gemini',
+  },
+]
+
+const secondaryPlatforms = [
+  {
+    name: 'Kimi',
+    url: 'https://kimi.com',
+    description: 'Moonshot AI\'s flagship assistant for Chinese users',
+  },
+  {
+    name: 'Yuanbao',
+    url: 'https://yuanbao.tencent.com',
+    description: "Tencent's enterprise-ready AI assistant",
+  },
+  {
+    name: 'Doubao',
+    url: 'https://doubao.com',
+    description: "ByteDance's productivity-focused AI workspace",
+  },
+  {
+    name: 'Grok',
+    url: 'https://grok.com',
+    description: 'xAI\'s real-time conversational assistant',
   },
 ]
 
@@ -72,14 +95,14 @@ const exportTargets = [
         Works With Your Favorite AI Platforms
       </h2>
       <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-        Seamlessly integrate with the most popular AI chat platforms
+        Seamlessly integrate with the most popular global AI chat platforms plus regional leaders
       </p>
     </div>
 
     <!-- Platforms Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {
-        platforms.map((platform) => (
+        primaryPlatforms.map((platform) => (
           <div class="group relative overflow-hidden bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100 dark:border-gray-700">
             {/* Background brand text with opacity */}
             <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
@@ -99,6 +122,35 @@ const exportTargets = [
           </div>
         ))
       }
+    </div>
+
+    <!-- Secondary Platforms -->
+    <div class="mt-12">
+      <div class="text-center mb-6">
+        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">
+          Plus regional favorites trusted by our community
+        </h3>
+        <p class="text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+          Built-in support for additional AI platforms popular in Asia and emerging markets.
+        </p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4">
+        {secondaryPlatforms.map(platform => (
+          <a
+            href={platform.url}
+            class="group relative overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900/60 px-6 py-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <div class="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+              {platform.name}
+            </div>
+            <div class="text-sm text-gray-500 dark:text-gray-400 max-w-xs">
+              {platform.description}
+            </div>
+          </a>
+        ))}
+      </div>
     </div>
 
     <!-- Coming Soon Badge -->

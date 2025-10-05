@@ -7,7 +7,7 @@ description: Learn which AI chat platforms are supported by Chat2Note.
 
 Chat2Note integrates seamlessly with popular AI chat platforms, allowing you to export conversations directly from your browser.
 
-## Supported Platforms
+## Primary Platforms
 
 ### ChatGPT
 
@@ -79,15 +79,7 @@ Chat2Note integrates seamlessly with popular AI chat platforms, allowing you to 
 - Google account
 - Chrome, Firefox, Edge, or Brave browser
 
-## How It Works
-
-1. **Install Chat2Note** in your browser
-2. **Visit any supported platform** and start a conversation
-3. **Click the export button** that appears on the page
-4. **Choose your export format** and destination
-5. **Export your conversation** with one click
-
-## Platform Comparison
+## Primary Platform Comparison
 
 | Feature     | ChatGPT | Claude | DeepSeek | Gemini |
 | ----------- | ------- | ------ | -------- | ------ |
@@ -95,6 +87,58 @@ Chat2Note integrates seamlessly with popular AI chat platforms, allowing you to 
 | Markdown    | ✅      | ✅     | ✅       | ✅     |
 | Images      | ⚠️      | ❌     | ❌       | ⚠️     |
 | LaTeX       | ✅      | ✅     | ✅       | ⚠️     |
+
+## Regional & Emerging Platforms
+
+These platforms are gaining traction in Asia and the xAI ecosystem. Chat2Note provides the same export workflow, ensuring consistent metadata, formatting, and automation support.
+
+### Kimi
+
+**Website:** [kimi.com](https://kimi.com)
+
+**Highlights:**
+
+- ✅ API-level extraction for high accuracy
+- ✅ Preserves message ordering and timestamps
+- ✅ Great for Moonshot AI users working in Chinese
+
+### Yuanbao
+
+**Website:** [yuanbao.tencent.com](https://yuanbao.tencent.com)
+
+**Highlights:**
+
+- ✅ Captures enterprise-ready conversations from Tencent Yuanbao
+- ✅ Includes structured metadata from authenticated sessions
+- ✅ Ideal for teams operating within Tencent ecosystems
+
+### Doubao
+
+**Website:** [doubao.com](https://doubao.com)
+
+**Highlights:**
+
+- ✅ Optimized for ByteDance's Doubao workspace
+- ✅ Supports threaded replies and assistant suggestions
+- ✅ Perfect companion for Feishu/Lark productivity flows
+
+### Grok
+
+**Website:** [grok.com](https://grok.com)
+
+**Highlights:**
+
+- ✅ Extracts real-time conversations from xAI's Grok interface
+- ✅ Retrieves metadata when available
+- ✅ Excellent for researchers needing up-to-date insights
+
+## How It Works
+
+1. **Install Chat2Note** in your browser
+2. **Visit any supported platform** and start a conversation
+3. **Click the export button** that appears on the page
+4. **Choose your export format** and destination
+5. **Export your conversation** with one click
 
 ## Coming Soon
 

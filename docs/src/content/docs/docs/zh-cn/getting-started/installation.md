@@ -45,7 +45,7 @@ Chat2Note 适用于 Chrome、Firefox 和其他基于 Chromium 的浏览器。按
 安装后，您应该看到：
 
 1. 浏览器工具栏中的 Chat2Note 图标
-2. 当您访问支持的 AI 聊天平台（ChatGPT、Claude 等）时，您将看到导出按钮出现
+2. 当您访问支持的 AI 聊天平台（ChatGPT、Claude、DeepSeek、Gemini、Kimi、腾讯元宝、豆包、Grok 等）时，您将看到导出按钮出现
 
 ## 下一步
 

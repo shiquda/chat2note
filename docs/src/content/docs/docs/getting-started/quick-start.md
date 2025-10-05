@@ -11,10 +11,19 @@ This guide will help you export your first AI chat conversation using Chat2Note.
 
 Chat2Note works with:
 
+**Primary platforms**
+
 - [ChatGPT](https://chat.openai.com) or [chatgpt.com](https://chatgpt.com)
 - [Claude](https://claude.ai)
 - [DeepSeek](https://chat.deepseek.com)
 - [Gemini](https://gemini.google.com)
+
+**Additional supported platforms**
+
+- [Kimi](https://kimi.com)
+- [Yuanbao](https://yuanbao.tencent.com)
+- [Doubao](https://doubao.com)
+- [Grok](https://grok.com)
 
 Navigate to any of these platforms in your browser.
 

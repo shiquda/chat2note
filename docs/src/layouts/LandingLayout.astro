@@ -6,7 +6,7 @@ interface Props {
 
 const {
   title = 'Chat2Note - Export AI Conversations to Notion & Obsidian',
-  description = 'Privacy-first browser extension for exporting ChatGPT, Claude, DeepSeek, and Gemini conversations to Notion databases and Obsidian vaults. Perfect for knowledge management and building your second brain.',
+  description = 'Privacy-first browser extension for exporting ChatGPT, Claude, DeepSeek, Gemini, Kimi, Yuanbao, Doubao, and Grok conversations to Notion databases and Obsidian vaults. Perfect for knowledge management and building your second brain.',
 } = Astro.props
 ---
 
@@ -75,6 +75,10 @@ const {
             "Export Claude conversations",
             "Export DeepSeek conversations",
             "Export Gemini conversations",
+            "Export Kimi conversations",
+            "Export Yuanbao conversations",
+            "Export Doubao conversations",
+            "Export Grok conversations",
             "Multiple export formats (Markdown, JSON, TXT)",
             "Notion integration for knowledge management",
             "Obsidian integration for second brain",
@@ -96,7 +100,7 @@ const {
               "name": "What platforms does Chat2Note support?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Chat2Note currently supports ChatGPT (chatgpt.com), Claude (claude.ai), DeepSeek (chat.deepseek.com), and Gemini (gemini.google.com)."
+                "text": "Chat2Note currently supports ChatGPT (chatgpt.com), Claude (claude.ai), DeepSeek (chat.deepseek.com), Gemini (gemini.google.com), Kimi (kimi.com), Yuanbao (yuanbao.tencent.com), Doubao (doubao.com), and Grok (grok.com)."
               }
             },
             {
@@ -146,7 +150,7 @@ const {
             {
               "@type": "HowToStep",
               "name": "Navigate to your AI chat platform",
-              "text": "Go to ChatGPT, Claude, DeepSeek, or Gemini website"
+              "text": "Go to ChatGPT, Claude, DeepSeek, Gemini, Kimi, Yuanbao, Doubao, or Grok website"
             },
             {
               "@type": "HowToStep",

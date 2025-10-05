@@ -29,6 +29,10 @@ Currently supports:
 - Claude (claude.ai)
 - DeepSeek (chat.deepseek.com)
 - Gemini (gemini.google.com)
+- Kimi (kimi.com)
+- Yuanbao (yuanbao.tencent.com)
+- Doubao (doubao.com)
+- Grok (grok.com)
 
 ### 📤 Multiple Export Targets
 

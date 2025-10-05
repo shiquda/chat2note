@@ -7,6 +7,12 @@ const HOSTNAME_PLATFORM_MAP: Record<string, string> = {
   'www.claude.ai': 'Claude',
   'chat.deepseek.com': 'DeepSeek',
   'gemini.google.com': 'Gemini',
+  'kimi.com': 'Kimi',
+  'www.kimi.com': 'Kimi',
+  'yuanbao.tencent.com': 'Yuanbao',
+  'doubao.com': 'Doubao',
+  'www.doubao.com': 'Doubao',
+  'grok.com': 'Grok',
 }
 
 const SECOND_LEVEL_PLATFORM_MAP: Record<string, string> = {
@@ -14,6 +20,10 @@ const SECOND_LEVEL_PLATFORM_MAP: Record<string, string> = {
   claude: 'Claude',
   deepseek: 'DeepSeek',
   gemini: 'Gemini',
+  kimi: 'Kimi',
+  yuanbao: 'Yuanbao',
+  doubao: 'Doubao',
+  grok: 'Grok',
 }
 
 const UNKNOWN_LABEL = 'Unknown'

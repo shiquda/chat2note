@@ -30,7 +30,7 @@ Chat2Note is available for Chrome, Firefox, and other Chromium-based browsers. F
 After installation, you should see:
 
 1. The Chat2Note icon in your browser toolbar
-2. When you visit a supported AI chat platform (ChatGPT, Claude, etc.), you'll see an export button appear
+2. When you visit a supported AI chat platform (ChatGPT, Claude, DeepSeek, Gemini, Kimi, Yuanbao, Doubao, Grok, etc.), you'll see an export button appear
 
 ## Next Steps
 

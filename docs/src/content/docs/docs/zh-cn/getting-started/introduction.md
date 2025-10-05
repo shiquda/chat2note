@@ -29,6 +29,10 @@ Chat2Note 从流行的AI聊天平台中提取对话，并将其导出为各种�
 - Claude (claude.ai)
 - DeepSeek (chat.deepseek.com)
 - Gemini (gemini.google.com)
+- Kimi (kimi.com)
+- 腾讯元宝 Yuanbao (yuanbao.tencent.com)
+- 豆包 Doubao (doubao.com)
+- Grok (grok.com)
 
 ### 📤 多种导出目标
 

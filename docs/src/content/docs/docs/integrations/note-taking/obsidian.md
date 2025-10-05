@@ -43,7 +43,7 @@ Export your AI conversations directly to your Obsidian vault with Chat2Note's Ob
 
 ### Export a Conversation
 
-1. **Have a conversation** on ChatGPT, Claude, DeepSeek, or Gemini
+1. **Have a conversation** on ChatGPT, Claude, DeepSeek, Gemini, or another supported platform (Kimi, Yuanbao, Doubao, Grok)
 2. **Click the Chat2Note export button** that appears
 3. **Choose Obsidian** as your export target
 4. **Select format** (Markdown recommended for Obsidian)
