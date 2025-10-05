@@ -61,7 +61,17 @@ export default defineBackground(() => {
   // Listen for messages from the content script
   chrome.runtime.onMessage.addListener(
     (
-      message: { type: string; data?: unknown; options?: unknown; payload?: unknown },
+      message: {
+        type: string
+        data?: ChatConversation
+        options?: ExportOptions
+        payload?: {
+          url: string
+          method: string
+          headers?: Record<string, string>
+          body?: string
+        }
+      },
       sender: chrome.runtime.MessageSender,
       sendResponse: (response: {
         success: boolean
@@ -73,6 +83,9 @@ export default defineBackground(() => {
       if (message.type === 'EXPORT_CONVERSATION' || message.type === 'EXPORT_FROM_POPUP') {
         ;(async () => {
           try {
+            if (!message.data) {
+              throw new Error('No conversation data provided')
+            }
             const result = await handleExportConversation(message.data, message.options, sender)
             sendResponse({ success: result.success, result })
           } catch (error) {
