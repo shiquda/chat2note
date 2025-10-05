@@ -34,6 +34,16 @@ export default defineBackground(() => {
     })
     .catch(error => console.error('[Background] Initialization failed:', error))
 
+  // Listen for messages from Options page or other scripts
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === 'MEMBERSHIP_API_REQUEST') {
+      handleMembershipApiRequest(message.payload)
+        .then(result => sendResponse({ success: true, data: result }))
+        .catch(error => sendResponse({ success: false, error: error.message }))
+      return true // Keep the message channel open for async response
+    }
+  })
+
   // Listen for context menu clicks
   chrome.contextMenus.onClicked.addListener(
     (info: chrome.contextMenus.OnClickData, tab: chrome.tabs.Tab | undefined) => {
@@ -50,7 +60,16 @@ export default defineBackground(() => {
 
   // Listen for messages from the content script
   chrome.runtime.onMessage.addListener(
-    (message: any, sender: chrome.runtime.MessageSender, sendResponse: (response: any) => void) => {
+    (
+      message: { type: string; data?: unknown; options?: unknown; payload?: unknown },
+      sender: chrome.runtime.MessageSender,
+      sendResponse: (response: {
+        success: boolean
+        result?: unknown
+        data?: unknown
+        error?: string
+      }) => void
+    ) => {
       if (message.type === 'EXPORT_CONVERSATION' || message.type === 'EXPORT_FROM_POPUP') {
         ;(async () => {
           try {
@@ -419,4 +438,33 @@ function matchUrlPattern(url: string, pattern: string): boolean {
   const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')
   const regex = new RegExp(`^${escaped}$`)
   return regex.test(url)
+}
+
+/**
+ * Handle membership API requests from Options page
+ * This runs in background script context, bypassing CORS restrictions
+ */
+async function handleMembershipApiRequest(payload: {
+  url: string
+  method: string
+  headers?: Record<string, string>
+  body?: string
+}): Promise<Record<string, unknown>> {
+  console.log('[Background] Handling membership API request:', payload)
+
+  try {
+    const response = await fetch(payload.url, {
+      method: payload.method,
+      headers: payload.headers || {},
+      body: payload.body,
+    })
+
+    const data = await response.json()
+    console.log('[Background] Membership API response:', data)
+
+    return data
+  } catch (error) {
+    console.error('[Background] Membership API request failed:', error)
+    throw error
+  }
 }

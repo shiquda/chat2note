@@ -61,6 +61,7 @@ class ConfigStorage {
         obsidian: { ...DEFAULT_CONFIG.obsidian, ...config.obsidian },
         siyuan: { ...DEFAULT_CONFIG.siyuan, ...config.siyuan },
         appearance: { ...DEFAULT_CONFIG.appearance, ...config.appearance },
+        membership: { ...DEFAULT_CONFIG.membership, ...config.membership },
         version: DEFAULT_CONFIG.version,
       }
       await storage.storage.sync.set({
@@ -82,6 +83,7 @@ class ConfigStorage {
       obsidian: { ...current.obsidian, ...(updates.obsidian ?? {}) },
       siyuan: { ...current.siyuan, ...(updates.siyuan ?? {}) },
       appearance: { ...current.appearance, ...(updates.appearance ?? {}) },
+      membership: { ...current.membership, ...(updates.membership ?? {}) },
     }
 
     await this.saveConfig(updated)

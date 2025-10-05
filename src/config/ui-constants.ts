@@ -1,5 +1,11 @@
 // UI-only constants - DO NOT import in background scripts
-import { IconBrandNotion, IconClipboardList, IconFileDownload, IconBook } from '@tabler/icons-react'
+import {
+  IconBrandNotion,
+  IconClipboardList,
+  IconFileDownload,
+  IconBook,
+  IconCreditCard,
+} from '@tabler/icons-react'
 import type { AppConfig } from '../types/config'
 import t from '../i18n'
 import { IconObsidian } from './custom-icons'
@@ -74,6 +80,13 @@ export const NOTEBOOK_SOFTWARES = [
     configKey: 'siyuan' as const,
     icon: IconBook,
     supportedFormats: ['markdown'] as const,
+  },
+  {
+    id: 'membership',
+    name: 'Account',
+    configKey: 'membership' as const,
+    icon: IconCreditCard,
+    supportedFormats: [] as const, // 账户系统不用于导出
   },
 ] satisfies ReadonlyArray<{
   id: string

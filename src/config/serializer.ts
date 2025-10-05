@@ -98,6 +98,7 @@ export function migrateConfig(
     obsidian: { ...DEFAULT_CONFIG.obsidian },
     siyuan: { ...DEFAULT_CONFIG.siyuan },
     appearance: { ...DEFAULT_CONFIG.appearance },
+    membership: { ...DEFAULT_CONFIG.membership },
   }
 
   if (!stored || typeof stored !== 'object') {
@@ -112,6 +113,7 @@ export function migrateConfig(
     string,
     unknown
   >
+  const membershipSource = (stored.membership ?? {}) as Record<string, unknown>
 
   const notionApiToken = normalizeString(
     notionSource.apiToken ?? stored.notionToken ?? stored.apiToken
@@ -194,6 +196,12 @@ export function migrateConfig(
     DEFAULT_CONFIG.siyuan.setBlockAttributes
   )
 
+  const membershipEnabled = normalizeBoolean(
+    membershipSource.enabled,
+    DEFAULT_CONFIG.membership.enabled
+  )
+  const membershipApiKey = normalizeString(membershipSource.apiKey)
+
   const migratedConfig: AppConfig = {
     version: DEFAULT_CONFIG.version,
     notion: {
@@ -268,6 +276,10 @@ export function migrateConfig(
       )
         ? (floatingButtonCandidate as AppConfig['appearance']['floatingButtonPosition'])
         : DEFAULT_CONFIG.appearance.floatingButtonPosition,
+    },
+    membership: {
+      enabled: membershipEnabled,
+      apiKey: membershipApiKey,
     },
   }
 

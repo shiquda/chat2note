@@ -1461,5 +1461,229 @@
   },
   "notification_export_in_progress": {
     "message": "Konversation wird exportiert..."
+  },
+  "account_enable": {
+    "message": "Konto-Integration aktivieren",
+    "description": "Label for account enable toggle"
+  },
+  "account_api_url_placeholder": {
+    "message": "https://api.example.com",
+    "description": "Placeholder for account API URL input"
+  },
+  "account_section": {
+    "message": "Konto",
+    "description": "Account section title"
+  },
+  "account_api_url": {
+    "message": "Server-URL",
+    "description": "Label for account API URL input"
+  },
+  "account_username_placeholder": {
+    "message": "user@example.com",
+    "description": "Placeholder for account username input"
+  },
+  "account_password": {
+    "message": "Passwort",
+    "description": "Label for account password input"
+  },
+  "account_username": {
+    "message": "E-Mail/Benutzername",
+    "description": "Label for account username input"
+  },
+  "account_api_url_description": {
+    "message": "Die Server-URL für Ihr Account-System",
+    "description": "Description for account API URL input"
+  },
+  "account_username_description": {
+    "message": "Ihre Account-E-Mail oder Benutzername",
+    "description": "Description for account username input"
+  },
+  "account_enable_description": {
+    "message": "Verbinden Sie sich mit Ihrem Konto, um auf Premium-Funktionen zuzugreifen und Ihr Abonnement zu verwalten.",
+    "description": "Description for account enable toggle"
+  },
+  "account_test_connection": {
+    "message": "Verbindung testen",
+    "description": "Test connection button text"
+  },
+  "account_membership_status": {
+    "message": "Mitgliedschaftsstatus",
+    "description": "Membership status section title"
+  },
+  "account_login_button": {
+    "message": "Anmelden",
+    "description": "Login button text"
+  },
+  "account_status_member": {
+    "message": "Mitglied",
+    "description": "Member status text"
+  },
+  "account_logout_button": {
+    "message": "Abmelden",
+    "description": "Logout button text"
+  },
+  "account_status_unknown": {
+    "message": "Unbekannt",
+    "description": "Unknown status text"
+  },
+  "account_status_not_logged_in": {
+    "message": "Nicht angemeldet",
+    "description": "Not logged in status text"
+  },
+  "account_auto_login_description": {
+    "message": "Automatisch anmelden, wenn die Erweiterung startet",
+    "description": "Description for account auto login toggle"
+  },
+  "account_password_description": {
+    "message": "Ihr Kontopasswort",
+    "description": "Description for account password input"
+  },
+  "account_auto_login": {
+    "message": "Automatische Anmeldung",
+    "description": "Label for account auto login toggle"
+  },
+  "account_subscription_plan": {
+    "message": "Tarif",
+    "description": "Subscription plan label"
+  },
+  "account_client_email": {
+    "message": "E-Mail",
+    "description": "Client email label"
+  },
+  "account_subscription_expires": {
+    "message": "Läuft ab",
+    "description": "Subscription expiry date label"
+  },
+  "account_client_company": {
+    "message": "Firma",
+    "description": "Client company label"
+  },
+  "account_client_name": {
+    "message": "Name",
+    "description": "Client name label"
+  },
+  "account_status_expired": {
+    "message": "Abgelaufen",
+    "description": "Expired membership status text"
+  },
+  "account_subscription_info": {
+    "message": "Abonnementinformationen",
+    "description": "Subscription information section title"
+  },
+  "account_subscription_status": {
+    "message": "Status",
+    "description": "Subscription status label"
+  },
+  "account_info": {
+    "message": "Kontoinformationen",
+    "description": "Account information section title"
+  },
+  "account_status_not_member": {
+    "message": "Kein Mitglied",
+    "description": "Not a member status text"
+  },
+  "account_login_success": {
+    "message": "Erfolgreich angemeldet",
+    "description": "Login success message"
+  },
+  "account_connection_success": {
+    "message": "Erfolgreich mit Ihrem Konto verbunden",
+    "description": "Connection success message"
+  },
+  "account_subscription_amount": {
+    "message": "Betrag",
+    "description": "Subscription amount label"
+  },
+  "account_logout_success": {
+    "message": "Erfolgreich abgemeldet",
+    "description": "Logout success message"
+  },
+  "account_subscription_auto_renew": {
+    "message": "Automatische Verlängerung",
+    "description": "Auto renew label"
+  },
+  "account_subscription_never_expires": {
+    "message": "Nie",
+    "description": "Never expires text"
+  },
+  "account_connection_failed": {
+    "message": "Verbindung zum Account-Server fehlgeschlagen: $error$",
+    "description": "Connection failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "account_login_failed": {
+    "message": "Anmeldung fehlgeschlagen: $error$",
+    "description": "Login failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid credentials"
+      }
+    }
+  },
+  "account_api_key_placeholder": {
+    "message": "Ihren API-Schlüssel eingeben...",
+    "description": "Placeholder for API Key input"
+  },
+  "account_api_key_help": {
+    "message": "Holen Sie sich Ihren API-Key aus dem Client-Dashboard → Profil → API-Key",
+    "description": "Help text for getting API Key"
+  },
+  "account_testing": {
+    "message": "Teste...",
+    "description": "Testing connection state"
+  },
+  "account_api_key_description": {
+    "message": "Ihr Client-API-Schlüssel aus dem Account-Dashboard",
+    "description": "Description for API Key input"
+  },
+  "account_api_key": {
+    "message": "API-Schlüssel",
+    "description": "Label for API Key input"
+  },
+  "account_test_connection_success": {
+    "message": "Verbindung erfolgreich",
+    "description": "Test connection success message"
+  },
+  "account_test_connection_failed": {
+    "message": "Verbindung fehlgeschlagen: $REASON$",
+    "description": "Test connection failed message",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Invalid API Key"
+      }
+    }
+  },
+  "account_not_connected": {
+    "message": "Nicht verbunden",
+    "description": "Not connected status text"
+  },
+  "days_remaining": {
+    "message": "Noch $count$ Tage",
+    "description": "Remaining days until subscription expires",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "account_click_test_to_check": {
+    "message": "Klicken Sie auf 'Verbindung testen', um Ihren Mitgliedschaftsstatus zu überprüfen",
+    "description": "Prompt to test connection for membership status"
+  },
+  "account_register": {
+    "message": "Konto registrieren",
+    "description": "Button to register a new account"
+  },
+  "account_register_hint": {
+    "message": "Noch kein Konto? Registrieren Sie sich zuerst, um Ihren API-Key zu erhalten.",
+    "description": "Hint for registering an account"
   }
 }

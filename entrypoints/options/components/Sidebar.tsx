@@ -23,6 +23,7 @@ interface SidebarProps {
     notion: 'unknown' | 'connected' | 'disconnected'
     obsidian: 'unknown' | 'connected' | 'disconnected'
     siyuan: 'unknown' | 'connected' | 'disconnected'
+    membership: 'unknown' | 'connected' | 'disconnected'
   }
 }
 
@@ -114,7 +115,10 @@ export default function Sidebar({
     icon: React.ComponentType<{ className?: string }>
   }
 
-  const notebookItems = (NOTEBOOK_SOFTWARES as NotebookSoftware[]).map(software => ({
+  // 只显示笔记软件（不包括 membership）
+  const notebookItems = (
+    NOTEBOOK_SOFTWARES.filter(s => s.id !== 'membership') as NotebookSoftware[]
+  ).map(software => ({
     id: software.id,
     icon: software.icon,
     label: software.name,
@@ -124,6 +128,14 @@ export default function Sidebar({
   }))
 
   const generalItems = [
+    {
+      id: 'membership',
+      icon: NOTEBOOK_SOFTWARES.find(s => s.id === 'membership')?.icon || IconSettings,
+      label: t('account_section'),
+      isActive: activeSection === 'membership',
+      onClick: () => onSectionChange('membership'),
+      status: connectionStatus.membership,
+    },
     {
       id: 'export',
       icon: IconFileDownload,
@@ -175,8 +187,8 @@ export default function Sidebar({
       </div>
 
       <nav className="sidebar-nav">
-        <NavSection title={t('notebook_software_section')} items={notebookItems} />
         <NavSection title={t('general_settings_section')} items={generalItems} />
+        <NavSection title={t('notebook_software_section')} items={notebookItems} />
         <NavSection title={t('advanced_settings_section')} items={advancedItems} />
         <NavSection title={t('other_section')} items={otherItems} />
       </nav>

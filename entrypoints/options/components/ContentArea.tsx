@@ -21,6 +21,7 @@ import { useTranslation } from '../../../src/i18n/react'
 import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
 import { NOTEBOOK_SOFTWARES, EXPORT_TARGETS } from '../../../src/config/ui-constants'
 import { DEFAULT_CONFIG } from '../../../src/config/defaults'
+import { MEMBERSHIP_API_CONFIG } from '../../../src/config/membership-api'
 import type { AppConfig, NotionPropertyMappings } from '../../../src/types/config'
 import { APP_VERSION } from '../../../src/utils/version'
 
@@ -78,6 +79,7 @@ interface ContentAreaProps {
     notion: 'unknown' | 'connected' | 'disconnected'
     obsidian: 'unknown' | 'connected' | 'disconnected'
     siyuan: 'unknown' | 'connected' | 'disconnected'
+    membership: 'unknown' | 'connected' | 'disconnected'
   }
   onSaveConfig?: () => void
   onResetConfig: () => void
@@ -86,6 +88,12 @@ interface ContentAreaProps {
   onImportClick: () => void
   testing: boolean
   saving: boolean
+  membershipInfo?: {
+    isMember: boolean
+    status: 'active' | 'expired' | 'none'
+    expiryDate?: string
+    remainingDays?: number
+  } | null
 }
 
 export default function ContentArea({
@@ -100,6 +108,7 @@ export default function ContentArea({
   onImportClick,
   testing,
   saving,
+  membershipInfo,
 }: ContentAreaProps) {
   const t = useTranslation()
 
@@ -741,6 +750,157 @@ export default function ContentArea({
     )
   }
 
+  const renderMembershipConfig = () => {
+    const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'membership')
+    if (!software) return null
+
+    // 确保 membership 配置存在，如果不存在使用默认值
+    const membershipConfig = config.membership || {
+      enabled: false,
+      apiToken: '',
+      username: '',
+      password: '',
+      autoLogin: false,
+    }
+
+    return (
+      <div className="content-panel">
+        <div className="panel-header">
+          <software.icon className="panel-icon" />
+          <h2 className="panel-title">{t('account_section')}</h2>
+          <div className={`status ${connectionStatus.membership || 'unknown'}`}>
+            {connectionStatus.membership === 'connected' && (
+              <>
+                <IconCircleCheck className="status-icon" />
+                <span>{t('account_status_member')}</span>
+              </>
+            )}
+            {connectionStatus.membership === 'disconnected' && (
+              <span>{t('account_status_not_logged_in')}</span>
+            )}
+            {connectionStatus.membership === 'unknown' && (
+              <span>{t('account_status_unknown')}</span>
+            )}
+          </div>
+        </div>
+
+        <div className="panel-content">
+          <div className="form-group">
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="membership-enabled"
+                checked={membershipConfig.enabled}
+                onChange={e =>
+                  onConfigUpdate({
+                    membership: { ...membershipConfig, enabled: e.target.checked },
+                  })
+                }
+              />
+              <label htmlFor="membership-enabled">{t('account_enable')}</label>
+            </div>
+            <p className="help-text">{t('account_enable_description')}</p>
+          </div>
+
+          {membershipConfig.enabled && (
+            <>
+              <div className="form-group">
+                <label htmlFor="membership-apikey">{t('account_api_key')}</label>
+                <p className="description">{t('account_api_key_description')}</p>
+                <input
+                  type="password"
+                  id="membership-apikey"
+                  className="form-control"
+                  placeholder={t('account_api_key_placeholder')}
+                  value={membershipConfig.apiKey}
+                  onChange={e =>
+                    onConfigUpdate({
+                      membership: { ...membershipConfig, apiKey: e.target.value },
+                    })
+                  }
+                />
+              </div>
+              <p className="help-text">{t('account_api_key_help')}</p>
+
+              <div className="hint" style={{ marginBottom: '1rem' }}>
+                <p>{t('account_register_hint')}</p>
+                <a
+                  href={MEMBERSHIP_API_CONFIG.registerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="button"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                >
+                  <IconExternalLink className="icon" />
+                  <span>{t('account_register')}</span>
+                </a>
+              </div>
+
+              <div className="form-group">
+                <button
+                  className="button"
+                  onClick={() => onTestConnection('membership')}
+                  disabled={testing || !membershipConfig.apiKey}
+                >
+                  {testing ? (
+                    <>
+                      <IconLoader2 className="icon spin" />
+                      <span>{t('account_test_connection')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconCircleCheck className="icon" />
+                      <span>{t('account_test_connection')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="hint">
+                <p>
+                  <strong>{t('account_membership_status')}</strong>
+                </p>
+                {membershipInfo ? (
+                  membershipInfo.isMember ? (
+                    <div className="membership-details">
+                      <p>
+                        ✅{' '}
+                        {membershipInfo.status === 'active'
+                          ? t('account_status_member')
+                          : t('account_status_expired')}
+                      </p>
+                      {membershipInfo.expiryDate && (
+                        <p>
+                          {t('account_subscription_expires')}:{' '}
+                          {new Date(membershipInfo.expiryDate).toLocaleDateString()}
+                        </p>
+                      )}
+                      {membershipInfo.remainingDays !== undefined &&
+                        membershipInfo.remainingDays > 0 && (
+                          <p>
+                            {membershipInfo.remainingDays}{' '}
+                            {t('days_remaining', [membershipInfo.remainingDays.toString()])}
+                          </p>
+                        )}
+                    </div>
+                  ) : (
+                    <p>❌ {t('account_status_not_member')}</p>
+                  )
+                ) : (
+                  <p>
+                    {connectionStatus.membership === 'connected'
+                      ? t('account_click_test_to_check')
+                      : t('account_not_connected')}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   const renderExportConfig = () => (
     <div className="content-panel">
       <div className="panel-header">
@@ -897,10 +1057,15 @@ export default function ContentArea({
                 <input
                   type="checkbox"
                   id={`visible-target-${target.type}`}
-                  checked={config.export.visibleTargets.includes(target.type as any)}
+                  checked={config.export.visibleTargets.includes(
+                    target.type as AppConfig['export']['defaultTarget']
+                  )}
                   onChange={e => {
                     const newVisibleTargets = e.target.checked
-                      ? [...config.export.visibleTargets, target.type as any]
+                      ? [
+                          ...config.export.visibleTargets,
+                          target.type as AppConfig['export']['defaultTarget'],
+                        ]
                       : config.export.visibleTargets.filter(t => t !== target.type)
                     onConfigUpdate({
                       export: { ...config.export, visibleTargets: newVisibleTargets },
@@ -1282,6 +1447,8 @@ export default function ContentArea({
         return renderObsidianConfig()
       case 'siyuan':
         return renderSiyuanConfig()
+      case 'membership':
+        return renderMembershipConfig()
       case 'export':
         return renderExportConfig()
       case 'appearance':

@@ -52,6 +52,10 @@ export const DEFAULT_CONFIG: AppConfig = {
     folderPath: '',
     setBlockAttributes: true,
   },
+  membership: {
+    enabled: false,
+    apiKey: '',
+  },
   export: {
     defaultFormat: 'markdown',
     defaultTarget: 'local',

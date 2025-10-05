@@ -1,6 +1,7 @@
 import CryptoJS from 'crypto-js'
 
 const TOKEN_STORAGE_KEY = 'chat2note_encrypted_token'
+const MEMBERSHIP_API_KEY_STORAGE = 'chat2note_encrypted_membership_key'
 
 /**
  * 生成或获取加密密钥
@@ -54,7 +55,7 @@ export class CryptoUtils {
   }
 
   /**
-   * 安全地存储API token
+   * 安全地存储API token (Notion)
    */
   static async storeApiToken(token: string): Promise<void> {
     if (!token) {
@@ -75,7 +76,7 @@ export class CryptoUtils {
   }
 
   /**
-   * 获取存储的API token
+   * 获取存储的API token (Notion)
    */
   static async getApiToken(): Promise<string | null> {
     try {
@@ -95,7 +96,7 @@ export class CryptoUtils {
   }
 
   /**
-   * 清除存储的API token
+   * 清除存储的API token (Notion)
    */
   static async clearApiToken(): Promise<void> {
     try {
@@ -104,6 +105,60 @@ export class CryptoUtils {
     } catch (error) {
       console.error('Error clearing API token:', error)
       throw new Error('Failed to clear token')
+    }
+  }
+
+  /**
+   * 安全地存储 Membership API Key
+   */
+  static async storeMembershipApiKey(apiKey: string): Promise<void> {
+    if (!apiKey) {
+      throw new Error('API Key cannot be empty')
+    }
+
+    const encrypted = this.encrypt(apiKey)
+
+    try {
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      await storage.storage.local.set({
+        [MEMBERSHIP_API_KEY_STORAGE]: encrypted,
+      })
+    } catch (error) {
+      console.error('Error storing encrypted membership API key:', error)
+      throw new Error('Failed to store API key securely')
+    }
+  }
+
+  /**
+   * 获取存储的 Membership API Key
+   */
+  static async getMembershipApiKey(): Promise<string | null> {
+    try {
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      const result = await storage.storage.local.get(MEMBERSHIP_API_KEY_STORAGE)
+      const encrypted = result[MEMBERSHIP_API_KEY_STORAGE]
+
+      if (!encrypted) {
+        return null
+      }
+
+      return this.decrypt(encrypted)
+    } catch (error) {
+      console.error('Error retrieving membership API key:', error)
+      return null
+    }
+  }
+
+  /**
+   * 清除存储的 Membership API Key
+   */
+  static async clearMembershipApiKey(): Promise<void> {
+    try {
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      await storage.storage.local.remove(MEMBERSHIP_API_KEY_STORAGE)
+    } catch (error) {
+      console.error('Error clearing membership API key:', error)
+      throw new Error('Failed to clear API key')
     }
   }
 

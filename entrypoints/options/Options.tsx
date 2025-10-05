@@ -28,7 +28,14 @@ export default function Options() {
     notion: 'unknown' as 'unknown' | 'connected' | 'disconnected',
     obsidian: 'unknown' as 'unknown' | 'connected' | 'disconnected',
     siyuan: 'unknown' as 'unknown' | 'connected' | 'disconnected',
+    membership: 'unknown' as 'unknown' | 'connected' | 'disconnected',
   })
+  const [membershipInfo, setMembershipInfo] = useState<{
+    isMember: boolean
+    status: 'active' | 'expired' | 'none'
+    expiryDate?: string
+    remainingDays?: number
+  } | null>(null)
   const [hasRealToken, setHasRealToken] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -55,12 +62,22 @@ export default function Options() {
       setLoading(true)
       const savedConfig = await configStorage.getConfig()
       if (savedConfig) {
-        setConfig(savedConfig)
+        // 合并默认配置，确保新字段（如 membership）存在
+        const mergedConfig = {
+          ...DEFAULT_CONFIG,
+          ...savedConfig,
+          membership: {
+            ...DEFAULT_CONFIG.membership,
+            ...savedConfig.membership,
+          },
+        }
+        setConfig(mergedConfig)
 
         // Sync language setting to language manager (silent mode to avoid page reload)
-        await setStoredLanguage(savedConfig.appearance.language, { silent: true })
+        await setStoredLanguage(mergedConfig.appearance.language, { silent: true })
       }
 
+      // Load Notion API token
       const storedToken = await CryptoUtils.getApiToken()
       if (storedToken) {
         setHasRealToken(true)
@@ -82,6 +99,18 @@ export default function Options() {
         }))
       }
 
+      // Load Membership API Key
+      const storedApiKey = await CryptoUtils.getMembershipApiKey()
+      if (storedApiKey) {
+        setConfig(prev => ({
+          ...prev,
+          membership: {
+            ...prev.membership,
+            apiKey: storedApiKey,
+          },
+        }))
+      }
+
       // Check connection status asynchronously to not block loading
       if (savedConfig?.notion.enabled) {
         // Use setTimeout to make it non-blocking
@@ -92,6 +121,9 @@ export default function Options() {
       }
       if (savedConfig?.siyuan.enabled) {
         setTimeout(() => checkSiyuanConnection(), 150)
+      }
+      if (savedConfig?.membership?.enabled && storedApiKey) {
+        setTimeout(() => checkMembershipConnection(storedApiKey), 200)
       }
     } catch {
       notificationBoard.error(t('notification_settings_load_failed'))
@@ -112,6 +144,7 @@ export default function Options() {
         return
       }
 
+      // Handle Notion API token encryption
       const apiTokenValue = config.notion.apiToken || ''
       const isPlaceholderToken = apiTokenValue === ENCRYPTED_PLACEHOLDER
 
@@ -131,11 +164,24 @@ export default function Options() {
         setHasRealToken(false)
       }
 
+      // Handle Membership API Key encryption
+      const membershipApiKey = config.membership.apiKey || ''
+
+      if (config.membership.enabled && membershipApiKey) {
+        await CryptoUtils.storeMembershipApiKey(membershipApiKey)
+      } else {
+        await CryptoUtils.clearMembershipApiKey()
+      }
+
       const configToSave = {
         ...config,
         notion: {
           ...config.notion,
           apiToken: config.notion.enabled ? ENCRYPTED_PLACEHOLDER : '',
+        },
+        membership: {
+          ...config.membership,
+          apiKey: '', // Don't save API Key in config, it's encrypted separately
         },
       }
 
@@ -242,6 +288,50 @@ export default function Options() {
       } finally {
         setTesting(false)
       }
+    } else if (software === 'membership') {
+      if (!config.membership.enabled || !config.membership.apiKey) {
+        notificationBoard.error(t('account_test_connection_failed', ['API Key is required']))
+        return
+      }
+
+      const testingNotice = notificationBoard.progress(t('account_test_connection'))
+      try {
+        setTesting(true)
+
+        const { MembershipService } = await import('../../src/services/membership')
+        const service = new MembershipService(config.membership)
+        const isConnected = await service.testConnection()
+
+        if (isConnected) {
+          setConnectionStatus(prev => ({ ...prev, membership: 'connected' }))
+
+          // Fetch membership status
+          try {
+            const status = await service.getMembershipStatus()
+            setMembershipInfo(status)
+            testingNotice.success(t('account_test_connection_success'))
+          } catch (statusError) {
+            console.error('Failed to get membership status:', statusError)
+            setMembershipInfo(null)
+            testingNotice.success(t('account_test_connection_success'))
+          }
+        } else {
+          setConnectionStatus(prev => ({ ...prev, membership: 'disconnected' }))
+          setMembershipInfo(null)
+          testingNotice.error(t('account_test_connection_failed', ['Invalid API Key']), {
+            dismissible: true,
+          })
+        }
+      } catch (error) {
+        setConnectionStatus(prev => ({ ...prev, membership: 'disconnected' }))
+        setMembershipInfo(null)
+        const message = error instanceof Error ? error.message : 'Unknown error'
+        testingNotice.error(t('account_test_connection_failed', [message]), {
+          dismissible: true,
+        })
+      } finally {
+        setTesting(false)
+      }
     }
   }
 
@@ -279,6 +369,37 @@ export default function Options() {
     }
   }
 
+  const checkMembershipConnection = async (apiKey: string) => {
+    try {
+      const { MembershipService } = await import('../../src/services/membership')
+      const service = new MembershipService({
+        enabled: true,
+        apiKey: apiKey,
+      })
+
+      const isConnected = await service.testConnection()
+
+      if (isConnected) {
+        setConnectionStatus(prev => ({ ...prev, membership: 'connected' }))
+
+        // Try to fetch membership status
+        try {
+          const status = await service.getMembershipStatus()
+          setMembershipInfo(status)
+        } catch (statusError) {
+          console.error('Failed to get membership status during auto-check:', statusError)
+          setMembershipInfo(null)
+        }
+      } else {
+        setConnectionStatus(prev => ({ ...prev, membership: 'disconnected' }))
+        setMembershipInfo(null)
+      }
+    } catch {
+      setConnectionStatus(prev => ({ ...prev, membership: 'disconnected' }))
+      setMembershipInfo(null)
+    }
+  }
+
   const resetConfig = async () => {
     const confirmed = confirm(t('confirm_reset_settings'))
     if (!confirmed) {
@@ -295,6 +416,7 @@ export default function Options() {
         notion: 'disconnected',
         obsidian: 'disconnected',
         siyuan: 'disconnected',
+        membership: 'disconnected',
       })
       resetNotice.success(t('notification_settings_reset'))
     } catch (error) {
@@ -367,6 +489,7 @@ export default function Options() {
         notion: importedConfig.notion.enabled ? 'unknown' : 'disconnected',
         obsidian: importedConfig.obsidian.enabled ? 'connected' : 'disconnected',
         siyuan: importedConfig.siyuan.enabled ? 'unknown' : 'disconnected',
+        membership: importedConfig.membership?.enabled ? 'unknown' : 'disconnected',
       })
 
       importingNotice.success(t('notification_config_imported'))
@@ -432,6 +555,7 @@ export default function Options() {
         onImportClick={handleImportButtonClick}
         testing={testing}
         saving={saving}
+        membershipInfo={membershipInfo}
       />
 
       <input

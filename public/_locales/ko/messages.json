@@ -1461,5 +1461,229 @@
   },
   "notification_export_in_progress": {
     "message": "대화 내보내는 중..."
+  },
+  "account_api_url": {
+    "message": "서버 URL",
+    "description": "Label for account API URL input"
+  },
+  "account_api_url_description": {
+    "message": "계정 시스템의 서버 URL",
+    "description": "Description for account API URL input"
+  },
+  "account_username_description": {
+    "message": "계정 이메일 또는 사용자 이름",
+    "description": "Description for account username input"
+  },
+  "account_api_url_placeholder": {
+    "message": "https://api.example.com",
+    "description": "Placeholder for account API URL input"
+  },
+  "account_username_placeholder": {
+    "message": "user@example.com",
+    "description": "Placeholder for account username input"
+  },
+  "account_section": {
+    "message": "계정",
+    "description": "Account section title"
+  },
+  "account_password": {
+    "message": "비밀번호",
+    "description": "Label for account password input"
+  },
+  "account_username": {
+    "message": "이메일/사용자 이름",
+    "description": "Label for account username input"
+  },
+  "account_enable": {
+    "message": "계정 연동 활성화",
+    "description": "Label for account enable toggle"
+  },
+  "account_enable_description": {
+    "message": "계정에 연결하여 프리미엄 기능을 이용하고 구독을 관리하세요.",
+    "description": "Description for account enable toggle"
+  },
+  "account_test_connection": {
+    "message": "연결 테스트",
+    "description": "Test connection button text"
+  },
+  "account_membership_status": {
+    "message": "멤버십 상태",
+    "description": "Membership status section title"
+  },
+  "account_logout_button": {
+    "message": "로그아웃",
+    "description": "Logout button text"
+  },
+  "account_login_button": {
+    "message": "로그인",
+    "description": "Login button text"
+  },
+  "account_status_member": {
+    "message": "멤버",
+    "description": "Member status text"
+  },
+  "account_password_description": {
+    "message": "계정 비밀번호",
+    "description": "Description for account password input"
+  },
+  "account_auto_login": {
+    "message": "자동 로그인",
+    "description": "Label for account auto login toggle"
+  },
+  "account_status_not_logged_in": {
+    "message": "로그인되지 않음",
+    "description": "Not logged in status text"
+  },
+  "account_auto_login_description": {
+    "message": "확장 프로그램 시작 시 자동으로 로그인",
+    "description": "Description for account auto login toggle"
+  },
+  "account_status_unknown": {
+    "message": "알 수 없음",
+    "description": "Unknown status text"
+  },
+  "account_subscription_plan": {
+    "message": "플랜",
+    "description": "Subscription plan label"
+  },
+  "account_subscription_status": {
+    "message": "상태",
+    "description": "Subscription status label"
+  },
+  "account_client_name": {
+    "message": "이름",
+    "description": "Client name label"
+  },
+  "account_info": {
+    "message": "계정 정보",
+    "description": "Account information section title"
+  },
+  "account_client_company": {
+    "message": "회사",
+    "description": "Client company label"
+  },
+  "account_client_email": {
+    "message": "이메일",
+    "description": "Client email label"
+  },
+  "account_subscription_info": {
+    "message": "구독 정보",
+    "description": "Subscription information section title"
+  },
+  "account_status_not_member": {
+    "message": "멤버가 아닙니다",
+    "description": "Not a member status text"
+  },
+  "account_subscription_expires": {
+    "message": "만료일",
+    "description": "Subscription expiry date label"
+  },
+  "account_status_expired": {
+    "message": "만료됨",
+    "description": "Expired membership status text"
+  },
+  "account_login_success": {
+    "message": "로그인 성공",
+    "description": "Login success message"
+  },
+  "account_logout_success": {
+    "message": "로그아웃되었습니다",
+    "description": "Logout success message"
+  },
+  "account_subscription_never_expires": {
+    "message": "만료되지 않음",
+    "description": "Never expires text"
+  },
+  "account_subscription_auto_renew": {
+    "message": "자동 갱신",
+    "description": "Auto renew label"
+  },
+  "account_subscription_amount": {
+    "message": "금액",
+    "description": "Subscription amount label"
+  },
+  "account_connection_success": {
+    "message": "계정 연결이 성공적으로 완료되었습니다",
+    "description": "Connection success message"
+  },
+  "account_login_failed": {
+    "message": "로그인 실패: $error$",
+    "description": "Login failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid credentials"
+      }
+    }
+  },
+  "account_connection_failed": {
+    "message": "계정 서버 연결 실패: $error$",
+    "description": "Connection failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "account_api_key": {
+    "message": "API 키",
+    "description": "Label for API Key input"
+  },
+  "account_api_key_placeholder": {
+    "message": "API 키를 입력하세요...",
+    "description": "Placeholder for API Key input"
+  },
+  "account_test_connection_success": {
+    "message": "연결 성공",
+    "description": "Test connection success message"
+  },
+  "account_testing": {
+    "message": "테스트 중...",
+    "description": "Testing connection state"
+  },
+  "account_api_key_description": {
+    "message": "계정 대시보드에서 발급받은 클라이언트 API 키",
+    "description": "Description for API Key input"
+  },
+  "account_api_key_help": {
+    "message": "클라이언트 대시보드 → 프로필 → API Key에서 API Key를 확인하세요",
+    "description": "Help text for getting API Key"
+  },
+  "account_test_connection_failed": {
+    "message": "연결 실패: $REASON$",
+    "description": "Test connection failed message",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Invalid API Key"
+      }
+    }
+  },
+  "account_not_connected": {
+    "message": "연결되지 않음",
+    "description": "Not connected status text"
+  },
+  "account_click_test_to_check": {
+    "message": "'연결 테스트'를 클릭하여 멤버십 상태를 확인하세요",
+    "description": "Prompt to test connection for membership status"
+  },
+  "days_remaining": {
+    "message": "$count$일 남음",
+    "description": "Remaining days until subscription expires",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "account_register": {
+    "message": "계정 등록",
+    "description": "Button to register a new account"
+  },
+  "account_register_hint": {
+    "message": "계정이 없으신가요? API Key를 발급받으려면 먼저 등록하세요.",
+    "description": "Hint for registering an account"
   }
 }

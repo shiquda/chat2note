@@ -1461,5 +1461,229 @@
   },
   "notification_export_in_progress": {
     "message": "正在导出对话..."
+  },
+  "account_username": {
+    "message": "邮箱/用户名",
+    "description": "Label for account username input"
+  },
+  "account_section": {
+    "message": "账户",
+    "description": "Account section title"
+  },
+  "account_password": {
+    "message": "密码",
+    "description": "Label for account password input"
+  },
+  "account_enable": {
+    "message": "启用账户集成",
+    "description": "Label for account enable toggle"
+  },
+  "account_api_url_description": {
+    "message": "账户系统的服务器URL",
+    "description": "Description for account API URL input"
+  },
+  "account_username_description": {
+    "message": "您的账户邮箱或用户名",
+    "description": "Description for account username input"
+  },
+  "account_api_url_placeholder": {
+    "message": "https://api.example.com",
+    "description": "Placeholder for account API URL input"
+  },
+  "account_username_placeholder": {
+    "message": "user@example.com",
+    "description": "Placeholder for account username input"
+  },
+  "account_enable_description": {
+    "message": "连接您的账户以访问高级功能并管理订阅。",
+    "description": "Description for account enable toggle"
+  },
+  "account_api_url": {
+    "message": "服务器URL",
+    "description": "Label for account API URL input"
+  },
+  "account_test_connection": {
+    "message": "测试连接",
+    "description": "Test connection button text"
+  },
+  "account_membership_status": {
+    "message": "会员状态",
+    "description": "Membership status section title"
+  },
+  "account_login_button": {
+    "message": "登录",
+    "description": "Login button text"
+  },
+  "account_password_description": {
+    "message": "您的账户密码",
+    "description": "Description for account password input"
+  },
+  "account_status_unknown": {
+    "message": "未知",
+    "description": "Unknown status text"
+  },
+  "account_status_member": {
+    "message": "成员",
+    "description": "Member status text"
+  },
+  "account_logout_button": {
+    "message": "退出登录",
+    "description": "Logout button text"
+  },
+  "account_auto_login": {
+    "message": "自动登录",
+    "description": "Label for account auto login toggle"
+  },
+  "account_auto_login_description": {
+    "message": "扩展启动时自动登录",
+    "description": "Description for account auto login toggle"
+  },
+  "account_status_not_logged_in": {
+    "message": "未登录",
+    "description": "Not logged in status text"
+  },
+  "account_subscription_plan": {
+    "message": "方案",
+    "description": "Subscription plan label"
+  },
+  "account_subscription_info": {
+    "message": "订阅信息",
+    "description": "Subscription information section title"
+  },
+  "account_info": {
+    "message": "账户信息",
+    "description": "Account information section title"
+  },
+  "account_subscription_status": {
+    "message": "状态",
+    "description": "Subscription status label"
+  },
+  "account_client_name": {
+    "message": "名称",
+    "description": "Client name label"
+  },
+  "account_status_expired": {
+    "message": "已过期",
+    "description": "Expired membership status text"
+  },
+  "account_client_company": {
+    "message": "公司",
+    "description": "Client company label"
+  },
+  "account_status_not_member": {
+    "message": "非会员",
+    "description": "Not a member status text"
+  },
+  "account_subscription_expires": {
+    "message": "到期时间",
+    "description": "Subscription expiry date label"
+  },
+  "account_client_email": {
+    "message": "邮箱",
+    "description": "Client email label"
+  },
+  "account_connection_success": {
+    "message": "账户连接成功",
+    "description": "Connection success message"
+  },
+  "account_subscription_never_expires": {
+    "message": "永不过期",
+    "description": "Never expires text"
+  },
+  "account_logout_success": {
+    "message": "已成功退出登录",
+    "description": "Logout success message"
+  },
+  "account_subscription_amount": {
+    "message": "金额",
+    "description": "Subscription amount label"
+  },
+  "account_login_success": {
+    "message": "登录成功",
+    "description": "Login success message"
+  },
+  "account_subscription_auto_renew": {
+    "message": "自动续订",
+    "description": "Auto renew label"
+  },
+  "account_login_failed": {
+    "message": "登录失败：$error$",
+    "description": "Login failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid credentials"
+      }
+    }
+  },
+  "account_connection_failed": {
+    "message": "账户服务器连接失败：$error$",
+    "description": "Connection failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "account_api_key_description": {
+    "message": "来自账户仪表盘的客户端 API 密钥",
+    "description": "Description for API Key input"
+  },
+  "account_api_key": {
+    "message": "API密钥",
+    "description": "Label for API Key input"
+  },
+  "account_testing": {
+    "message": "测试中...",
+    "description": "Testing connection state"
+  },
+  "account_api_key_placeholder": {
+    "message": "输入您的API密钥...",
+    "description": "Placeholder for API Key input"
+  },
+  "account_test_connection_failed": {
+    "message": "连接失败：$REASON$",
+    "description": "Test connection failed message",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Invalid API Key"
+      }
+    }
+  },
+  "account_test_connection_success": {
+    "message": "连接成功",
+    "description": "Test connection success message"
+  },
+  "account_api_key_help": {
+    "message": "从客户端仪表板获取您的API密钥：前往 Profile → API Key",
+    "description": "Help text for getting API Key"
+  },
+  "account_not_connected": {
+    "message": "未连接",
+    "description": "Not connected status text"
+  },
+  "account_click_test_to_check": {
+    "message": "点击“测试连接”以检查您的会员状态",
+    "description": "Prompt to test connection for membership status"
+  },
+  "days_remaining": {
+    "message": "剩余 $count$ 天",
+    "description": "Remaining days until subscription expires",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "account_register_hint": {
+    "message": "还没有账户？请先注册以获取您的API Key。",
+    "description": "Hint for registering an account"
+  },
+  "account_register": {
+    "message": "注册账户",
+    "description": "Button to register a new account"
   }
 }

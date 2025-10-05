@@ -44,6 +44,7 @@ export default defineConfig({
       '*://grok.com/*',
       '*://www.grok.com/*',
       'https://api.notion.com/*',
+      'https://c2n.shiquda.link/*', // 后端 API
     ],
     web_accessible_resources: [
       {

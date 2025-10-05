@@ -39,6 +39,11 @@ export interface SiyuanConfig {
   setBlockAttributes: boolean
 }
 
+export interface MembershipConfig {
+  enabled: boolean
+  apiKey: string
+}
+
 // Base interface for notebook software configurations
 export interface BaseNotebookConfig {
   enabled: boolean
@@ -74,6 +79,7 @@ export interface AppConfig {
   notion: NotionConfig
   obsidian: ObsidianConfig
   siyuan: SiyuanConfig
+  membership: MembershipConfig
   export: ExportConfig
   appearance: AppearanceConfig
   version: string
@@ -105,4 +111,76 @@ export interface NotebookSoftware {
   icon?: string
   supportedFormats?: ('markdown' | 'json' | 'txt')[]
   description?: string
+}
+
+// Membership system related types
+export interface MembershipUser {
+  id: string
+  email: string
+  name: string
+  created_at: string
+  updated_at: string
+}
+
+export interface MembershipClient extends MembershipUser {
+  company?: string
+  address_1?: string
+  address_2?: string
+  city?: string
+  state?: string
+  country?: string
+  postcode?: string
+  phone?: string
+  currency: string
+  tax_exempt: boolean
+  status: 'active' | 'inactive' | 'suspended'
+}
+
+export interface MembershipOrder {
+  id: string
+  client_id: string
+  product_id: string
+  title: string
+  status: 'active' | 'pending_setup' | 'suspended' | 'canceled' | 'expired'
+  created_at: string
+  updated_at: string
+  expires_at?: string
+  period: string
+  amount: number
+  currency: string
+}
+
+export interface MembershipSubscription {
+  id: string
+  client_id: string
+  order_id: string
+  product_id: string
+  title: string
+  status: 'active' | 'expired' | 'canceled' | 'suspended'
+  created_at: string
+  expires_at?: string
+  period: string
+  amount: number
+  currency: string
+  auto_renew: boolean
+}
+
+export interface MembershipAuthResponse {
+  result?: {
+    id: number
+    email: string
+    name: string
+    role: string
+  }
+  error?: string | null
+}
+
+export interface MembershipApiResponse<T = any> {
+  result: 'success' | 'error'
+  error?: string
+  message?: string
+  data?: T
+  total?: number
+  page?: number
+  per_page?: number
 }

@@ -1461,5 +1461,181 @@
   "siyuan_set_block_attributes_description": {
     "message": "Set conversation metadata as block attributes (custom-source-url, custom-platform, custom-exported-at, etc.) for better organization and search.",
     "description": "Description for block attributes toggle in SiYuan settings"
+  },
+  "account_section": {
+    "message": "Account",
+    "description": "Account section title"
+  },
+  "account_enable": {
+    "message": "Enable account integration",
+    "description": "Label for account enable toggle"
+  },
+  "account_enable_description": {
+    "message": "Connect to your account to access premium features and manage your subscription.",
+    "description": "Description for account enable toggle"
+  },
+  "account_api_key": {
+    "message": "API Key",
+    "description": "Label for API Key input"
+  },
+  "account_api_key_description": {
+    "message": "Your client API key from the account dashboard",
+    "description": "Description for API Key input"
+  },
+  "account_api_key_placeholder": {
+    "message": "Enter your API key...",
+    "description": "Placeholder for API Key input"
+  },
+  "account_api_key_help": {
+    "message": "Get your API Key from the client dashboard → Profile → API Key",
+    "description": "Help text for getting API Key"
+  },
+  "account_test_connection": {
+    "message": "Test connection",
+    "description": "Test connection button text"
+  },
+  "account_testing": {
+    "message": "Testing...",
+    "description": "Testing connection state"
+  },
+  "account_test_connection_success": {
+    "message": "Connection successful",
+    "description": "Test connection success message"
+  },
+  "account_test_connection_failed": {
+    "message": "Connection failed: $REASON$",
+    "description": "Test connection failed message",
+    "placeholders": {
+      "reason": {
+        "content": "$1",
+        "example": "Invalid API Key"
+      }
+    }
+  },
+  "account_membership_status": {
+    "message": "Membership Status",
+    "description": "Membership status section title"
+  },
+  "account_status_unknown": {
+    "message": "Unknown",
+    "description": "Unknown status text"
+  },
+  "account_status_not_logged_in": {
+    "message": "Not logged in",
+    "description": "Not logged in status text"
+  },
+  "account_status_member": {
+    "message": "Member",
+    "description": "Member status text"
+  },
+  "account_status_not_member": {
+    "message": "Not a member",
+    "description": "Not a member status text"
+  },
+  "account_status_expired": {
+    "message": "Expired",
+    "description": "Expired membership status text"
+  },
+  "account_info": {
+    "message": "Account Information",
+    "description": "Account information section title"
+  },
+  "account_client_name": {
+    "message": "Name",
+    "description": "Client name label"
+  },
+  "account_client_email": {
+    "message": "Email",
+    "description": "Client email label"
+  },
+  "account_client_company": {
+    "message": "Company",
+    "description": "Client company label"
+  },
+  "account_subscription_info": {
+    "message": "Subscription Information",
+    "description": "Subscription information section title"
+  },
+  "account_subscription_plan": {
+    "message": "Plan",
+    "description": "Subscription plan label"
+  },
+  "account_subscription_status": {
+    "message": "Status",
+    "description": "Subscription status label"
+  },
+  "account_subscription_expires": {
+    "message": "Expires",
+    "description": "Subscription expiry date label"
+  },
+  "account_subscription_never_expires": {
+    "message": "Never",
+    "description": "Never expires text"
+  },
+  "account_subscription_auto_renew": {
+    "message": "Auto renew",
+    "description": "Auto renew label"
+  },
+  "account_subscription_amount": {
+    "message": "Amount",
+    "description": "Subscription amount label"
+  },
+  "account_connection_success": {
+    "message": "Successfully connected to your account",
+    "description": "Connection success message"
+  },
+  "account_connection_failed": {
+    "message": "Failed to connect to account server: $error$",
+    "description": "Connection failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Network error"
+      }
+    }
+  },
+  "account_login_success": {
+    "message": "Successfully logged in",
+    "description": "Login success message"
+  },
+  "account_login_failed": {
+    "message": "Login failed: $error$",
+    "description": "Login failed message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "Invalid credentials"
+      }
+    }
+  },
+  "account_logout_success": {
+    "message": "Successfully logged out",
+    "description": "Logout success message"
+  },
+  "account_click_test_to_check": {
+    "message": "Click 'Test connection' to check your membership status",
+    "description": "Prompt to test connection for membership status"
+  },
+  "account_not_connected": {
+    "message": "Not connected",
+    "description": "Not connected status text"
+  },
+  "days_remaining": {
+    "message": "$count$ days remaining",
+    "description": "Remaining days until subscription expires",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "account_register": {
+    "message": "Register an account",
+    "description": "Button to register a new account"
+  },
+  "account_register_hint": {
+    "message": "Don't have an account? Register first to get your API Key.",
+    "description": "Hint for registering an account"
   }
 }
