@@ -33,6 +33,7 @@ const pricingOptions = [
   {
     period: 'Monthly',
     price: '$1.99',
+    originalPrice: '$5.00',
     pricePerMonth: '$1.99/mo',
     savings: null,
     badge: null,
@@ -40,6 +41,7 @@ const pricingOptions = [
   {
     period: 'Quarterly',
     price: '$4.99',
+    originalPrice: '$12.00',
     pricePerMonth: '$1.66/mo',
     savings: 'Save 17%',
     badge: null,
@@ -47,6 +49,7 @@ const pricingOptions = [
   {
     period: 'Yearly',
     price: '$14.99',
+    originalPrice: '$30.00',
     pricePerMonth: '$1.25/mo',
     savings: 'Save 37.5%',
     badge: 'Best Value',
@@ -54,6 +57,7 @@ const pricingOptions = [
   {
     period: 'Lifetime',
     price: '$24.99',
+    originalPrice: '$60.00',
     pricePerMonth: 'One-time',
     savings: 'Save 90%+',
     badge: 'Limited Offer',
@@ -254,6 +258,14 @@ const promotions = [
                 </h4>
                 <div class="text-3xl font-extrabold text-gray-900 dark:text-white mb-1">
                   {option.price}
+                </div>
+                {option.originalPrice && (
+                  <div class="text-sm text-gray-400 dark:text-gray-500 line-through">
+                    Original {option.originalPrice}
+                  </div>
+                )}
+                <div class="text-xs font-semibold text-primary-600 dark:text-primary-400 tracking-wide uppercase mt-1">
+                  Early Bird Pricing
                 </div>
                 <div class="text-sm text-gray-600 dark:text-gray-400 mb-3">
                   {option.pricePerMonth}
