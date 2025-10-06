@@ -115,6 +115,13 @@ export class MembershipService {
         throw new Error(data.error?.message || 'Failed to get subscriptions')
       }
     } catch (error) {
+      console.error('[MembershipService] Failed to get subscriptions:', error)
+      console.error('[MembershipService] Subscription API details:', {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: error instanceof Error ? error.message : String(error),
+        hasApiKey: !!this.config.apiKey,
+        apiKeyLength: this.config.apiKey?.length,
+      })
       throw new Error(
         `Failed to get subscriptions: ${error instanceof Error ? error.message : 'Unknown error'}`
       )
@@ -175,8 +182,16 @@ export class MembershipService {
         remainingDays,
         subscription: latestSubscription,
       }
-    } catch {
+    } catch (error) {
       // 如果获取订阅失败，返回非会员状态
+      console.error('[MembershipService] Failed to get membership status:', error)
+      console.error('[MembershipService] Error details:', {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        hasApiKey: !!this.config.apiKey,
+        apiKeyLength: this.config.apiKey?.length,
+      })
       return {
         isMember: false,
         status: 'none',
@@ -208,37 +223,59 @@ export class MembershipService {
       body: options.body,
     }
 
-    // 通过 background script 发送请求以绕过 CORS
-    return new Promise((resolve, reject) => {
-      chrome.runtime.sendMessage(
-        {
-          type: 'MEMBERSHIP_API_REQUEST',
-          payload: {
-            url,
-            method: defaultOptions.method,
-            headers: defaultOptions.headers as Record<string, string>,
-            body: defaultOptions.body as string | undefined,
-          },
-        },
-        response => {
-          if (chrome.runtime.lastError) {
-            reject(new Error(chrome.runtime.lastError.message))
-            return
-          }
+    // 直接发送请求（如果在background script中）或通过消息传递
+    if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id) {
+      // 检查是否在background script中运行
+      try {
+        // 尝试访问background script的特有API
+        chrome.runtime.getManifest()
 
-          if (response.success) {
-            // 模拟 Response 对象
-            resolve({
-              ok: true,
-              status: 200,
-              json: async () => response.data,
-            } as Response)
-          } else {
-            reject(new Error(response.error || 'Request failed'))
-          }
-        }
-      )
-    })
+        // 在background script中，直接发送请求
+        console.log('[MembershipService] Running in background script, making direct request')
+
+        return fetch(url, {
+          method: defaultOptions.method,
+          headers: defaultOptions.headers as Record<string, string>,
+          body: defaultOptions.body,
+        })
+      } catch {
+        // 不在background script中，使用消息传递
+        console.log('[MembershipService] Not in background script, using message passing')
+
+        return new Promise((resolve, reject) => {
+          chrome.runtime.sendMessage(
+            {
+              type: 'MEMBERSHIP_API_REQUEST',
+              payload: {
+                url,
+                method: defaultOptions.method,
+                headers: defaultOptions.headers as Record<string, string>,
+                body: defaultOptions.body as string | undefined,
+              },
+            },
+            response => {
+              if (chrome.runtime.lastError) {
+                reject(new Error(chrome.runtime.lastError.message))
+                return
+              }
+
+              if (response.success) {
+                // 模拟 Response 对象
+                resolve({
+                  ok: true,
+                  status: 200,
+                  json: async () => response.data,
+                } as Response)
+              } else {
+                reject(new Error(response.error || 'Request failed'))
+              }
+            }
+          )
+        })
+      }
+    } else {
+      throw new Error('Chrome APIs not available')
+    }
   }
 
   /**

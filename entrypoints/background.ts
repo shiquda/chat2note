@@ -42,6 +42,18 @@ export default defineBackground(() => {
         .catch(error => sendResponse({ success: false, error: error.message }))
       return true // Keep the message channel open for async response
     }
+
+    // Handle upgrade prompt messages
+    if (message.type === 'SHOW_UPGRADE_PROMPT' && message.payload) {
+      handleUpgradePrompt(message.payload)
+      return false
+    }
+
+    // Handle export completion with remaining usage info
+    if (message.type === 'EXPORT_COMPLETED' && message.payload) {
+      handleExportCompleted(message.payload)
+      return false
+    }
   })
 
   // Listen for context menu clicks
@@ -479,5 +491,78 @@ async function handleMembershipApiRequest(payload: {
   } catch (error) {
     console.error('[Background] Membership API request failed:', error)
     throw error
+  }
+}
+
+/**
+ * Handle upgrade prompt messages
+ */
+async function handleUpgradePrompt(payload: {
+  title?: string
+  message: string
+  upgradeUrl?: string
+}): Promise<void> {
+  console.log('[Background] Showing upgrade prompt:', payload)
+
+  try {
+    // Get active tab to send message to content script
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+
+    if (tab.id) {
+      // Send message to content script to show upgrade prompt
+      await chrome.tabs.sendMessage(tab.id, {
+        type: 'SHOW_UPGRADE_PROMPT',
+        payload,
+      })
+    } else {
+      // If no active tab, try to show in popup or options page
+      console.warn('[Background] No active tab found for upgrade prompt')
+    }
+  } catch (error) {
+    console.error('[Background] Failed to handle upgrade prompt:', error)
+  }
+}
+
+/**
+ * Handle export completion with remaining usage info
+ */
+async function handleExportCompleted(payload: {
+  success: boolean
+  target: string
+  format: string
+  remainingUsage?: number
+  isPro?: boolean
+}): Promise<void> {
+  console.log('[Background] Export completed:', payload)
+
+  if (!payload.success) return
+
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+
+    if (!tab.id) return
+
+    // If user is not Pro and has limited remaining exports, show warning
+    if (!payload.isPro && payload.remainingUsage !== undefined && payload.remainingUsage <= 2) {
+      const message =
+        payload.remainingUsage === 1
+          ? 'You have 1 export remaining today. Upgrade to Pro for unlimited exports.'
+          : `You have ${payload.remainingUsage} exports remaining today. Upgrade to Pro for unlimited exports.`
+
+      await chrome.tabs.sendMessage(tab.id, {
+        type: 'SHOW_NOTIFICATION',
+        notificationType: 'warning',
+        message,
+        duration: 5000, // Show for 5 seconds
+        actions: [
+          {
+            label: 'Upgrade Now',
+            action: 'upgrade',
+          },
+        ],
+      })
+    }
+  } catch (error) {
+    console.error('[Background] Failed to handle export completion:', error)
   }
 }

@@ -24,6 +24,10 @@ import { DEFAULT_CONFIG } from '../../../src/config/defaults'
 import { MEMBERSHIP_API_CONFIG } from '../../../src/config/membership-api'
 import type { AppConfig, NotionPropertyMappings } from '../../../src/types/config'
 import { APP_VERSION } from '../../../src/utils/version'
+import {
+  MembershipStatusCard,
+  FeatureLimitBadge,
+} from '../../../src/components/ui/membership-status-card'
 
 interface OpenSourceLibrary {
   name: string
@@ -857,42 +861,10 @@ export default function ContentArea({
               </div>
 
               <div className="hint">
-                <p>
-                  <strong>{t('account_membership_status')}</strong>
-                </p>
-                {membershipInfo ? (
-                  membershipInfo.isMember ? (
-                    <div className="membership-details">
-                      <p>
-                        ✅{' '}
-                        {membershipInfo.status === 'active'
-                          ? t('account_status_member')
-                          : t('account_status_expired')}
-                      </p>
-                      {membershipInfo.expiryDate && (
-                        <p>
-                          {t('account_subscription_expires')}:{' '}
-                          {new Date(membershipInfo.expiryDate).toLocaleDateString()}
-                        </p>
-                      )}
-                      {membershipInfo.remainingDays !== undefined &&
-                        membershipInfo.remainingDays > 0 && (
-                          <p>
-                            {membershipInfo.remainingDays}{' '}
-                            {t('days_remaining', [membershipInfo.remainingDays.toString()])}
-                          </p>
-                        )}
-                    </div>
-                  ) : (
-                    <p>❌ {t('account_status_not_member')}</p>
-                  )
-                ) : (
-                  <p>
-                    {connectionStatus.membership === 'connected'
-                      ? t('account_click_test_to_check')
-                      : t('account_not_connected')}
-                  </p>
-                )}
+                <MembershipStatusCard
+                  membershipConfig={membershipConfig}
+                  onRefresh={() => onTestConnection('membership')}
+                />
               </div>
             </>
           )}
@@ -958,8 +930,13 @@ export default function ContentArea({
         </div>
 
         <div className="form-group">
-          <label htmlFor="default-scope">{t('export_default_scope')}</label>
-          <p className="description">{t('export_default_scope_description')}</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <label htmlFor="default-scope">{t('export_default_scope')}</label>
+              <p className="description">{t('export_default_scope_description')}</p>
+            </div>
+            <FeatureLimitBadge feature="export_scope" isPro={membershipInfo?.isMember ?? false} />
+          </div>
           <select
             id="default-scope"
             className="form-control"
@@ -979,18 +956,24 @@ export default function ContentArea({
         </div>
 
         <div className="form-group">
-          <div className="checkbox-group">
-            <input
-              type="checkbox"
-              id="include-metadata"
-              checked={config.export.includeMetadata}
-              onChange={e =>
-                onConfigUpdate({
-                  export: { ...config.export, includeMetadata: e.target.checked },
-                })
-              }
+          <div className="flex items-center justify-between">
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="include-metadata"
+                checked={config.export.includeMetadata}
+                onChange={e =>
+                  onConfigUpdate({
+                    export: { ...config.export, includeMetadata: e.target.checked },
+                  })
+                }
+              />
+              <label htmlFor="include-metadata">{t('include_metadata')}</label>
+            </div>
+            <FeatureLimitBadge
+              feature="metadata_export"
+              isPro={membershipInfo?.isMember ?? false}
             />
-            <label htmlFor="include-metadata">{t('include_metadata')}</label>
           </div>
           <p className="help-text">{t('export_include_metadata_description')}</p>
         </div>

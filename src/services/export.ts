@@ -16,8 +16,68 @@ import { ObsidianService } from './obsidian'
 import { SiyuanService } from './siyuan'
 import { DEFAULT_CONFIG } from '../config/defaults'
 import { convertMathFormula, generateConversationMarkdown } from '../utils/markdown'
+import { PermissionManager } from './permission/permission-manager'
+import { FeatureType } from './permission/types'
+import { getUsageTracker } from './permission/usage-tracker'
+import { MembershipService } from './membership'
+import { MEMBERSHIP_API_CONFIG } from '../config/membership-api'
+import { CryptoUtils } from '../utils/crypto'
 
 export class ExportService {
+  private permissionManager: PermissionManager | null = null
+
+  constructor() {
+    this.initializePermissionManager()
+  }
+
+  /**
+   * 初始化权限管理器
+   */
+  private async initializePermissionManager(): Promise<void> {
+    try {
+      const config = await configStorage.getConfig()
+
+      // 尝试从加密存储中获取API Key
+      const encryptedApiKey = await CryptoUtils.getMembershipApiKey()
+
+      console.log('[ExportService] Initializing permission manager with config:', {
+        hasMembershipConfig: !!config?.membership,
+        membershipEnabled: config?.membership?.enabled,
+        hasApiKeyInConfig: !!config?.membership?.apiKey,
+        hasEncryptedApiKey: !!encryptedApiKey,
+        encryptedApiKeyLength: encryptedApiKey?.length,
+      })
+
+      if (config?.membership && config.membership.enabled && encryptedApiKey) {
+        console.log('[ExportService] Creating membership service...')
+        // 创建包含API Key的临时配置
+        const membershipConfigWithKey = {
+          ...config.membership,
+          apiKey: encryptedApiKey,
+        }
+        const membershipService = await MembershipService.createFromConfig(membershipConfigWithKey)
+
+        console.log('[ExportService] Creating permission manager...')
+        this.permissionManager = new PermissionManager(membershipService)
+
+        console.log('[ExportService] Permission manager initialized successfully')
+      } else {
+        console.log(
+          '[ExportService] Membership not configured or enabled, skipping permission manager initialization'
+        )
+        this.permissionManager = null
+      }
+    } catch (error) {
+      console.error('[ExportService] Failed to initialize permission manager:', error)
+      console.error('[ExportService] Error details:', {
+        name: error instanceof Error ? error.name : 'Unknown',
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+      this.permissionManager = null
+    }
+  }
+
   /**
    * 导出对话（根据选项自动选择导出方式）
    */
@@ -26,6 +86,18 @@ export class ExportService {
     options: ExportOptions
   ): Promise<ExportResult> {
     try {
+      // 权限检测
+      const permissionResult = await this.checkExportPermissions(options)
+      if (!permissionResult.allowed) {
+        return this.handlePermissionDenied(
+          permissionResult.reason!,
+          permissionResult.upgradeRequired
+        )
+      }
+
+      // 记录剩余使用次数，用于后续通知
+      const remainingUsage = permissionResult.remainingUsage
+
       const config = await configStorage.getConfig()
       const exportConfig = {
         ...DEFAULT_CONFIG.export,
@@ -37,7 +109,6 @@ export class ExportService {
         target: options.target ?? exportConfig.defaultTarget,
         scope: options.scope ?? exportConfig.defaultScope,
       }
-
       if (normalizedOptions.target === 'obsidian') {
         const shouldForceMarkdown = config?.obsidian?.strictMarkdown !== false
         if (shouldForceMarkdown) {
@@ -49,20 +120,62 @@ export class ExportService {
         normalizedOptions.format = 'markdown'
       }
 
+      let result: ExportResult
+
       switch (normalizedOptions.target) {
         case 'local':
-          return this.exportToLocalFile(conversation, normalizedOptions, exportConfig)
+          result = await this.exportToLocalFile(conversation, normalizedOptions, exportConfig)
+          break
         case 'notion':
-          return this.exportToNotion(conversation, normalizedOptions, exportConfig)
+          result = await this.exportToNotion(conversation, normalizedOptions, exportConfig)
+          break
         case 'clipboard':
-          return this.exportToClipboard(conversation, normalizedOptions, exportConfig)
+          result = await this.exportToClipboard(conversation, normalizedOptions, exportConfig)
+          break
         case 'obsidian':
-          return this.exportToObsidian(conversation, normalizedOptions, exportConfig)
+          result = await this.exportToObsidian(conversation, normalizedOptions, exportConfig)
+          break
         case 'siyuan':
-          return this.exportToSiyuan(conversation, normalizedOptions, exportConfig)
+          result = await this.exportToSiyuan(conversation, normalizedOptions, exportConfig)
+          break
         default:
           throw new Error(`Unsupported export target: ${options.target}`)
       }
+
+      // 添加剩余次数信息到成功的结果中
+      if (result.success && remainingUsage !== undefined) {
+        const enrichedResult = {
+          ...result,
+          data: {
+            ...result.data,
+            remainingUsage,
+          },
+        }
+
+        // 发送导出完成消息给background script，用于显示剩余次数通知
+        try {
+          chrome.runtime
+            .sendMessage({
+              type: 'EXPORT_COMPLETED',
+              payload: {
+                success: true,
+                target: normalizedOptions.target,
+                format: normalizedOptions.format,
+                remainingUsage,
+                isPro: await this.isCurrentUserPro(),
+              },
+            })
+            .catch(error => {
+              console.warn('[ExportService] Failed to send export completion message:', error)
+            })
+        } catch (error) {
+          console.warn('[ExportService] Failed to send export completion message:', error)
+        }
+
+        return enrichedResult
+      }
+
+      return result
     } catch (error) {
       console.error('Export failed:', error)
       return {
@@ -109,7 +222,7 @@ export class ExportService {
     conversation: ChatConversation,
     options: ExportOptions,
     exportConfig: AppConfig['export']
-  ): Promise<any> {
+  ): Promise<ObsidianExportResult> {
     try {
       // 检查Notion是否已配置
       const isConfigured = await configStorage.isNotionConfigured()
@@ -419,6 +532,341 @@ export class ExportService {
         typeof options.includeMetadata === 'undefined') &&
       validScopes.includes((options.scope ?? 'all') as string)
     )
+  }
+
+  /**
+   * 检查导出权限
+   */
+  private async checkExportPermissions(options: ExportOptions): Promise<{
+    allowed: boolean
+    reason?: string
+    upgradeRequired?: boolean
+    remainingUsage?: number
+  }> {
+    console.log('[ExportService] Starting permission check for options:', options)
+
+    // 如果权限管理器未初始化，尝试初始化
+    if (!this.permissionManager) {
+      console.log('[ExportService] Permission manager not initialized, attempting to initialize...')
+      await this.initializePermissionManager()
+
+      if (!this.permissionManager) {
+        console.warn(
+          '[ExportService] Permission manager still not available, checking membership configuration'
+        )
+
+        // 检查是否有会员配置
+        const config = await configStorage.getConfig()
+        const encryptedApiKey = await CryptoUtils.getMembershipApiKey()
+
+        console.log('[ExportService] Membership config:', {
+          enabled: config?.membership?.enabled,
+          hasApiKeyInConfig: !!config?.membership?.apiKey,
+          hasEncryptedApiKey: !!encryptedApiKey,
+          encryptedApiKeyLength: encryptedApiKey?.length,
+        })
+
+        if (!config?.membership?.enabled || !encryptedApiKey) {
+          console.log('[ExportService] No valid membership configuration, treating as free user')
+
+          // 对于免费用户，只允许基础功能
+          if (options.scope && options.scope !== 'all') {
+            return {
+              allowed: false,
+              reason: 'Exporting selected messages requires Pro membership.',
+              upgradeRequired: true,
+            }
+          }
+
+          if (options.includeMetadata) {
+            return {
+              allowed: false,
+              reason: 'Metadata export requires Pro membership.',
+              upgradeRequired: true,
+            }
+          }
+
+          // 检查基础导出次数限制
+          const usageTracker = getUsageTracker()
+          const dailyLimit = 5
+          const canUse = await usageTracker.checkDailyLimit(FeatureType.EXPORT, dailyLimit)
+          console.log('[ExportService] Free user daily limit check:', { canUse, dailyLimit })
+
+          if (!canUse) {
+            return {
+              allowed: false,
+              reason:
+                'Daily export limit reached for Free plan. Upgrade to Pro for unlimited exports.',
+              upgradeRequired: true,
+            }
+          }
+
+          // 增加使用次数
+          await usageTracker.incrementUsage(FeatureType.EXPORT)
+          const remaining = await usageTracker.getRemainingUsage(FeatureType.EXPORT, dailyLimit)
+          console.log('[ExportService] Free user usage after increment:', { remaining })
+
+          return {
+            allowed: true,
+            remainingUsage: remaining,
+          }
+        }
+
+        // 如果有会员配置但权限管理器初始化失败，尝试临时创建服务来检查状态
+        try {
+          console.log(
+            '[ExportService] Attempting to check membership status with temporary service'
+          )
+          const membershipConfigWithKey = {
+            ...config.membership,
+            apiKey: encryptedApiKey,
+          }
+          const tempMembershipService =
+            await MembershipService.createFromConfig(membershipConfigWithKey)
+          const tempStatus = await tempMembershipService.getMembershipStatus()
+          console.log('[ExportService] Temporary membership status check result:', tempStatus)
+
+          // 如果是有效的Pro会员，允许所有功能
+          if (tempStatus.isMember && tempStatus.status === 'active') {
+            console.log('[ExportService] Valid Pro member detected, allowing all operations')
+            // 即使是临时检查，也要增加使用统计
+            const usageTracker = getUsageTracker()
+            await usageTracker.incrementUsage(FeatureType.EXPORT)
+            return { allowed: true, remainingUsage: -1 } // -1 表示无限制
+          } else {
+            console.log('[ExportService] Not a valid Pro member, applying free user restrictions')
+            // 应用免费用户限制
+            if (options.scope && options.scope !== 'all') {
+              return {
+                allowed: false,
+                reason: 'Exporting selected messages requires Pro membership.',
+                upgradeRequired: true,
+              }
+            }
+            if (options.includeMetadata) {
+              return {
+                allowed: false,
+                reason: 'Metadata export requires Pro membership.',
+                upgradeRequired: true,
+              }
+            }
+            return { allowed: true }
+          }
+        } catch (tempError) {
+          console.error('[ExportService] Temporary membership check failed:', tempError)
+          // 如果临时检查也失败，只允许最基础的功能
+          if (options.scope !== 'all' || options.includeMetadata) {
+            return {
+              allowed: false,
+              reason: 'Unable to verify permissions. Please ensure you are logged in.',
+            }
+          }
+          return { allowed: true }
+        }
+      }
+    }
+
+    try {
+      console.log('[ExportService] Using permission manager for checks')
+
+      // 1. 检查基础导出权限（含每日次数限制）
+      console.log('[ExportService] About to check basic export permission...')
+      const exportPermission = await this.permissionManager.checkPermission(FeatureType.EXPORT)
+      console.log('[ExportService] Basic export permission result:', exportPermission)
+      console.log('[ExportService] Permission result details:', {
+        allowed: exportPermission.allowed,
+        reason: exportPermission.reason,
+        upgradeRequired: exportPermission.upgradeRequired,
+        remainingUsage: exportPermission.remainingUsage,
+      })
+
+      if (!exportPermission.allowed) {
+        return exportPermission
+      }
+
+      // 2. 检查导出范围权限（如果不是导出全部）
+      if (options.scope && options.scope !== 'all') {
+        console.log('[ExportService] Checking scope permission for:', options.scope)
+        const scopePermission = await this.permissionManager.checkPermission(
+          FeatureType.EXPORT_SCOPE,
+          { skipUsageIncrement: true } // 已在EXPORT时计数
+        )
+        console.log('[ExportService] Scope permission result:', scopePermission)
+
+        if (!scopePermission.allowed) {
+          return scopePermission
+        }
+      }
+
+      // 3. 检查元数据导出权限
+      if (options.includeMetadata) {
+        console.log('[ExportService] Checking metadata export permission')
+        const metadataPermission = await this.permissionManager.checkPermission(
+          FeatureType.METADATA_EXPORT,
+          { skipUsageIncrement: true }
+        )
+        console.log('[ExportService] Metadata permission result:', metadataPermission)
+
+        if (!metadataPermission.allowed) {
+          return metadataPermission
+        }
+      }
+
+      // 权限检查通过
+      console.log('[ExportService] All permission checks passed')
+      return {
+        allowed: true,
+        remainingUsage: exportPermission.remainingUsage,
+      }
+    } catch (error) {
+      console.error('[ExportService] Error checking permissions:', error)
+
+      // 在权限检查出错时，为了用户体验，只允许最基础的功能
+      if (options.scope === 'all' && !options.includeMetadata) {
+        console.log('[ExportService] Permission check failed, allowing basic export only')
+        return { allowed: true }
+      }
+
+      console.log('[ExportService] Permission check failed for advanced features, denying access')
+      return {
+        allowed: false,
+        reason: 'Unable to verify permissions. Please try again.',
+      }
+    }
+  }
+
+  /**
+   * 处理权限被拒绝的情况
+   */
+  private handlePermissionDenied(reason: string, upgradeRequired?: boolean): ExportResult {
+    console.warn('[ExportService] Permission denied:', reason)
+
+    // TODO: 这里可以集成通知系统显示升级提示
+    if (upgradeRequired) {
+      // 显示升级提示，可以通过通知系统或消息传递
+      this.showUpgradePrompt(reason)
+    }
+
+    return {
+      success: false,
+      error: reason,
+    }
+  }
+
+  /**
+   * 显示升级提示
+   */
+  private showUpgradePrompt(reason: string): void {
+    try {
+      // 通过background script发送消息给content script或popup显示提示
+      chrome.runtime
+        .sendMessage({
+          type: 'SHOW_UPGRADE_PROMPT',
+          payload: {
+            title: 'Upgrade Required',
+            message: reason,
+            upgradeUrl: MEMBERSHIP_API_CONFIG.registerUrl,
+          },
+        })
+        .catch(error => {
+          console.warn('[ExportService] Failed to send upgrade prompt message:', error)
+        })
+    } catch (error) {
+      console.warn('[ExportService] Failed to show upgrade prompt:', error)
+    }
+  }
+
+  /**
+   * 获取权限管理器（用于外部调用）
+   */
+  async getPermissionManager(): Promise<PermissionManager | null> {
+    if (!this.permissionManager) {
+      await this.initializePermissionManager()
+    }
+    return this.permissionManager
+  }
+
+  /**
+   * 预检查权限（不增加使用次数）
+   */
+  async previewExportPermissions(options: ExportOptions): Promise<{
+    allowed: boolean
+    reason?: string
+    upgradeRequired?: boolean
+    remainingUsage?: number
+  }> {
+    // 如果权限管理器未初始化，先初始化
+    if (!this.permissionManager) {
+      await this.initializePermissionManager()
+      if (!this.permissionManager) {
+        return { allowed: true }
+      }
+    }
+
+    try {
+      // 1. 预检查基础导出权限
+      const exportPermission = await this.permissionManager.previewPermissionCheck(
+        FeatureType.EXPORT
+      )
+
+      if (!exportPermission.allowed) {
+        return exportPermission
+      }
+
+      // 2. 预检查导出范围权限
+      if (options.scope && options.scope !== 'all') {
+        const scopePermission = await this.permissionManager.previewPermissionCheck(
+          FeatureType.EXPORT_SCOPE
+        )
+
+        if (!scopePermission.allowed) {
+          return scopePermission
+        }
+      }
+
+      // 3. 预检查元数据导出权限
+      if (options.includeMetadata) {
+        const metadataPermission = await this.permissionManager.previewPermissionCheck(
+          FeatureType.METADATA_EXPORT
+        )
+
+        if (!metadataPermission.allowed) {
+          return metadataPermission
+        }
+      }
+
+      // 所有权限检查通过
+      return {
+        allowed: true,
+        remainingUsage: exportPermission.remainingUsage,
+      }
+    } catch (error) {
+      console.error('[ExportService] Error previewing permissions:', error)
+      return {
+        allowed: false,
+        reason: 'Unable to verify permissions. Please try again.',
+      }
+    }
+  }
+
+  /**
+   * 检查当前用户是否为Pro会员
+   */
+  private async isCurrentUserPro(): Promise<boolean> {
+    if (!this.permissionManager) {
+      await this.initializePermissionManager()
+      if (!this.permissionManager) {
+        return false
+      }
+    }
+
+    try {
+      const membershipStatus = await this.permissionManager.getMembershipStatus()
+      return membershipStatus.isMember && membershipStatus.status === 'active'
+    } catch (error) {
+      console.error('[ExportService] Error checking Pro status:', error)
+      return false
+    }
   }
 }
 
