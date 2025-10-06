@@ -67,12 +67,19 @@ export class PermissionManager {
     options: {
       skipUsageIncrement?: boolean
       skipMemberCheck?: boolean
+      forceRefresh?: boolean
     } = {}
   ): Promise<PermissionCheckResult> {
     console.log('[PermissionManager] checkPermission called:', { featureType, options })
 
     try {
-      // 1. 获取会员状态
+      // 1. 如果强制刷新，清除缓存
+      if (options.forceRefresh) {
+        console.log('[PermissionManager] Force refresh requested, clearing cache')
+        this.clearMembershipCache()
+      }
+
+      // 2. 获取会员状态
       const membershipStatus = options.skipMemberCheck
         ? { isMember: false, status: 'none' as const }
         : await this.getMembershipStatus()
@@ -374,4 +381,14 @@ export function getPermissionManager(membershipService?: MembershipService): Per
  */
 export function resetPermissionManager(): void {
   permissionManagerInstance = null
+}
+
+/**
+ * 清除所有权限管理器缓存（全局方法）
+ */
+export function clearAllPermissionCaches(): void {
+  if (permissionManagerInstance) {
+    console.log('[PermissionManager] Global cache clear requested')
+    permissionManagerInstance.clearMembershipCache()
+  }
 }

@@ -43,6 +43,22 @@ export default defineBackground(() => {
       return true // Keep the message channel open for async response
     }
 
+    if (message.type === 'CLEAR_PERMISSION_CACHES') {
+      ;(async () => {
+        try {
+          const { exportService } = await import('../src/services/export')
+          await exportService.invalidatePermissionCaches()
+          sendResponse({ success: true })
+        } catch (error) {
+          sendResponse({
+            success: false,
+            error: error instanceof Error ? error.message : String(error),
+          })
+        }
+      })()
+      return true
+    }
+
     // Handle upgrade prompt messages
     if (message.type === 'SHOW_UPGRADE_PROMPT' && message.payload) {
       handleUpgradePrompt(message.payload)

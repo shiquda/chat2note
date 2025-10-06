@@ -1,6 +1,6 @@
 import { AppConfig, ConfigValidationResult } from '../types/config'
 import { DEFAULT_CONFIG } from './defaults'
-import { CryptoUtils } from '../utils/crypto'
+import { CryptoUtils, notifyPermissionCachesCleared } from '../utils/crypto'
 import {
   exportConfig as serializeConfig,
   importConfig as deserializeConfig,
@@ -45,6 +45,7 @@ class ConfigStorage {
   async saveConfig(config: AppConfig): Promise<void> {
     try {
       const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      const previousConfig = await this.getConfig()
       const configToPersist: AppConfig = {
         ...config,
         notion: { ...DEFAULT_CONFIG.notion, ...config.notion },
@@ -67,6 +68,15 @@ class ConfigStorage {
       await storage.storage.sync.set({
         [STORAGE_KEY]: configToPersist,
       })
+
+      const previousMembershipEnabled =
+        previousConfig?.membership?.enabled ?? DEFAULT_CONFIG.membership.enabled
+      const currentMembershipEnabled =
+        configToPersist.membership?.enabled ?? DEFAULT_CONFIG.membership.enabled
+
+      if (previousMembershipEnabled !== currentMembershipEnabled || currentMembershipEnabled) {
+        void notifyPermissionCachesCleared()
+      }
     } catch (error) {
       console.error('Error saving config:', error)
       throw error

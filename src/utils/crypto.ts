@@ -1,5 +1,61 @@
 import CryptoJS from 'crypto-js'
 
+export async function notifyPermissionCachesCleared(): Promise<void> {
+  try {
+    const { clearAllPermissionCaches } = await import('../services/permission/permission-manager')
+    clearAllPermissionCaches()
+  } catch (error) {
+    console.warn('[CryptoUtils] Failed to clear permission caches:', error)
+  }
+
+  const browserRuntime = globalThis.browser?.runtime
+  if (browserRuntime?.id && typeof browserRuntime.sendMessage === 'function') {
+    try {
+      await browserRuntime.sendMessage({
+        type: 'CLEAR_PERMISSION_CACHES',
+      })
+    } catch (error) {
+      console.warn('[CryptoUtils] Failed to notify background (browser runtime):', error)
+    }
+    return
+  }
+
+  const chromeRuntime = globalThis.chrome?.runtime
+  if (!chromeRuntime?.id || typeof chromeRuntime.sendMessage !== 'function') {
+    return
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    try {
+      chromeRuntime.sendMessage(
+        {
+          type: 'CLEAR_PERMISSION_CACHES',
+        },
+        response => {
+          const lastError = globalThis.chrome?.runtime?.lastError
+          if (lastError) {
+            reject(new Error(lastError.message))
+            return
+          }
+
+          if (response && typeof response === 'object' && response.success === false) {
+            const errorMessage =
+              (response as { error?: string }).error || 'Permission cache clear failed'
+            reject(new Error(errorMessage))
+            return
+          }
+
+          resolve()
+        }
+      )
+    } catch (error) {
+      reject(error)
+    }
+  }).catch(error => {
+    console.warn('[CryptoUtils] Failed to clear permission caches via background message:', error)
+  })
+}
+
 const TOKEN_STORAGE_KEY = 'chat2note_encrypted_token'
 const MEMBERSHIP_API_KEY_STORAGE = 'chat2note_encrypted_membership_key'
 

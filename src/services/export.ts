@@ -670,8 +670,10 @@ export class ExportService {
       console.log('[ExportService] Using permission manager for checks')
 
       // 1. 检查基础导出权限（含每日次数限制）
-      console.log('[ExportService] About to check basic export permission...')
-      const exportPermission = await this.permissionManager.checkPermission(FeatureType.EXPORT)
+      console.log('[ExportService] About to check basic export permission with force refresh...')
+      const exportPermission = await this.permissionManager.checkPermission(FeatureType.EXPORT, {
+        forceRefresh: true,
+      })
       console.log('[ExportService] Basic export permission result:', exportPermission)
       console.log('[ExportService] Permission result details:', {
         allowed: exportPermission.allowed,
@@ -750,6 +752,26 @@ export class ExportService {
     return {
       success: false,
       error: reason,
+    }
+  }
+
+  /**
+   * 外部触发的权限缓存刷新
+   */
+  async invalidatePermissionCaches(): Promise<void> {
+    console.log('[ExportService] Permission cache invalidation requested')
+
+    if (this.permissionManager) {
+      this.permissionManager.clearMembershipCache()
+    }
+
+    this.permissionManager = null
+
+    try {
+      await this.initializePermissionManager()
+      console.log('[ExportService] Permission manager reinitialized after cache invalidation')
+    } catch (error) {
+      console.error('[ExportService] Failed to reinitialize permission manager:', error)
     }
   }
 
