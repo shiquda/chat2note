@@ -1,10 +1,25 @@
 ---
-const navItems = [
-  { name: 'Features', href: '#features' },
-  { name: 'Platforms', href: '#platforms' },
-  { name: 'Pricing', href: '#pricing' },
+type NavItem = {
+  name: string
+  href: string
+}
+
+const defaultNavItems: NavItem[] = [
+  { name: 'Features', href: '/#features' },
+  { name: 'Platforms', href: '/#platforms' },
+  { name: 'Pricing', href: '/pricing' },
   { name: 'Docs', href: '/docs' },
 ]
+
+const {
+  navItems = defaultNavItems,
+  ctaHref = '/#download',
+  ctaLabel = 'Get Started',
+}: {
+  navItems?: NavItem[]
+  ctaHref?: string
+  ctaLabel?: string
+} = Astro.props
 ---
 
 <header class="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800">
@@ -35,10 +50,10 @@ const navItems = [
       <!-- CTA Button -->
       <div class="hidden md:flex items-center space-x-4">
         <a
-          href="#download"
+          href={ctaHref}
           class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg shadow-lg shadow-primary-500/30 transition-all hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5"
         >
-          Get Started
+          {ctaLabel}
         </a>
       </div>
 
@@ -77,10 +92,10 @@ const navItems = [
           ))
         }
         <a
-          href="#download"
+          href={ctaHref}
           class="px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg text-center transition-colors"
         >
-          Get Started
+          {ctaLabel}
         </a>
       </div>
     </div>

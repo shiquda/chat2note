@@ -4,18 +4,25 @@ import Header from '../components/landing/Header.astro'
 import Hero from '../components/landing/Hero.astro'
 import Features from '../components/landing/Features.astro'
 import Platforms from '../components/landing/Platforms.astro'
-import Pricing from '../components/landing/Pricing.astro'
 import CTA from '../components/landing/CTA.astro'
+import PricingPreview from '../components/landing/PricingPreview.astro'
+
+const navItems = [
+  { name: 'Features', href: '#features' },
+  { name: 'Platforms', href: '#platforms' },
+  { name: 'Pricing', href: '/pricing' },
+  { name: 'Docs', href: '/docs' },
+]
 import Footer from '../components/landing/Footer.astro'
 ---
 
 <LandingLayout>
-  <Header />
+  <Header navItems={navItems} ctaHref="#download" />
   <main>
     <Hero />
     <Features />
     <Platforms />
-    <Pricing />
+    <PricingPreview />
     <CTA />
   </main>
   <Footer />

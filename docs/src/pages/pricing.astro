@@ -1,0 +1,51 @@
+---
+import LandingLayout from '../layouts/LandingLayout.astro'
+import Header from '../components/landing/Header.astro'
+import PricingSection from '../components/landing/Pricing.astro'
+import CTA from '../components/landing/CTA.astro'
+import Footer from '../components/landing/Footer.astro'
+
+const navItems = [
+  { name: 'Home', href: '/' },
+  { name: 'Features', href: '/#features' },
+  { name: 'Platforms', href: '/#platforms' },
+  { name: 'Pricing', href: '#pricing' },
+  { name: 'Docs', href: '/docs' },
+]
+---
+
+<LandingLayout
+  title="Chat2Note Pricing - Simple Plans for Exporting AI Conversations"
+  description="Compare Chat2Note Free and Pro plans. See pricing for monthly, quarterly, yearly, and lifetime subscriptions with unlimited exports, metadata, and custom templates."
+>
+  <Header navItems={navItems} ctaHref="#download" />
+  <main>
+    <section class="pt-32 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-primary-50/60 via-white to-white dark:from-gray-900 dark:via-gray-950 dark:to-gray-950">
+      <div class="container mx-auto max-w-4xl text-center">
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white mb-6">
+          Find the Right Plan for Your Workflow
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-600 dark:text-gray-300 mb-8">
+          Start with the free plan to export conversations to Notion, Obsidian, and your local files. Upgrade to Pro when you need unlimited exports, detailed metadata, and custom templates.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a
+            href="#pricing"
+            class="px-8 py-4 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold shadow-lg shadow-primary-500/30 transition-all hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5"
+          >
+            Compare Plans
+          </a>
+          <a
+            href="/#features"
+            class="px-8 py-4 rounded-xl border border-primary-200 dark:border-primary-500/40 text-primary-600 dark:text-primary-300 font-semibold hover:bg-primary-50 dark:hover:bg-primary-500/10 transition-all"
+          >
+            Explore Features
+          </a>
+        </div>
+      </div>
+    </section>
+    <PricingSection />
+    <CTA />
+  </main>
+  <Footer />
+</LandingLayout>
