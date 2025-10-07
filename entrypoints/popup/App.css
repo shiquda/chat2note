@@ -106,7 +106,7 @@ body {
   border: 1px solid var(--control-border);
   border-radius: 10px;
   font-size: 14px;
-  background: var(--control-bg);
+  background-color: var(--control-bg);
   color: var(--text-primary);
   cursor: pointer;
   appearance: none;
@@ -114,33 +114,78 @@ body {
   -moz-appearance: none;
   padding-right: 2.5rem;
   background-image:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)),
     linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
     linear-gradient(135deg, var(--text-muted) 50%, transparent 50%),
     linear-gradient(var(--control-border), var(--control-border));
   background-position:
+    50% 0,
     calc(100% - 1.35rem) center,
     calc(100% - 0.9rem) center,
     calc(100% - 2.2rem) center;
   background-size:
+    180% 140%,
     7px 7px,
     7px 7px,
     1px 50%;
   background-repeat: no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 4px 12px -10px var(--shadow-strong);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.option-group select option {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.option-group select optgroup {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+@supports selector(option:checked) {
+  .option-group select option {
+    color: var(--text-secondary);
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.04));
+  }
+
+  .option-group select option:hover,
+  .option-group select option:focus,
+  .option-group select option:checked {
+    color: var(--text-primary);
+    background-color: var(--bg-subtle);
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(0, 0, 0, 0.12));
+  }
+
+  .option-group select optgroup {
+    color: var(--text-muted);
+    background-color: var(--bg-elevated);
+  }
 }
 
 .option-group select:hover {
   background-color: var(--bg-subtle);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 6px 18px -12px var(--shadow-strong);
 }
 
 .option-group select:focus {
   outline: none;
   border-color: var(--control-focus);
-  box-shadow: 0 0 0 1px var(--control-focus);
+  box-shadow:
+    0 0 0 1px var(--control-focus),
+    0 6px 18px -12px var(--shadow-strong);
   background-image:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0)),
     linear-gradient(45deg, transparent 50%, var(--control-focus) 50%),
     linear-gradient(135deg, var(--control-focus) 50%, transparent 50%),
     linear-gradient(var(--control-focus), var(--control-focus));

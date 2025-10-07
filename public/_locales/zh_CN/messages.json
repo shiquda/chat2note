@@ -1685,5 +1685,77 @@
   "account_register": {
     "message": "注册账户",
     "description": "Button to register a new account"
+  },
+  "account_member_title": {
+    "message": "感谢加入 Pro 会员！",
+    "description": "Headline for active Pro members"
+  },
+  "account_member_description": {
+    "message": "感谢支持 Chat2Note Pro，全部高级能力已为你解锁，可尽情畅用。",
+    "description": "Description for active Pro members"
+  },
+  "account_member_days_remaining": {
+    "message": "剩余 $count$ 天 Pro 权益",
+    "description": "Days remaining for Pro membership",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "account_member_active_hint": {
+    "message": "Pro 权益当前已激活",
+    "description": "Message when Pro membership is active without remaining days info"
+  },
+  "account_member_expiry": {
+    "message": "将于 $date$ 自动续期",
+    "description": "Membership renewal date message",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2025-08-01"
+      }
+    }
+  },
+  "account_manage_membership": {
+    "message": "管理会员",
+    "description": "Button to manage an existing membership"
+  },
+  "account_nonmember_title": {
+    "message": "升级解锁 Pro 会员",
+    "description": "Headline encouraging non-members to upgrade"
+  },
+  "account_nonmember_description": {
+    "message": "解除每日导出限制，解锁高级模板流程，并抢先体验后续新功能。",
+    "description": "Description encouraging upgrade"
+  },
+  "account_nonmember_benefit_unlimited": {
+    "message": "无限导出，彻底告别每日次数限制",
+    "description": "Benefit list item for unlimited exports"
+  },
+  "account_nonmember_benefit_advanced": {
+    "message": "高级模板与智能排版一次到位",
+    "description": "Benefit list item for advanced tools"
+  },
+  "account_nonmember_benefit_priority": {
+    "message": "会员优先支持与加速更新通道",
+    "description": "Benefit list item for support"
+  },
+  "account_upgrade_now": {
+    "message": "立即升级",
+    "description": "Upgrade button label"
+  },
+  "export_advanced_options": {
+    "message": "高级选项",
+    "description": "Advanced export options section title"
+  },
+  "export_template_settings": {
+    "message": "模板设置",
+    "description": "Template settings section title"
+  },
+  "pro_feature_tooltip": {
+    "message": "仅限专业版会员功能",
+    "description": "Tooltip text for Pro-only features"
   }
 }

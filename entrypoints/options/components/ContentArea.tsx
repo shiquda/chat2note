@@ -8,6 +8,8 @@ import {
   IconInfoCircle,
   IconShieldCheck,
   IconExternalLink,
+  IconSparkles,
+  IconInfinity,
   IconLicense,
   IconPalette,
   IconDeviceDesktop,
@@ -16,7 +18,10 @@ import {
   IconWorld,
   IconBook,
   IconMail,
+  IconEye,
+  IconEyeOff,
 } from '@tabler/icons-react'
+import { useState, type InputHTMLAttributes } from 'react'
 import { useTranslation } from '../../../src/i18n/react'
 import { SELECTABLE_LANGUAGES, getLanguageNativeName } from '../../../src/i18n/supported-languages'
 import { NOTEBOOK_SOFTWARES, EXPORT_TARGETS } from '../../../src/config/ui-constants'
@@ -25,8 +30,9 @@ import { MEMBERSHIP_API_CONFIG } from '../../../src/config/membership-api'
 import type { AppConfig, NotionPropertyMappings } from '../../../src/types/config'
 import { APP_VERSION } from '../../../src/utils/version'
 import {
-  MembershipStatusCard,
   FeatureLimitBadge,
+  ProBadge,
+  ProIcon,
 } from '../../../src/components/ui/membership-status-card'
 
 interface OpenSourceLibrary {
@@ -98,6 +104,26 @@ interface ContentAreaProps {
     expiryDate?: string
     remainingDays?: number
   } | null
+}
+
+type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'className'>
+
+function PasswordInput({ id, ...props }: PasswordInputProps) {
+  const [isVisible, setIsVisible] = useState(false)
+
+  return (
+    <div className="password-input" data-password-input-id={id}>
+      <input {...props} id={id} type={isVisible ? 'text' : 'password'} className="form-control" />
+      <button
+        type="button"
+        className="password-toggle"
+        onClick={() => setIsVisible(prev => !prev)}
+        aria-label={isVisible ? 'Hide password' : 'Show password'}
+      >
+        {isVisible ? <IconEyeOff size={18} /> : <IconEye size={18} />}
+      </button>
+    </div>
+  )
 }
 
 export default function ContentArea({
@@ -186,10 +212,8 @@ export default function ContentArea({
               <div className="form-group">
                 <label htmlFor="notion-api-token">{t('notion_api_token')}</label>
                 <p className="description">{t('notion_api_token_description')}</p>
-                <input
-                  type="password"
+                <PasswordInput
                   id="notion-api-token"
-                  className="form-control"
                   placeholder={t('notion_api_token_placeholder')}
                   value={config.notion.apiToken}
                   onChange={e =>
@@ -656,10 +680,8 @@ export default function ContentArea({
               <div className="form-group">
                 <label htmlFor="siyuan-api-token">{t('siyuan_api_token')}</label>
                 <p className="description">{t('siyuan_api_token_description')}</p>
-                <input
-                  type="password"
+                <PasswordInput
                   id="siyuan-api-token"
-                  className="form-control"
                   value={config.siyuan.apiToken}
                   onChange={e =>
                     onConfigUpdate({
@@ -766,6 +788,7 @@ export default function ContentArea({
       password: '',
       autoLogin: false,
     }
+    const isActivePro = Boolean(membershipInfo?.isMember && membershipInfo?.status === 'active')
 
     return (
       <div className="content-panel">
@@ -811,10 +834,8 @@ export default function ContentArea({
               <div className="form-group">
                 <label htmlFor="membership-apikey">{t('account_api_key')}</label>
                 <p className="description">{t('account_api_key_description')}</p>
-                <input
-                  type="password"
+                <PasswordInput
                   id="membership-apikey"
-                  className="form-control"
                   placeholder={t('account_api_key_placeholder')}
                   value={membershipConfig.apiKey}
                   onChange={e =>
@@ -828,43 +849,107 @@ export default function ContentArea({
 
               <div className="hint" style={{ marginBottom: '1rem' }}>
                 <p>{t('account_register_hint')}</p>
-                <a
-                  href={MEMBERSHIP_API_CONFIG.registerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
-                >
-                  <IconExternalLink className="icon" />
-                  <span>{t('account_register')}</span>
-                </a>
+                <div className="button-group">
+                  <a
+                    href={MEMBERSHIP_API_CONFIG.registerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="button"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+                  >
+                    <IconExternalLink className="icon" />
+                    <span>{t('account_register')}</span>
+                  </a>
+                  <button
+                    className="button"
+                    onClick={() => onTestConnection('membership')}
+                    disabled={testing || !membershipConfig.apiKey}
+                  >
+                    {testing ? (
+                      <>
+                        <IconLoader2 className="icon spin" />
+                        <span>{t('account_test_connection')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <IconCircleCheck className="icon" />
+                        <span>{t('account_test_connection')}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
-              <div className="form-group">
-                <button
-                  className="button"
-                  onClick={() => onTestConnection('membership')}
-                  disabled={testing || !membershipConfig.apiKey}
-                >
-                  {testing ? (
-                    <>
-                      <IconLoader2 className="icon spin" />
-                      <span>{t('account_test_connection')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <IconCircleCheck className="icon" />
-                      <span>{t('account_test_connection')}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="hint">
-                <MembershipStatusCard
-                  membershipConfig={membershipConfig}
-                  onRefresh={() => onTestConnection('membership')}
-                />
+              <div className={`pro-upgrade-card ${isActivePro ? 'member' : 'non-member'}`}>
+                {isActivePro ? (
+                  <>
+                    <div className="pro-upgrade-card__header">
+                      <ProBadge size="md" />
+                      <span className="pro-upgrade-card__title">{t('account_member_title')}</span>
+                    </div>
+                    <p className="pro-upgrade-card__description">
+                      {t('account_member_description')}
+                    </p>
+                    <div className="pro-upgrade-card__meta">
+                      <IconShieldCheck className="icon" />
+                      <span>
+                        {membershipInfo?.remainingDays
+                          ? t('account_member_days_remaining', [
+                              String(membershipInfo.remainingDays),
+                            ])
+                          : t('account_member_active_hint')}
+                        {membershipInfo?.expiryDate &&
+                          ` · ${t('account_member_expiry', [
+                            new Date(membershipInfo.expiryDate).toLocaleDateString(),
+                          ])}`}
+                      </span>
+                    </div>
+                    <a
+                      href={MEMBERSHIP_API_CONFIG.registerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="button pro-primary"
+                    >
+                      {t('account_manage_membership')}
+                      <IconExternalLink className="icon" />
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <div className="pro-upgrade-card__header">
+                      <ProBadge size="md" />
+                      <span className="pro-upgrade-card__title">
+                        {t('account_nonmember_title')}
+                      </span>
+                    </div>
+                    <p className="pro-upgrade-card__description">
+                      {t('account_nonmember_description')}
+                    </p>
+                    <ul className="pro-upgrade-benefits">
+                      <li>
+                        <IconInfinity className="icon" />
+                        <span>{t('account_nonmember_benefit_unlimited')}</span>
+                      </li>
+                      <li>
+                        <IconSparkles className="icon" />
+                        <span>{t('account_nonmember_benefit_advanced')}</span>
+                      </li>
+                      <li>
+                        <IconShieldCheck className="icon" />
+                        <span>{t('account_nonmember_benefit_priority')}</span>
+                      </li>
+                    </ul>
+                    <a
+                      href={MEMBERSHIP_API_CONFIG.registerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="button pro-primary"
+                    >
+                      {t('account_upgrade_now')}
+                      <IconExternalLink className="icon" />
+                    </a>
+                  </>
+                )}
               </div>
             </>
           )}
@@ -955,80 +1040,91 @@ export default function ContentArea({
           </select>
         </div>
 
-        <div className="form-group">
-          <div className="flex items-center justify-between">
-            <div className="checkbox-group">
-              <input
-                type="checkbox"
-                id="include-metadata"
-                checked={config.export.includeMetadata}
-                onChange={e =>
-                  onConfigUpdate({
-                    export: { ...config.export, includeMetadata: e.target.checked },
-                  })
-                }
+        <div className="form-section">
+          <h3 className="section-title">
+            <ProIcon size="xs" />
+            {t('export_advanced_options')}
+          </h3>
+
+          <div className="form-group">
+            <div className="flex items-center justify-between">
+              <div className="checkbox-group">
+                <input
+                  type="checkbox"
+                  id="include-metadata"
+                  checked={config.export.includeMetadata}
+                  onChange={e =>
+                    onConfigUpdate({
+                      export: { ...config.export, includeMetadata: e.target.checked },
+                    })
+                  }
+                />
+                <label htmlFor="include-metadata">{t('include_metadata')}</label>
+              </div>
+              <FeatureLimitBadge
+                feature="metadata_export"
+                isPro={membershipInfo?.isMember ?? false}
               />
-              <label htmlFor="include-metadata">{t('include_metadata')}</label>
             </div>
-            <FeatureLimitBadge
-              feature="metadata_export"
-              isPro={membershipInfo?.isMember ?? false}
+            <p className="help-text">{t('export_include_metadata_description')}</p>
+          </div>
+        </div>
+
+        <div className="form-section">
+          <h3 className="section-title">{t('export_template_settings')}</h3>
+
+          <div className="form-group">
+            <label htmlFor="filename-template">{t('export_filename_template')}</label>
+            <p className="description">{t('export_filename_template_description')}</p>
+            <input
+              type="text"
+              id="filename-template"
+              className="form-control"
+              placeholder={t('export_filename_template_placeholder')}
+              value={config.export.fileNameTemplate}
+              onChange={e =>
+                onConfigUpdate({
+                  export: { ...config.export, fileNameTemplate: e.target.value },
+                })
+              }
             />
           </div>
-          <p className="help-text">{t('export_include_metadata_description')}</p>
-        </div>
 
-        <div className="form-group">
-          <label htmlFor="filename-template">{t('export_filename_template')}</label>
-          <p className="description">{t('export_filename_template_description')}</p>
-          <input
-            type="text"
-            id="filename-template"
-            className="form-control"
-            placeholder={t('export_filename_template_placeholder')}
-            value={config.export.fileNameTemplate}
-            onChange={e =>
-              onConfigUpdate({
-                export: { ...config.export, fileNameTemplate: e.target.value },
-              })
-            }
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="markdown-template">{t('export_markdown_template')}</label>
+            <p className="description">{t('export_markdown_template_description')}</p>
+            <textarea
+              id="markdown-template"
+              className="form-control"
+              rows={6}
+              spellCheck={false}
+              placeholder={t('export_markdown_template_placeholder')}
+              value={config.export.markdownTemplate}
+              onChange={e =>
+                onConfigUpdate({
+                  export: { ...config.export, markdownTemplate: e.target.value },
+                })
+              }
+            />
+          </div>
 
-        <div className="form-group">
-          <label htmlFor="markdown-template">{t('export_markdown_template')}</label>
-          <p className="description">{t('export_markdown_template_description')}</p>
-          <textarea
-            id="markdown-template"
-            className="form-control"
-            rows={6}
-            spellCheck={false}
-            placeholder={t('export_markdown_template_placeholder')}
-            value={config.export.markdownTemplate}
-            onChange={e =>
-              onConfigUpdate({
-                export: { ...config.export, markdownTemplate: e.target.value },
-              })
-            }
-          />
-        </div>
-
-        <div className="form-group">
-          <label htmlFor="message-template">{t('export_message_template')}</label>
-          <p className="description">{t('export_message_template_description')}</p>
-          <textarea
-            id="message-template"
-            className="form-control"
-            rows={4}
-            spellCheck={false}
-            placeholder={t('export_message_template_placeholder')}
-            value={config.export.messageTemplate}
-            onChange={e =>
-              onConfigUpdate({
-                export: { ...config.export, messageTemplate: e.target.value },
-              })
-            }
-          />
+          <div className="form-group">
+            <label htmlFor="message-template">{t('export_message_template')}</label>
+            <p className="description">{t('export_message_template_description')}</p>
+            <textarea
+              id="message-template"
+              className="form-control"
+              rows={4}
+              spellCheck={false}
+              placeholder={t('export_message_template_placeholder')}
+              value={config.export.messageTemplate}
+              onChange={e =>
+                onConfigUpdate({
+                  export: { ...config.export, messageTemplate: e.target.value },
+                })
+              }
+            />
+          </div>
         </div>
 
         <div className="form-group">

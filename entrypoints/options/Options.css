@@ -127,6 +127,37 @@ body {
     box-shadow 0.2s ease;
 }
 
+.password-input {
+  position: relative;
+}
+
+.password-input .form-control {
+  padding-right: 2.75rem;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+}
+
+.password-toggle:hover,
+.password-toggle:focus {
+  color: var(--text-secondary);
+  outline: none;
+}
+
 .form-control:focus {
   outline: none;
   border-color: var(--control-focus);
@@ -143,43 +174,90 @@ select.form-control {
   -webkit-appearance: none;
   -moz-appearance: none;
   padding-right: 3rem;
+  background-color: var(--control-bg);
   background-image:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0)),
     linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
     linear-gradient(135deg, var(--text-muted) 50%, transparent 50%),
     linear-gradient(var(--control-border), var(--control-border));
   background-position:
+    50% 0,
     calc(100% - 1.5rem) center,
     calc(100% - 1rem) center,
     calc(100% - 2.5rem) center;
   background-size:
+    200% 140%,
     8px 8px,
     8px 8px,
     1px 55%;
   background-repeat: no-repeat;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 6px 18px -14px var(--shadow-strong);
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 select.form-control:hover {
   background-color: var(--bg-subtle);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 22px -16px var(--shadow-strong);
 }
 
 select.form-control:focus {
   background-image:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0)),
     linear-gradient(45deg, transparent 50%, var(--control-focus) 50%),
     linear-gradient(135deg, var(--control-focus) 50%, transparent 50%),
     linear-gradient(var(--control-focus), var(--control-focus));
+  box-shadow:
+    0 0 0 1px var(--control-focus),
+    0 10px 22px -16px var(--shadow-strong);
 }
 
 select.form-control::-ms-expand {
   display: none;
 }
 
+select.form-control option {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+select.form-control optgroup {
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+@supports selector(option:checked) {
+  select.form-control option {
+    color: var(--text-secondary);
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.04));
+  }
+
+  select.form-control option:hover,
+  select.form-control option:focus,
+  select.form-control option:checked {
+    color: var(--text-primary);
+    background-color: var(--bg-subtle);
+    background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.14));
+  }
+
+  select.form-control optgroup {
+    color: var(--text-muted);
+    background-color: var(--bg-elevated);
+  }
+}
+
 .checkbox-group {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.75rem;
   margin-bottom: 1.1rem;
 }
@@ -189,11 +267,15 @@ select.form-control::-ms-expand {
   height: 1.1rem;
   cursor: pointer;
   accent-color: var(--text-primary);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
 }
 
 .checkbox-group label {
   color: var(--text-secondary);
   font-size: 0.95rem;
+  line-height: 1.3;
+  padding-top: 0.05rem;
 }
 
 .button {
@@ -256,6 +338,35 @@ select.form-control::-ms-expand {
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
+}
+
+.button.pro-primary {
+  background-image: var(--pro-gradient);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 18px 36px var(--pro-glow);
+  background-size: 200% 200%;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.button.pro-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow: 0 26px 48px var(--pro-glow);
+}
+
+.button.pro-primary:focus-visible {
+  outline: 2px solid rgba(124, 58, 237, 0.65);
+  outline-offset: 2px;
+}
+
+.button.pro-primary:disabled {
+  background-image: var(--pro-gradient);
+  opacity: 0.7;
+  box-shadow: none;
 }
 
 /* Ensure label elements with button class have consistent styling */
@@ -358,6 +469,110 @@ label.button:disabled {
 
 .tab:hover {
   color: var(--text-secondary);
+}
+
+.pro-upgrade-card {
+  margin-top: 1.5rem;
+  border-radius: 20px;
+  padding: 1.6rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  box-shadow: 0 18px 38px var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.pro-upgrade-card::after {
+  content: '';
+  position: absolute;
+  inset: -40% 30% auto -30%;
+  height: 160%;
+  background: radial-gradient(circle at top left, rgba(124, 58, 237, 0.18), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pro-upgrade-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pro-upgrade-card.member {
+  border-color: rgba(124, 58, 237, 0.35);
+  background-image: var(--pro-gradient-soft);
+}
+
+.pro-upgrade-card.non-member {
+  border-color: rgba(124, 58, 237, 0.45);
+  background-image: var(--pro-gradient-soft-strong);
+  box-shadow: 0 28px 60px rgba(79, 70, 229, 0.24);
+}
+
+.pro-upgrade-card__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pro-upgrade-card__title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pro-upgrade-card__description {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.pro-upgrade-card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.pro-upgrade-card__meta .icon {
+  color: rgba(79, 70, 229, 0.95);
+}
+
+.pro-upgrade-benefits {
+  list-style: none;
+  margin: 1rem 0 1.4rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pro-upgrade-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--text-secondary);
+  box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.08);
+}
+
+.pro-upgrade-benefits li .icon {
+  color: rgba(79, 70, 229, 0.95);
+}
+
+.pro-upgrade-card.non-member .pro-upgrade-benefits li {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.pro-upgrade-card.member .pro-upgrade-card__description,
+.pro-upgrade-card.member .pro-upgrade-card__meta {
+  color: var(--text-primary);
 }
 
 .card {
@@ -669,6 +884,13 @@ label.button:disabled {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.panel-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
 .panel-icon {
   width: 1.5rem;
   height: 1.5rem;
@@ -682,6 +904,10 @@ label.button:disabled {
   color: var(--text-primary);
   margin: 0;
   flex: 1;
+}
+
+.panel-title-group .panel-title {
+  flex: initial;
 }
 
 .panel-content {
@@ -766,12 +992,27 @@ label.button:disabled {
 }
 
 .section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-primary);
+}
+
+.form-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-secondary);
+}
+
+.form-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
 
 .feature-list {
@@ -1131,5 +1372,32 @@ label.button:disabled {
     width: 100%;
     justify-content: center;
     padding: 0.85rem 1.5rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .pro-upgrade-card {
+    border-color: rgba(99, 102, 241, 0.35);
+    background: rgba(15, 23, 42, 0.45);
+    box-shadow: 0 24px 56px rgba(15, 23, 42, 0.45);
+  }
+
+  .pro-upgrade-card.member {
+    background-image: var(--pro-gradient-soft-dark);
+  }
+
+  .pro-upgrade-card.non-member {
+    background-image: var(--pro-gradient-soft-dark-strong);
+    box-shadow: 0 30px 60px rgba(8, 47, 73, 0.55);
+  }
+
+  .pro-upgrade-benefits li {
+    background: rgba(15, 23, 42, 0.45);
+    box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.25);
+  }
+
+  .pro-upgrade-card__meta .icon,
+  .pro-upgrade-benefits li .icon {
+    color: rgba(165, 180, 252, 0.95);
   }
 }

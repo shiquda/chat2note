@@ -28,6 +28,32 @@
   --button-disabled-bg: rgba(0, 0, 0, 0.06);
   --button-disabled-text: rgba(17, 17, 17, 0.35);
   --input-placeholder: rgba(17, 17, 17, 0.45);
+  --pro-gradient: linear-gradient(135deg, #7c3aed 0%, #6366f1 48%, #0ea5e9 100%);
+  --pro-gradient-soft: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.15) 0%,
+    rgba(14, 165, 233, 0.18) 45%,
+    rgba(6, 182, 212, 0.2) 100%
+  );
+  --pro-gradient-soft-strong: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.22) 0%,
+    rgba(37, 99, 235, 0.26) 50%,
+    rgba(14, 165, 233, 0.32) 100%
+  );
+  --pro-gradient-soft-dark: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.45) 0%,
+    rgba(30, 64, 175, 0.45) 55%,
+    rgba(8, 47, 73, 0.5) 100%
+  );
+  --pro-gradient-soft-dark-strong: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.6) 0%,
+    rgba(30, 64, 175, 0.6) 55%,
+    rgba(8, 47, 73, 0.65) 100%
+  );
+  --pro-glow: rgba(99, 102, 241, 0.28);
   color-scheme: light;
 }
 
@@ -62,6 +88,32 @@
   --button-disabled-bg: rgba(255, 255, 255, 0.08);
   --button-disabled-text: rgba(244, 244, 244, 0.4);
   --input-placeholder: rgba(244, 244, 244, 0.45);
+  --pro-gradient: linear-gradient(135deg, #7c3aed 0%, #4f46e5 45%, #0ea5e9 100%);
+  --pro-gradient-soft: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.3) 0%,
+    rgba(37, 99, 235, 0.32) 50%,
+    rgba(13, 148, 136, 0.34) 100%
+  );
+  --pro-gradient-soft-strong: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.42) 0%,
+    rgba(37, 99, 235, 0.45) 55%,
+    rgba(13, 148, 136, 0.48) 100%
+  );
+  --pro-gradient-soft-dark: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.55) 0%,
+    rgba(17, 24, 39, 0.55) 55%,
+    rgba(8, 47, 73, 0.6) 100%
+  );
+  --pro-gradient-soft-dark-strong: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.7) 0%,
+    rgba(17, 24, 39, 0.72) 55%,
+    rgba(8, 47, 73, 0.75) 100%
+  );
+  --pro-glow: rgba(56, 189, 248, 0.32);
 }
 
 :root[data-theme='light'],
@@ -95,4 +147,30 @@
   --button-disabled-bg: rgba(0, 0, 0, 0.06);
   --button-disabled-text: rgba(17, 17, 17, 0.35);
   --input-placeholder: rgba(17, 17, 17, 0.45);
+  --pro-gradient: linear-gradient(135deg, #7c3aed 0%, #6366f1 48%, #0ea5e9 100%);
+  --pro-gradient-soft: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.15) 0%,
+    rgba(14, 165, 233, 0.18) 45%,
+    rgba(6, 182, 212, 0.2) 100%
+  );
+  --pro-gradient-soft-strong: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.22) 0%,
+    rgba(37, 99, 235, 0.26) 50%,
+    rgba(14, 165, 233, 0.32) 100%
+  );
+  --pro-gradient-soft-dark: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.45) 0%,
+    rgba(30, 64, 175, 0.45) 55%,
+    rgba(8, 47, 73, 0.5) 100%
+  );
+  --pro-gradient-soft-dark-strong: linear-gradient(
+    135deg,
+    rgba(76, 29, 149, 0.6) 0%,
+    rgba(30, 64, 175, 0.6) 55%,
+    rgba(8, 47, 73, 0.65) 100%
+  );
+  --pro-glow: rgba(99, 102, 241, 0.28);
 }
