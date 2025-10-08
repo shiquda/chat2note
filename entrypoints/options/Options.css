@@ -86,6 +86,11 @@ body {
   letter-spacing: 0.08em;
 }
 
+.section h2 .pro-icon-only,
+.section h2 .feature-lock-icon {
+  margin-right: 0.25rem;
+}
+
 .help-text {
   margin: 0 0 1.25rem 0;
   font-size: 0.9rem;
@@ -104,6 +109,11 @@ body {
   text-transform: uppercase;
   font-size: 0.85rem;
   letter-spacing: 0.08em;
+}
+
+.form-group label .pro-icon-only,
+.form-group label .feature-lock-icon {
+  margin-right: 0.25rem;
 }
 
 .form-group .description {
@@ -125,6 +135,19 @@ body {
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.form-control:disabled {
+  background: var(--button-disabled-bg);
+  color: var(--button-disabled-text);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-control:disabled:hover {
+  border-color: var(--border-subtle);
+  box-shadow: none;
 }
 
 .password-input {
@@ -271,9 +294,21 @@ select.form-control optgroup {
   margin-top: 0.1rem;
 }
 
+.checkbox-group input[type='checkbox']:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  accent-color: var(--button-disabled-text);
+}
+
 .checkbox-group label {
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+.checkbox-group label.disabled-label {
+  color: var(--button-disabled-text);
+  opacity: 0.6;
+  cursor: not-allowed;
   line-height: 1.3;
   padding-top: 0.05rem;
 }
@@ -995,12 +1030,21 @@ label.button:disabled {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin: 0;
+  margin: 1.5rem 0 1rem 0;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-primary);
+}
+
+.section-title:first-child {
+  margin-top: 0;
+}
+
+.section-title .pro-icon-only,
+.section-title .feature-lock-icon {
+  margin-right: 0.25rem;
 }
 
 .form-section {
@@ -1218,6 +1262,14 @@ label.button:disabled {
   font-weight: 600;
   color: var(--text-primary);
   margin: 0 0 0.5rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.config-section-title .pro-icon-only,
+.config-section-title .feature-lock-icon {
+  margin-right: 0.25rem;
 }
 
 .config-section-description {

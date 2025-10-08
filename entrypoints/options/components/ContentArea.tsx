@@ -273,8 +273,20 @@ export default function ContentArea({
                         notion: { ...config.notion, includeProperties: e.target.checked },
                       })
                     }
+                    disabled={!(membershipInfo?.isMember ?? false)}
+                    title={
+                      !(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined
+                    }
                   />
-                  <label htmlFor="notion-include-properties">
+                  <label
+                    htmlFor="notion-include-properties"
+                    className={!(membershipInfo?.isMember ?? false) ? 'disabled-label' : ''}
+                  >
+                    {(membershipInfo?.isMember ?? false) ? (
+                      <ProIcon size="xs" />
+                    ) : (
+                      <FeatureLimitBadge feature="metadata_export" isPro={false} />
+                    )}
                     {t('notion_include_properties')}
                   </label>
                 </div>
@@ -282,7 +294,7 @@ export default function ContentArea({
               </div>
 
               {/* Property Mapping Settings */}
-              {config.notion.includeProperties && (
+              {config.notion.includeProperties && (membershipInfo?.isMember ?? false) && (
                 <div
                   className="property-mapping-section"
                   style={{
@@ -292,9 +304,17 @@ export default function ContentArea({
                     borderRadius: '8px',
                   }}
                 >
-                  <h3 style={{ marginBottom: '0.5rem', fontSize: '1rem' }}>
-                    {t('notion_property_mapping')}
-                  </h3>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <ProIcon size="xs" />
+                    <h3 style={{ fontSize: '1rem', margin: 0 }}>{t('notion_property_mapping')}</h3>
+                  </div>
                   <p className="help-text" style={{ marginBottom: '1rem' }}>
                     {t('notion_advanced_settings_description')}
                   </p>
@@ -473,6 +493,51 @@ export default function ContentArea({
                   </div>
                 </div>
               )}
+
+              {/* Property Mapping Pro Feature Lock for Non-Members */}
+              {config.notion.includeProperties && !(membershipInfo?.isMember ?? false) && (
+                <div
+                  className="property-mapping-section"
+                  style={{
+                    marginTop: '2rem',
+                    padding: '1rem',
+                    border: '1px solid var(--border-color, #ddd)',
+                    borderRadius: '8px',
+                    backgroundColor: 'var(--background-color, #f9f9f9)',
+                    opacity: 0.7,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.5rem',
+                      marginBottom: '0.5rem',
+                    }}
+                  >
+                    <FeatureLimitBadge feature="metadata_export" isPro={false} />
+                    <h3 style={{ fontSize: '1rem', margin: 0 }}>{t('notion_property_mapping')}</h3>
+                  </div>
+                  <p className="help-text" style={{ marginBottom: '1rem' }}>
+                    {t('notion_advanced_settings_description')}
+                  </p>
+                  <div
+                    style={{
+                      padding: '1rem',
+                      backgroundColor: 'var(--info-background, #e3f2fd)',
+                      borderRadius: '6px',
+                      border: '1px solid var(--info-border, #2196f3)',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <p
+                      style={{ margin: 0, color: 'var(--info-text, #1976d2)', fontSize: '0.9rem' }}
+                    >
+                      {t('pro_feature_tooltip')}
+                    </p>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -587,21 +652,35 @@ export default function ContentArea({
               <p className="description">{t('obsidian_enforce_markdown_description')}</p>
 
               <div className="form-group checkbox-group">
-                <input
-                  type="checkbox"
-                  id="obsidian-include-yaml-frontmatter"
-                  checked={config.obsidian.includeYamlFrontmatter}
-                  onChange={e =>
-                    onConfigUpdate({
-                      obsidian: { ...config.obsidian, includeYamlFrontmatter: e.target.checked },
-                    })
-                  }
-                />
-                <label htmlFor="obsidian-include-yaml-frontmatter">
-                  {t('obsidian_include_yaml_frontmatter_label')}
-                </label>
+                <div className="checkbox-group">
+                  <input
+                    type="checkbox"
+                    id="obsidian-include-yaml-frontmatter"
+                    checked={config.obsidian.includeYamlFrontmatter}
+                    onChange={e =>
+                      onConfigUpdate({
+                        obsidian: { ...config.obsidian, includeYamlFrontmatter: e.target.checked },
+                      })
+                    }
+                    disabled={!(membershipInfo?.isMember ?? false)}
+                    title={
+                      !(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined
+                    }
+                  />
+                  <label
+                    htmlFor="obsidian-include-yaml-frontmatter"
+                    className={!(membershipInfo?.isMember ?? false) ? 'disabled-label' : ''}
+                  >
+                    {(membershipInfo?.isMember ?? false) ? (
+                      <ProIcon size="xs" />
+                    ) : (
+                      <FeatureLimitBadge feature="metadata_export" isPro={false} />
+                    )}
+                    {t('obsidian_include_yaml_frontmatter_label')}
+                  </label>
+                </div>
+                <p className="description">{t('obsidian_include_yaml_frontmatter_description')}</p>
               </div>
-              <p className="description">{t('obsidian_include_yaml_frontmatter_description')}</p>
 
               <div className="hint">
                 <p>{t('obsidian_target_hint')}</p>
@@ -1015,12 +1094,16 @@ export default function ContentArea({
         </div>
 
         <div className="form-group">
-          <div className="flex items-center justify-between">
-            <div>
-              <label htmlFor="default-scope">{t('export_default_scope')}</label>
-              <p className="description">{t('export_default_scope_description')}</p>
-            </div>
-            <FeatureLimitBadge feature="export_scope" isPro={membershipInfo?.isMember ?? false} />
+          <div>
+            <label htmlFor="default-scope">
+              {(membershipInfo?.isMember ?? false) ? (
+                <ProIcon size="xs" />
+              ) : (
+                <FeatureLimitBadge feature="export_scope" isPro={false} />
+              )}
+              {t('export_default_scope')}
+            </label>
+            <p className="description">{t('export_default_scope_description')}</p>
           </div>
           <select
             id="default-scope"
@@ -1034,6 +1117,8 @@ export default function ContentArea({
                 },
               })
             }
+            disabled={!(membershipInfo?.isMember ?? false)}
+            title={!(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined}
           >
             <option value="all">{t('scope_all')}</option>
             <option value="selected">{t('scope_selected')}</option>
@@ -1042,40 +1127,66 @@ export default function ContentArea({
 
         <div className="form-section">
           <h3 className="section-title">
-            <ProIcon size="xs" />
+            {(membershipInfo?.isMember ?? false) ? (
+              <ProIcon size="xs" />
+            ) : (
+              <FeatureLimitBadge feature="metadata_export" isPro={false} />
+            )}
             {t('export_advanced_options')}
           </h3>
 
           <div className="form-group">
-            <div className="flex items-center justify-between">
-              <div className="checkbox-group">
-                <input
-                  type="checkbox"
-                  id="include-metadata"
-                  checked={config.export.includeMetadata}
-                  onChange={e =>
-                    onConfigUpdate({
-                      export: { ...config.export, includeMetadata: e.target.checked },
-                    })
-                  }
-                />
-                <label htmlFor="include-metadata">{t('include_metadata')}</label>
-              </div>
-              <FeatureLimitBadge
-                feature="metadata_export"
-                isPro={membershipInfo?.isMember ?? false}
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="include-metadata"
+                checked={config.export.includeMetadata}
+                onChange={e =>
+                  onConfigUpdate({
+                    export: { ...config.export, includeMetadata: e.target.checked },
+                  })
+                }
+                disabled={!(membershipInfo?.isMember ?? false)}
+                title={!(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined}
               />
+              <label
+                htmlFor="include-metadata"
+                className={!(membershipInfo?.isMember ?? false) ? 'disabled-label' : ''}
+              >
+                {(membershipInfo?.isMember ?? false) ? (
+                  <ProIcon size="xs" />
+                ) : (
+                  <FeatureLimitBadge feature="metadata_export" isPro={false} />
+                )}
+                {t('include_metadata')}
+              </label>
             </div>
             <p className="help-text">{t('export_include_metadata_description')}</p>
           </div>
         </div>
 
         <div className="form-section">
-          <h3 className="section-title">{t('export_template_settings')}</h3>
+          <h3 className="section-title">
+            {(membershipInfo?.isMember ?? false) ? (
+              <ProIcon size="xs" />
+            ) : (
+              <FeatureLimitBadge feature="custom_template" isPro={false} />
+            )}
+            {t('export_template_settings')}
+          </h3>
 
           <div className="form-group">
-            <label htmlFor="filename-template">{t('export_filename_template')}</label>
-            <p className="description">{t('export_filename_template_description')}</p>
+            <div>
+              <label htmlFor="filename-template">
+                {(membershipInfo?.isMember ?? false) ? (
+                  <ProIcon size="xs" />
+                ) : (
+                  <FeatureLimitBadge feature="custom_template" isPro={false} />
+                )}
+                {t('export_filename_template')}
+              </label>
+              <p className="description">{t('export_filename_template_description')}</p>
+            </div>
             <input
               type="text"
               id="filename-template"
@@ -1087,12 +1198,23 @@ export default function ContentArea({
                   export: { ...config.export, fileNameTemplate: e.target.value },
                 })
               }
+              disabled={!(membershipInfo?.isMember ?? false)}
+              title={!(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="markdown-template">{t('export_markdown_template')}</label>
-            <p className="description">{t('export_markdown_template_description')}</p>
+            <div>
+              <label htmlFor="markdown-template">
+                {(membershipInfo?.isMember ?? false) ? (
+                  <ProIcon size="xs" />
+                ) : (
+                  <FeatureLimitBadge feature="custom_template" isPro={false} />
+                )}
+                {t('export_markdown_template')}
+              </label>
+              <p className="description">{t('export_markdown_template_description')}</p>
+            </div>
             <textarea
               id="markdown-template"
               className="form-control"
@@ -1105,12 +1227,23 @@ export default function ContentArea({
                   export: { ...config.export, markdownTemplate: e.target.value },
                 })
               }
+              disabled={!(membershipInfo?.isMember ?? false)}
+              title={!(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="message-template">{t('export_message_template')}</label>
-            <p className="description">{t('export_message_template_description')}</p>
+            <div>
+              <label htmlFor="message-template">
+                {(membershipInfo?.isMember ?? false) ? (
+                  <ProIcon size="xs" />
+                ) : (
+                  <FeatureLimitBadge feature="custom_template" isPro={false} />
+                )}
+                {t('export_message_template')}
+              </label>
+              <p className="description">{t('export_message_template_description')}</p>
+            </div>
             <textarea
               id="message-template"
               className="form-control"
@@ -1123,6 +1256,8 @@ export default function ContentArea({
                   export: { ...config.export, messageTemplate: e.target.value },
                 })
               }
+              disabled={!(membershipInfo?.isMember ?? false)}
+              title={!(membershipInfo?.isMember ?? false) ? t('pro_feature_tooltip') : undefined}
             />
           </div>
         </div>
