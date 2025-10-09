@@ -86,8 +86,22 @@ export class ExportService {
     options: ExportOptions
   ): Promise<ExportResult> {
     try {
-      // 权限检测
-      const permissionResult = await this.checkExportPermissions(options)
+      const config = await configStorage.getConfig()
+      const exportConfig = {
+        ...DEFAULT_CONFIG.export,
+        ...(config?.export ?? {}),
+      }
+
+      // 首先计算实际将要使用的选项
+      const normalizedOptions: ExportOptions = {
+        includeMetadata: options.includeMetadata ?? exportConfig.includeMetadata,
+        format: options.format ?? exportConfig.defaultFormat,
+        target: options.target ?? exportConfig.defaultTarget,
+        scope: options.scope ?? exportConfig.defaultScope,
+      }
+
+      // 权限检测基于实际将要使用的选项
+      const permissionResult = await this.checkExportPermissions(normalizedOptions)
       if (!permissionResult.allowed) {
         return this.handlePermissionDenied(
           permissionResult.reason!,
@@ -97,18 +111,6 @@ export class ExportService {
 
       // 记录剩余使用次数，用于后续通知
       const remainingUsage = permissionResult.remainingUsage
-
-      const config = await configStorage.getConfig()
-      const exportConfig = {
-        ...DEFAULT_CONFIG.export,
-        ...(config?.export ?? {}),
-      }
-      const normalizedOptions: ExportOptions = {
-        includeMetadata: options.includeMetadata ?? exportConfig.includeMetadata,
-        format: options.format ?? exportConfig.defaultFormat,
-        target: options.target ?? exportConfig.defaultTarget,
-        scope: options.scope ?? exportConfig.defaultScope,
-      }
       if (normalizedOptions.target === 'obsidian') {
         const shouldForceMarkdown = config?.obsidian?.strictMarkdown !== false
         if (shouldForceMarkdown) {
@@ -586,6 +588,30 @@ export class ExportService {
             }
           }
 
+          // 检查自定义模板使用
+          const exportConfig = {
+            ...DEFAULT_CONFIG.export,
+            ...(config?.export ?? {}),
+          }
+          const usingCustomMarkdownTemplate =
+            exportConfig.markdownTemplate !== DEFAULT_CONFIG.export.markdownTemplate
+          const usingCustomMessageTemplate =
+            exportConfig.messageTemplate !== DEFAULT_CONFIG.export.messageTemplate
+          const usingCustomFileNameTemplate =
+            exportConfig.fileNameTemplate !== DEFAULT_CONFIG.export.fileNameTemplate
+
+          if (
+            usingCustomMarkdownTemplate ||
+            usingCustomMessageTemplate ||
+            usingCustomFileNameTemplate
+          ) {
+            return {
+              allowed: false,
+              reason: 'Custom templates require Pro membership.',
+              upgradeRequired: true,
+            }
+          }
+
           // 检查基础导出次数限制
           const usageTracker = getUsageTracker()
           const dailyLimit = 5
@@ -650,18 +676,96 @@ export class ExportService {
                 upgradeRequired: true,
               }
             }
+
+            // 检查自定义模板使用
+            const config = await configStorage.getConfig()
+            const exportConfig = {
+              ...DEFAULT_CONFIG.export,
+              ...(config?.export ?? {}),
+            }
+            const usingCustomMarkdownTemplate =
+              exportConfig.markdownTemplate !== DEFAULT_CONFIG.export.markdownTemplate
+            const usingCustomMessageTemplate =
+              exportConfig.messageTemplate !== DEFAULT_CONFIG.export.messageTemplate
+            const usingCustomFileNameTemplate =
+              exportConfig.fileNameTemplate !== DEFAULT_CONFIG.export.fileNameTemplate
+
+            if (
+              usingCustomMarkdownTemplate ||
+              usingCustomMessageTemplate ||
+              usingCustomFileNameTemplate
+            ) {
+              return {
+                allowed: false,
+                reason: 'Custom templates require Pro membership.',
+                upgradeRequired: true,
+              }
+            }
+
             return { allowed: true }
           }
         } catch (tempError) {
           console.error('[ExportService] Temporary membership check failed:', tempError)
-          // 如果临时检查也失败，只允许最基础的功能
-          if (options.scope !== 'all' || options.includeMetadata) {
+          // 如果临时检查也失败，强制应用免费用户限制以确保安全
+          if (options.scope && options.scope !== 'all') {
             return {
               allowed: false,
-              reason: 'Unable to verify permissions. Please ensure you are logged in.',
+              reason: 'Exporting selected messages requires Pro membership.',
+              upgradeRequired: true,
             }
           }
-          return { allowed: true }
+          if (options.includeMetadata) {
+            return {
+              allowed: false,
+              reason: 'Metadata export requires Pro membership.',
+              upgradeRequired: true,
+            }
+          }
+
+          // 检查自定义模板使用
+          const config = await configStorage.getConfig()
+          const exportConfig = {
+            ...DEFAULT_CONFIG.export,
+            ...(config?.export ?? {}),
+          }
+          const usingCustomMarkdownTemplate =
+            exportConfig.markdownTemplate !== DEFAULT_CONFIG.export.markdownTemplate
+          const usingCustomMessageTemplate =
+            exportConfig.messageTemplate !== DEFAULT_CONFIG.export.messageTemplate
+          const usingCustomFileNameTemplate =
+            exportConfig.fileNameTemplate !== DEFAULT_CONFIG.export.fileNameTemplate
+
+          if (
+            usingCustomMarkdownTemplate ||
+            usingCustomMessageTemplate ||
+            usingCustomFileNameTemplate
+          ) {
+            return {
+              allowed: false,
+              reason: 'Custom templates require Pro membership.',
+              upgradeRequired: true,
+            }
+          }
+
+          // 检查基础导出次数限制
+          const usageTracker = getUsageTracker()
+          const dailyLimit = 5
+          const canUse = await usageTracker.checkDailyLimit(FeatureType.EXPORT, dailyLimit)
+
+          if (!canUse) {
+            return {
+              allowed: false,
+              reason:
+                'Daily export limit reached for Free plan. Upgrade to Pro for unlimited exports.',
+              upgradeRequired: true,
+            }
+          }
+
+          // 增加使用次数
+          await usageTracker.incrementUsage(FeatureType.EXPORT)
+          const remaining = await usageTracker.getRemainingUsage(FeatureType.EXPORT, dailyLimit)
+
+          return { allowed: true, remainingUsage: remaining }
         }
       }
     }

@@ -8,7 +8,7 @@ type DefaultOptionsResponse = {
 const FALLBACK_EXPORT_OPTIONS: ExportOptions = {
   format: 'markdown',
   target: 'local',
-  includeMetadata: true,
+  includeMetadata: false,
   scope: 'all',
 }
 

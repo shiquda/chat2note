@@ -28,6 +28,7 @@ export default function Options() {
     notion: 'unknown' as 'unknown' | 'connected' | 'disconnected',
     obsidian: 'unknown' as 'unknown' | 'connected' | 'disconnected',
     siyuan: 'unknown' as 'unknown' | 'connected' | 'disconnected',
+    joplin: 'unknown' as 'unknown' | 'connected' | 'disconnected',
     membership: 'unknown' as 'unknown' | 'connected' | 'disconnected',
   })
   const [membershipInfo, setMembershipInfo] = useState<{
@@ -111,6 +112,18 @@ export default function Options() {
         }))
       }
 
+      // Load Joplin API Token
+      const storedJoplinToken = await CryptoUtils.getJoplinApiToken()
+      if (storedJoplinToken) {
+        setConfig(prev => ({
+          ...prev,
+          joplin: {
+            ...prev.joplin,
+            apiToken: storedJoplinToken,
+          },
+        }))
+      }
+
       // Check connection status asynchronously to not block loading
       if (savedConfig?.notion.enabled) {
         // Use setTimeout to make it non-blocking
@@ -121,6 +134,9 @@ export default function Options() {
       }
       if (savedConfig?.siyuan.enabled) {
         setTimeout(() => checkSiyuanConnection(), 150)
+      }
+      if (savedConfig?.joplin?.enabled) {
+        setTimeout(() => checkJoplinConnection(), 180)
       }
       if (savedConfig?.membership?.enabled && storedApiKey) {
         setTimeout(() => checkMembershipConnection(storedApiKey), 200)
@@ -173,6 +189,15 @@ export default function Options() {
         await CryptoUtils.clearMembershipApiKey()
       }
 
+      // Handle Joplin API Token encryption
+      const joplinApiToken = config.joplin?.apiToken || ''
+
+      if (config.joplin?.enabled && joplinApiToken) {
+        await CryptoUtils.storeJoplinApiToken(joplinApiToken)
+      } else {
+        await CryptoUtils.clearJoplinApiToken()
+      }
+
       const configToSave = {
         ...config,
         notion: {
@@ -182,6 +207,10 @@ export default function Options() {
         membership: {
           ...config.membership,
           apiKey: '', // Don't save API Key in config, it's encrypted separately
+        },
+        joplin: {
+          ...config.joplin,
+          apiToken: '', // Don't save API Token in config, it's encrypted separately
         },
       }
 
@@ -203,6 +232,11 @@ export default function Options() {
         await checkSiyuanConnection()
       } else {
         setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
+      }
+      if (config.joplin?.enabled) {
+        await checkJoplinConnection()
+      } else {
+        setConnectionStatus(prev => ({ ...prev, joplin: 'disconnected' }))
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error'
@@ -281,6 +315,42 @@ export default function Options() {
         }
       } catch (error) {
         setConnectionStatus(prev => ({ ...prev, siyuan: 'disconnected' }))
+        const message = error instanceof Error ? error.message : 'Unknown error'
+        testingNotice.error(t('notification_connection_test_failed', [message]), {
+          dismissible: true,
+        })
+      } finally {
+        setTesting(false)
+      }
+    } else if (software === 'joplin') {
+      if (!config.joplin?.enabled || !config.joplin?.apiUrl || !config.joplin?.apiToken) {
+        notificationBoard.error(t('notification_joplin_config_incomplete'))
+        return
+      }
+
+      const testingNotice = notificationBoard.progress(t('notification_joplin_testing'))
+      try {
+        setTesting(true)
+
+        const { JoplinService } = await import('../../src/services/joplin')
+        const service = new JoplinService()
+        await service.initialize({
+          apiUrl: config.joplin.apiUrl,
+          apiToken: config.joplin.apiToken,
+          defaultNotebookId: config.joplin.defaultNotebookId,
+          defaultTags: config.joplin.defaultTags,
+        })
+
+        const isConnected = await service.testConnection()
+        if (isConnected) {
+          setConnectionStatus(prev => ({ ...prev, joplin: 'connected' }))
+          testingNotice.success(t('notification_joplin_test_success'))
+        } else {
+          setConnectionStatus(prev => ({ ...prev, joplin: 'disconnected' }))
+          testingNotice.error(t('notification_joplin_test_failed'), { dismissible: true })
+        }
+      } catch (error) {
+        setConnectionStatus(prev => ({ ...prev, joplin: 'disconnected' }))
         const message = error instanceof Error ? error.message : 'Unknown error'
         testingNotice.error(t('notification_connection_test_failed', [message]), {
           dismissible: true,
@@ -369,6 +439,24 @@ export default function Options() {
     }
   }
 
+  const checkJoplinConnection = async () => {
+    try {
+      const { JoplinService } = await import('../../src/services/joplin')
+      const service = await JoplinService.createFromStorage()
+      if (service) {
+        const isConnected = await service.testConnection()
+        setConnectionStatus(prev => ({
+          ...prev,
+          joplin: isConnected ? 'connected' : 'disconnected',
+        }))
+      } else {
+        setConnectionStatus(prev => ({ ...prev, joplin: 'disconnected' }))
+      }
+    } catch {
+      setConnectionStatus(prev => ({ ...prev, joplin: 'disconnected' }))
+    }
+  }
+
   const checkMembershipConnection = async (apiKey: string) => {
     try {
       const { MembershipService } = await import('../../src/services/membership')
@@ -410,12 +498,14 @@ export default function Options() {
     try {
       await configStorage.resetConfig()
       await CryptoUtils.clearApiToken()
+      await CryptoUtils.clearJoplinApiToken()
       setConfig(DEFAULT_CONFIG)
       setHasRealToken(false)
       setConnectionStatus({
         notion: 'disconnected',
         obsidian: 'disconnected',
         siyuan: 'disconnected',
+        joplin: 'disconnected',
         membership: 'disconnected',
       })
       resetNotice.success(t('notification_settings_reset'))
@@ -489,6 +579,7 @@ export default function Options() {
         notion: importedConfig.notion.enabled ? 'unknown' : 'disconnected',
         obsidian: importedConfig.obsidian.enabled ? 'connected' : 'disconnected',
         siyuan: importedConfig.siyuan.enabled ? 'unknown' : 'disconnected',
+        joplin: importedConfig.joplin?.enabled ? 'unknown' : 'disconnected',
         membership: importedConfig.membership?.enabled ? 'unknown' : 'disconnected',
       })
 

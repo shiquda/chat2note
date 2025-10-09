@@ -59,7 +59,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   export: {
     defaultFormat: 'markdown',
     defaultTarget: 'local',
-    includeMetadata: true,
+    includeMetadata: false,
     defaultScope: 'all',
     fileNameTemplate: '{{title}}_{{date}}',
     markdownTemplate: DEFAULT_MARKDOWN_TEMPLATE,
