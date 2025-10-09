@@ -1,15 +1,94 @@
 import '@testing-library/jest-dom/vitest'
 import { vi } from 'vitest'
+import { mockClientProfiles } from './mocks/membership-mock'
 
 // Mock Chrome API
 const mockChrome = {
   runtime: {
     id: 'test-extension-id',
-    getManifest: vi.fn(() => ({
-      version: '0.0.1',
-      name: 'Chat2Note Test',
-    })),
+    getManifest: vi.fn(() => {
+      // 在测试环境中抛出错误，让MembershipService使用消息传递
+      throw new Error('Not in background script')
+    }),
     sendMessage: vi.fn((message, callback) => {
+      // Handle membership API requests
+      if (message.type === 'MEMBERSHIP_API_REQUEST') {
+        let response
+
+        // 调试日志
+        console.log('[Mock] Membership API request:', message.payload?.url)
+
+        // 模拟会员API响应
+        if (message.payload?.url?.includes('/api/client/profile/get')) {
+          response = {
+            success: true,
+            data: {
+              result: mockClientProfiles.PREMIUM_USER,
+              error: null,
+            },
+          }
+        } else if (message.payload?.url?.includes('/api/client/order/get_list')) {
+          if (message.payload?.url?.includes('type=subscription')) {
+            response = {
+              success: true,
+              data: {
+                result: {
+                  list: [
+                    {
+                      id: 'sub-123',
+                      client_id: 'user-123',
+                      product_id: 'premium-monthly',
+                      status: 'active',
+                      expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                      created_at: new Date().toISOString(),
+                    },
+                  ],
+                },
+                error: null,
+              },
+            }
+          } else {
+            response = {
+              success: true,
+              data: {
+                result: {
+                  list: [
+                    {
+                      id: 'order-123',
+                      client_id: 'user-123',
+                      product_id: 'premium-monthly',
+                      status: 'paid',
+                      created_at: new Date().toISOString(),
+                    },
+                  ],
+                },
+                error: null,
+              },
+            }
+          }
+        } else {
+          response = { success: false, error: 'Unknown endpoint' }
+        }
+
+        console.log('[Mock] Membership API response:', response)
+
+        if (callback) callback(response)
+        return Promise.resolve(response)
+      }
+
+      // Handle storage requests
+      if (message.type === 'STORAGE_GET') {
+        const result = {}
+        if (callback) callback(result)
+        return Promise.resolve(result)
+      }
+
+      if (message.type === 'STORAGE_SET') {
+        if (callback) callback()
+        return Promise.resolve()
+      }
+
+      // Default response
       if (callback) callback({ success: true })
       return Promise.resolve({ success: true })
     }),

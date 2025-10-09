@@ -56,6 +56,16 @@ export default [
   },
   prettierConfig,
   {
-    ignores: ['dist/', 'build/', '.output/', 'node_modules/', '.wxt/'],
+    ignores: [
+      'dist/',
+      'build/',
+      '.output/',
+      'node_modules/',
+      '.wxt/',
+      '.dev/',
+      'docs/.astro/',
+      'docs/dist/',
+      'docs/tailwind.config.mjs',
+    ],
   },
 ]
