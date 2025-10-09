@@ -11,6 +11,13 @@ import {
   type ConversationMarkdownTemplates,
 } from '../utils/markdown'
 
+// RequestInit 类型在 DOM 环境中可用，但在 Node.js 中需要额外处理
+interface RequestInit {
+  method?: string
+  headers?: Record<string, string>
+  body?: string
+}
+
 // 自定义 Notion 客户端，使用浏览器 fetch API
 class NotionClient {
   private apiToken: string
@@ -22,15 +29,21 @@ class NotionClient {
   async request(endpoint: string, options: Record<string, unknown> = {}) {
     const url = `https://api.notion.com/v1/${endpoint}`
 
-    const response = await fetch(url, {
-      ...options,
+    const requestOptions: RequestInit = {
+      method: (options.method as string) || 'GET',
       headers: {
         Authorization: `Bearer ${this.apiToken}`,
         'Content-Type': 'application/json',
         'Notion-Version': '2022-06-28',
-        ...options.headers,
+        ...(options.headers as Record<string, string>),
       },
-    })
+    }
+
+    if (options.body) {
+      requestOptions.body = JSON.stringify(options.body)
+    }
+
+    const response = await fetch(url, requestOptions)
 
     if (!response.ok) {
       const error = await response.text()

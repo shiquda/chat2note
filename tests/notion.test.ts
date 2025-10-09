@@ -208,12 +208,10 @@ describe('Notion Table Fixing', () => {
       expect((tableBlock.table as { table_width: number }).table_width).toBe(3)
 
       // 检查所有表格行都有正确数量的列
-      const tableRows = (
-        tableBlock.table as {
-          children: Array<{ type: string; table_row: { cells: Array<unknown> } }>
-        }
-      ).children.filter(child => child.type === 'table_row')
-      tableRows.forEach(row => {
+      const tableBlockAny = tableBlock as any
+      const tableRows =
+        tableBlockAny.table?.children?.filter((child: any) => child.type === 'table_row') || []
+      tableRows.forEach((row: any) => {
         expect(row.table_row.cells.length).toBe(3)
       })
     })
@@ -230,12 +228,10 @@ describe('Notion Table Fixing', () => {
       const originalTableBlocks = originalBlocks.filter(block => block.type === 'table')
 
       if (originalTableBlocks.length > 0) {
-        const originalTableBlock = originalTableBlocks[0]
-        const originalTableRows = (
-          originalTableBlock.table as {
-            children: Array<{ type: string; table_row: { cells: Array<unknown> } }>
-          }
-        ).children.filter(child => child.type === 'table_row')
+        const originalTableBlock = originalTableBlocks[0] as any
+        const originalTableRows =
+          originalTableBlock.table?.children?.filter((child: any) => child.type === 'table_row') ||
+          []
 
         // 验证原始数据有问题 - 第二行应该只有2列
         if (originalTableRows.length > 1) {
@@ -251,15 +247,13 @@ describe('Notion Table Fixing', () => {
       const tableBlock = tableBlocks[0]
       expect((tableBlock.table as { table_width: number }).table_width).toBe(3)
 
-      const tableRows = (
-        tableBlock.table as {
-          children: Array<{ type: string; table_row: { cells: Array<unknown> } }>
-        }
-      ).children.filter(child => child.type === 'table_row')
+      const tableBlockAny2 = tableBlock as any
+      const tableRows =
+        tableBlockAny2.table?.children?.filter((child: any) => child.type === 'table_row') || []
       expect(tableRows.length).toBe(4) // header + 3 data rows
 
       // 验证每一行都有3列
-      tableRows.forEach(row => {
+      tableRows.forEach((row: any) => {
         expect(row.table_row.cells.length).toBe(3)
       })
     })
