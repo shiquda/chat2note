@@ -39,6 +39,16 @@ export interface SiyuanConfig {
   setBlockAttributes: boolean
 }
 
+export interface JoplinConfig {
+  enabled: boolean
+  apiUrl: string
+  apiToken: string
+  defaultNotebookId: string
+  defaultTags: string[]
+  includeMetadata: boolean
+  authMethod: 'manual' | 'programmatic'
+}
+
 export interface MembershipConfig {
   enabled: boolean
   apiKey: string
@@ -51,13 +61,13 @@ export interface BaseNotebookConfig {
 
 export interface ExportConfig {
   defaultFormat: 'markdown' | 'json' | 'txt'
-  defaultTarget: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
+  defaultTarget: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin'
   includeMetadata: boolean
   defaultScope: 'all' | 'selected'
   fileNameTemplate: string
   markdownTemplate: string
   messageTemplate: string
-  visibleTargets: ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan')[]
+  visibleTargets: ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin')[]
 }
 
 export type FloatingButtonPosition =
@@ -79,6 +89,7 @@ export interface AppConfig {
   notion: NotionConfig
   obsidian: ObsidianConfig
   siyuan: SiyuanConfig
+  joplin: JoplinConfig
   membership: MembershipConfig
   export: ExportConfig
   appearance: AppearanceConfig
@@ -91,7 +102,7 @@ export interface ConfigValidationResult {
 }
 
 export interface ExportTarget {
-  type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
+  type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin'
   label: string
   icon?: string
 }

@@ -1757,5 +1757,133 @@
   "pro_feature_tooltip": {
     "message": "Pro 회원 전용 기능",
     "description": "Tooltip text for Pro-only features"
+  },
+  "target_joplin": {
+    "message": "Joplin",
+    "description": "Joplin export target"
+  },
+  "joplin_settings": {
+    "message": "Joplin 연동",
+    "description": "Joplin settings section title"
+  },
+  "joplin_api_token_description": {
+    "message": "Joplin Web Clipper 설정에서 가져온 인증 토큰",
+    "description": "Joplin API token description"
+  },
+  "joplin_api_url": {
+    "message": "Joplin API URL",
+    "description": "Joplin API URL field label"
+  },
+  "joplin_api_token_placeholder": {
+    "message": "API 토큰을 입력하세요",
+    "description": "Joplin API token placeholder"
+  },
+  "joplin_api_token": {
+    "message": "Joplin API 토큰",
+    "description": "Joplin API token field label"
+  },
+  "joplin_api_url_description": {
+    "message": "Web Clipper 서비스 URL (기본값: http://127.0.0.1:41184)",
+    "description": "Joplin API URL description"
+  },
+  "joplin_enable": {
+    "message": "Joplin 연동 활성화",
+    "description": "Toggle for enabling Joplin"
+  },
+  "notification_joplin_not_configured": {
+    "message": "Joplin 연동이 설정되지 않았습니다. 내보내기 전에 설정에서 활성화해 주세요.",
+    "description": "Error shown when trying to export without Joplin configuration"
+  },
+  "joplin_settings_description": {
+    "message": "대화를 Joplin 노트 애플리케이션으로 직접 내보내기",
+    "description": "Joplin settings description"
+  },
+  "joplin_connected": {
+    "message": "연결됨",
+    "description": "Joplin connected status"
+  },
+  "joplin_include_metadata": {
+    "message": "메타데이터 포함",
+    "description": "Joplin include metadata toggle"
+  },
+  "joplin_default_notebook_description": {
+    "message": "노트가 생성될 노트북을 선택하세요",
+    "description": "Joplin default notebook description"
+  },
+  "joplin_default_notebook": {
+    "message": "기본 노트북",
+    "description": "Joplin default notebook field label"
+  },
+  "joplin_default_tags_description": {
+    "message": "내보낸 노트에 추가할 쉼표로 구분된 태그",
+    "description": "Joplin default tags description"
+  },
+  "joplin_include_metadata_description": {
+    "message": "대화 메타데이터를 노트 내용에 추가",
+    "description": "Joplin include metadata description"
+  },
+  "joplin_default_tags": {
+    "message": "기본 태그",
+    "description": "Joplin default tags field label"
+  },
+  "joplin_test_connection": {
+    "message": "연결 테스트",
+    "description": "Test Joplin connection button"
+  },
+  "joplin_default_tags_placeholder": {
+    "message": "ai-chat, export",
+    "description": "Joplin default tags placeholder"
+  },
+  "joplin_testing": {
+    "message": "테스트 중...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_disconnected": {
+    "message": "연결 끊김",
+    "description": "Joplin disconnected status"
+  },
+  "joplin_config_incomplete": {
+    "message": "먼저 Joplin 구성을 완료해 주세요",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_test_success": {
+    "message": "Joplin 연결 테스트 성공",
+    "description": "Joplin test success notification"
+  },
+  "joplin_test_failed": {
+    "message": "Joplin 연결 테스트 실패",
+    "description": "Joplin test failed notification"
+  },
+  "joplin_target_hint": {
+    "message": "Joplin 데스크톱 앱이 Web Clipper가 활성화된 상태에서 실행 중인지 확인하세요",
+    "description": "Hint shown for Joplin target"
+  },
+  "notification_joplin_test_failed": {
+    "message": "Joplin 연결 테스트 실패",
+    "description": "Joplin test failed notification"
+  },
+  "joplin_notebook_id": {
+    "message": "노트북 ID",
+    "description": "Joplin notebook ID field label"
+  },
+  "joplin_notebook_id_description": {
+    "message": "선택사항: 내보낸 대화를 저장할 기본 노트북 ID",
+    "description": "Joplin notebook ID description"
+  },
+  "notification_joplin_test_success": {
+    "message": "Joplin 연결 테스트 성공",
+    "description": "Joplin test success notification"
+  },
+  "notification_joplin_config_incomplete": {
+    "message": "Joplin 구성을 먼저 완료해 주세요 (API URL과 Token이 필요합니다)",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_connection_unknown": {
+    "message": "연결 상태 알 수 없음",
+    "description": "Joplin connection status unknown"
+  },
+  "notification_joplin_testing": {
+    "message": "Joplin 연결 테스트 중...",
+    "description": "Testing Joplin connection status"
   }
 }

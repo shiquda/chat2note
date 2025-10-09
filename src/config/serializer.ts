@@ -30,8 +30,10 @@ const allowedTargets: AppConfig['export']['defaultTarget'][] = [
   'clipboard',
   'obsidian',
   'siyuan',
+  'joplin',
 ]
 const allowedObsidianOpenModes: AppConfig['obsidian']['openMode'][] = ['none', 'note', 'vault']
+const allowedJoplinAuthMethods: AppConfig['joplin']['authMethod'][] = ['manual', 'programmatic']
 const allowedScopes: AppConfig['export']['defaultScope'][] = ['all', 'selected']
 const allowedThemes: AppConfig['appearance']['theme'][] = ['dark', 'light', 'system']
 const allowedFloatingButtonPositions: AppConfig['appearance']['floatingButtonPosition'][] = [
@@ -97,6 +99,7 @@ export function migrateConfig(
     export: { ...DEFAULT_CONFIG.export },
     obsidian: { ...DEFAULT_CONFIG.obsidian },
     siyuan: { ...DEFAULT_CONFIG.siyuan },
+    joplin: { ...DEFAULT_CONFIG.joplin },
     appearance: { ...DEFAULT_CONFIG.appearance },
     membership: { ...DEFAULT_CONFIG.membership },
   }
@@ -109,6 +112,7 @@ export function migrateConfig(
   const exportSource = (stored.export ?? stored.exportConfig ?? {}) as Record<string, unknown>
   const obsidianSource = (stored.obsidian ?? stored.obsidianConfig ?? {}) as Record<string, unknown>
   const siyuanSource = (stored.siyuan ?? stored.siyuanConfig ?? {}) as Record<string, unknown>
+  const joplinSource = (stored.joplin ?? stored.joplinConfig ?? {}) as Record<string, unknown>
   const appearanceSource = (stored.appearance ?? stored.appearanceConfig ?? {}) as Record<
     string,
     unknown
@@ -196,6 +200,27 @@ export function migrateConfig(
     DEFAULT_CONFIG.siyuan.setBlockAttributes
   )
 
+  // Joplin configuration migration
+  const joplinApiUrl = normalizeString(joplinSource.apiUrl ?? stored.joplinApiUrl)
+  const joplinApiToken = normalizeString(joplinSource.apiToken ?? stored.joplinApiToken)
+  const joplinDefaultNotebookId = normalizeString(
+    joplinSource.defaultNotebookId ?? stored.joplinDefaultNotebookId
+  )
+  const joplinDefaultTags = Array.isArray(joplinSource.defaultTags)
+    ? (joplinSource.defaultTags as unknown[]).filter(
+        (tag): tag is string => typeof tag === 'string'
+      )
+    : DEFAULT_CONFIG.joplin.defaultTags
+  const joplinIncludeMetadata = normalizeBoolean(
+    joplinSource.includeMetadata ?? stored.joplinIncludeMetadata,
+    DEFAULT_CONFIG.joplin.includeMetadata
+  )
+  const joplinAuthMethod = normalizeString(joplinSource.authMethod ?? stored.joplinAuthMethod)
+  const joplinEnabled = normalizeBoolean(
+    joplinSource.enabled ?? stored.joplinEnabled,
+    DEFAULT_CONFIG.joplin.enabled
+  )
+
   const membershipEnabled = normalizeBoolean(
     membershipSource.enabled,
     DEFAULT_CONFIG.membership.enabled
@@ -244,7 +269,9 @@ export function migrateConfig(
       visibleTargets: Array.isArray(exportSource.visibleTargets)
         ? (exportSource.visibleTargets as unknown[]).filter(
             (target): target is AppConfig['export']['defaultTarget'] =>
-              ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(target as string)
+              ['local', 'notion', 'clipboard', 'obsidian', 'siyuan', 'joplin'].includes(
+                target as string
+              )
           )
         : DEFAULT_CONFIG.export.visibleTargets,
     },
@@ -265,6 +292,19 @@ export function migrateConfig(
       notebookId: siyuanNotebookId,
       folderPath: siyuanFolderPath,
       setBlockAttributes: siyuanSetBlockAttributes,
+    },
+    joplin: {
+      enabled: joplinEnabled,
+      apiUrl: joplinApiUrl,
+      apiToken: joplinApiToken,
+      defaultNotebookId: joplinDefaultNotebookId,
+      defaultTags: joplinDefaultTags,
+      includeMetadata: joplinIncludeMetadata,
+      authMethod: allowedJoplinAuthMethods.includes(
+        joplinAuthMethod as AppConfig['joplin']['authMethod']
+      )
+        ? (joplinAuthMethod as AppConfig['joplin']['authMethod'])
+        : DEFAULT_CONFIG.joplin.authMethod,
     },
     appearance: {
       theme: allowedThemes.includes(themeCandidate as AppConfig['appearance']['theme'])
@@ -294,6 +334,7 @@ export function migrateConfig(
     export: { ...base.export, ...migratedConfig.export },
     obsidian: { ...base.obsidian, ...migratedConfig.obsidian },
     siyuan: { ...base.siyuan, ...migratedConfig.siyuan },
+    joplin: { ...base.joplin, ...migratedConfig.joplin },
     appearance: { ...base.appearance, ...migratedConfig.appearance },
   }
 }

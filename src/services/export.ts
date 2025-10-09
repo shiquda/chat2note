@@ -7,6 +7,7 @@ import {
   ClipboardExportResult,
   ObsidianExportResult,
   SiyuanExportResult,
+  JoplinExportResult,
 } from '../types/export'
 import { NotionService } from './notion'
 import { configStorage } from '../config/storage'
@@ -14,6 +15,7 @@ import t from '../i18n'
 import { resolvePlatformLabel } from '../utils/platform'
 import { ObsidianService } from './obsidian'
 import { SiyuanService } from './siyuan'
+import { JoplinService } from './joplin'
 import { DEFAULT_CONFIG } from '../config/defaults'
 import { convertMathFormula, generateConversationMarkdown } from '../utils/markdown'
 import { PermissionManager } from './permission/permission-manager'
@@ -122,6 +124,10 @@ export class ExportService {
         normalizedOptions.format = 'markdown'
       }
 
+      if (normalizedOptions.target === 'joplin') {
+        normalizedOptions.format = 'markdown'
+      }
+
       let result: ExportResult
 
       switch (normalizedOptions.target) {
@@ -139,6 +145,9 @@ export class ExportService {
           break
         case 'siyuan':
           result = await this.exportToSiyuan(conversation, normalizedOptions, exportConfig)
+          break
+        case 'joplin':
+          result = await this.exportToJoplin(conversation, normalizedOptions, exportConfig)
           break
         default:
           throw new Error(`Unsupported export target: ${options.target}`)
@@ -347,6 +356,32 @@ export class ExportService {
   }
 
   /**
+   * 导出到 Joplin
+   */
+  async exportToJoplin(
+    conversation: ChatConversation,
+    options: ExportOptions,
+    exportConfig: AppConfig['export']
+  ): Promise<JoplinExportResult> {
+    const service = await JoplinService.createFromStorage()
+    if (!service) {
+      return {
+        success: false,
+        error: t('notification_joplin_not_configured'),
+      }
+    }
+
+    return service.exportConversation(conversation, {
+      includeMetadata: options.includeMetadata ?? true,
+      format: 'markdown',
+      templates: {
+        markdownTemplate: exportConfig.markdownTemplate,
+        messageTemplate: exportConfig.messageTemplate,
+      },
+    })
+  }
+
+  /**
    * 生成内容（根据格式）
    */
   private generateContent(
@@ -524,7 +559,7 @@ export class ExportService {
    */
   validateExportOptions(options: ExportOptions): boolean {
     const validFormats = ['markdown', 'json', 'txt']
-    const validTargets = ['local', 'notion', 'clipboard', 'obsidian', 'siyuan']
+    const validTargets = ['local', 'notion', 'clipboard', 'obsidian', 'siyuan', 'joplin']
     const validScopes = ['all', 'selected']
 
     return (

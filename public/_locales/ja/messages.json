@@ -1757,5 +1757,133 @@
   "pro_feature_tooltip": {
     "message": "Proメンバーのみ利用可能な機能",
     "description": "Tooltip text for Pro-only features"
+  },
+  "target_joplin": {
+    "message": "Joplin",
+    "description": "Joplin export target"
+  },
+  "joplin_settings": {
+    "message": "Joplin連携",
+    "description": "Joplin settings section title"
+  },
+  "joplin_settings_description": {
+    "message": "会話を直接 Joplin ノートアプリケーションにエクスポート",
+    "description": "Joplin settings description"
+  },
+  "joplin_api_url": {
+    "message": "Joplin API URL",
+    "description": "Joplin API URL field label"
+  },
+  "joplin_api_token_placeholder": {
+    "message": "APIトークンを入力してください",
+    "description": "Joplin API token placeholder"
+  },
+  "joplin_api_token_description": {
+    "message": "Joplin Web Clipper設定から取得した認証トークン",
+    "description": "Joplin API token description"
+  },
+  "joplin_enable": {
+    "message": "Joplin連携を有効にする",
+    "description": "Toggle for enabling Joplin"
+  },
+  "joplin_api_url_description": {
+    "message": "Web ClipperサービスURL（デフォルト: http://127.0.0.1:41184）",
+    "description": "Joplin API URL description"
+  },
+  "notification_joplin_not_configured": {
+    "message": "Joplin連携が設定されていません。エクスポートする前に設定から有効にしてください。",
+    "description": "Error shown when trying to export without Joplin configuration"
+  },
+  "joplin_api_token": {
+    "message": "Joplin APIトークン",
+    "description": "Joplin API token field label"
+  },
+  "joplin_test_connection": {
+    "message": "接続テスト",
+    "description": "Test Joplin connection button"
+  },
+  "joplin_default_notebook": {
+    "message": "デフォルトノートブック",
+    "description": "Joplin default notebook field label"
+  },
+  "joplin_include_metadata_description": {
+    "message": "会話のメタデータをノートの内容に追加",
+    "description": "Joplin include metadata description"
+  },
+  "joplin_connected": {
+    "message": "接続済み",
+    "description": "Joplin connected status"
+  },
+  "joplin_include_metadata": {
+    "message": "メタデータを含める",
+    "description": "Joplin include metadata toggle"
+  },
+  "joplin_testing": {
+    "message": "テスト中...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_default_notebook_description": {
+    "message": "ノートが作成されるノートブックを選択",
+    "description": "Joplin default notebook description"
+  },
+  "joplin_default_tags_placeholder": {
+    "message": "ai-chat, export",
+    "description": "Joplin default tags placeholder"
+  },
+  "joplin_default_tags": {
+    "message": "デフォルトタグ",
+    "description": "Joplin default tags field label"
+  },
+  "joplin_default_tags_description": {
+    "message": "エクスポートするノートに付けるカンマ区切りのタグ",
+    "description": "Joplin default tags description"
+  },
+  "joplin_test_failed": {
+    "message": "Joplin接続テストが失敗しました",
+    "description": "Joplin test failed notification"
+  },
+  "joplin_config_incomplete": {
+    "message": "まずJoplinの設定を完了させてください",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_target_hint": {
+    "message": "JoplinデスクトップアプリがWeb Clipperを有効にして実行されていることを確認してください",
+    "description": "Hint shown for Joplin target"
+  },
+  "joplin_disconnected": {
+    "message": "切断されました",
+    "description": "Joplin disconnected status"
+  },
+  "joplin_test_success": {
+    "message": "Joplin接続テストが成功しました",
+    "description": "Joplin test success notification"
+  },
+  "notification_joplin_test_success": {
+    "message": "Joplin接続テストが成功しました",
+    "description": "Joplin test success notification"
+  },
+  "joplin_connection_unknown": {
+    "message": "接続ステータス不明",
+    "description": "Joplin connection status unknown"
+  },
+  "notification_joplin_testing": {
+    "message": "Joplin接続をテスト中...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_notebook_id": {
+    "message": "ノートブックID",
+    "description": "Joplin notebook ID field label"
+  },
+  "notification_joplin_config_incomplete": {
+    "message": "まずJoplinの設定を完了させてください（API URLとTokenが必要です）",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_notebook_id_description": {
+    "message": "任意: エクスポートした会話を保存するデフォルトノートブックのID",
+    "description": "Joplin notebook ID description"
+  },
+  "notification_joplin_test_failed": {
+    "message": "Joplin接続テストが失敗しました",
+    "description": "Joplin test failed notification"
   }
 }

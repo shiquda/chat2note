@@ -23,6 +23,7 @@ interface SidebarProps {
     notion: 'unknown' | 'connected' | 'disconnected'
     obsidian: 'unknown' | 'connected' | 'disconnected'
     siyuan: 'unknown' | 'connected' | 'disconnected'
+    joplin: 'unknown' | 'connected' | 'disconnected'
     membership: 'unknown' | 'connected' | 'disconnected'
   }
 }
@@ -110,7 +111,7 @@ export default function Sidebar({
   const t = useTranslation()
 
   interface NotebookSoftware {
-    id: 'notion' | 'obsidian' | 'siyuan'
+    id: 'notion' | 'obsidian' | 'siyuan' | 'joplin'
     name: string
     icon: React.ComponentType<{ className?: string }>
   }

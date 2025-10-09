@@ -1757,5 +1757,133 @@
   "pro_feature_tooltip": {
     "message": "Nur für Pro-Mitglieder",
     "description": "Tooltip text for Pro-only features"
+  },
+  "joplin_api_token": {
+    "message": "Joplin API-Token",
+    "description": "Joplin API token field label"
+  },
+  "joplin_api_token_description": {
+    "message": "Autorisierungs-Token aus den Joplin Web Clipper Einstellungen",
+    "description": "Joplin API token description"
+  },
+  "joplin_api_token_placeholder": {
+    "message": "Geben Sie Ihren API-Token ein",
+    "description": "Joplin API token placeholder"
+  },
+  "joplin_enable": {
+    "message": "Joplin-Integration aktivieren",
+    "description": "Toggle for enabling Joplin"
+  },
+  "target_joplin": {
+    "message": "Joplin",
+    "description": "Joplin export target"
+  },
+  "joplin_api_url_description": {
+    "message": "Web Clipper Service-URL (Standard: http://127.0.0.1:41184)",
+    "description": "Joplin API URL description"
+  },
+  "notification_joplin_not_configured": {
+    "message": "Die Joplin-Integration ist nicht konfiguriert. Bitte aktivieren Sie sie in den Einstellungen, bevor Sie exportieren.",
+    "description": "Error shown when trying to export without Joplin configuration"
+  },
+  "joplin_settings_description": {
+    "message": "Exportieren Sie Konversationen direkt in Ihre Joplin Notizen-Anwendung",
+    "description": "Joplin settings description"
+  },
+  "joplin_api_url": {
+    "message": "Joplin-API-URL",
+    "description": "Joplin API URL field label"
+  },
+  "joplin_settings": {
+    "message": "Joplin-Integration",
+    "description": "Joplin settings section title"
+  },
+  "joplin_connected": {
+    "message": "Verbunden",
+    "description": "Joplin connected status"
+  },
+  "joplin_test_connection": {
+    "message": "Verbindung testen",
+    "description": "Test Joplin connection button"
+  },
+  "joplin_default_notebook": {
+    "message": "Standard-Notizbuch",
+    "description": "Joplin default notebook field label"
+  },
+  "joplin_default_tags": {
+    "message": "Standard-Tags",
+    "description": "Joplin default tags field label"
+  },
+  "joplin_include_metadata": {
+    "message": "Metadaten einbeziehen",
+    "description": "Joplin include metadata toggle"
+  },
+  "joplin_default_tags_placeholder": {
+    "message": "ai-chat, export",
+    "description": "Joplin default tags placeholder"
+  },
+  "joplin_testing": {
+    "message": "Teste...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_default_notebook_description": {
+    "message": "Wählen Sie das Notizbuch aus, in dem Notizen erstellt werden",
+    "description": "Joplin default notebook description"
+  },
+  "joplin_include_metadata_description": {
+    "message": "Konversationsmetadaten zum Notizinhalt hinzufügen",
+    "description": "Joplin include metadata description"
+  },
+  "joplin_default_tags_description": {
+    "message": "Durch Kommas getrennte Tags, die an exportierte Notizen angehängt werden",
+    "description": "Joplin default tags description"
+  },
+  "joplin_target_hint": {
+    "message": "Stellen Sie sicher, dass die Joplin Desktop App läuft und der Web Clipper aktiviert ist",
+    "description": "Hint shown for Joplin target"
+  },
+  "joplin_config_incomplete": {
+    "message": "Bitte vervollständigen Sie zuerst die Joplin-Konfiguration",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_test_success": {
+    "message": "Joplin-Verbindungstest erfolgreich",
+    "description": "Joplin test success notification"
+  },
+  "joplin_disconnected": {
+    "message": "Getrennt",
+    "description": "Joplin disconnected status"
+  },
+  "joplin_test_failed": {
+    "message": "Joplin-Verbindungstest fehlgeschlagen",
+    "description": "Joplin test failed notification"
+  },
+  "joplin_connection_unknown": {
+    "message": "Verbindungsstatus unbekannt",
+    "description": "Joplin connection status unknown"
+  },
+  "notification_joplin_testing": {
+    "message": "Teste Joplin-Verbindung...",
+    "description": "Testing Joplin connection status"
+  },
+  "notification_joplin_test_success": {
+    "message": "Joplin-Verbindungstest erfolgreich",
+    "description": "Joplin test success notification"
+  },
+  "joplin_notebook_id_description": {
+    "message": "Optional: Standard-Notizbuch-ID zum Speichern exportierter Konversationen",
+    "description": "Joplin notebook ID description"
+  },
+  "notification_joplin_test_failed": {
+    "message": "Joplin-Verbindungstest fehlgeschlagen",
+    "description": "Joplin test failed notification"
+  },
+  "notification_joplin_config_incomplete": {
+    "message": "Bitte vervollständigen Sie zuerst die Joplin-Konfiguration (API-URL und Token erforderlich)",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_notebook_id": {
+    "message": "Notizbuch-ID",
+    "description": "Joplin notebook ID field label"
   }
 }

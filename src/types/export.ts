@@ -2,7 +2,7 @@ import { ChatConversation } from './chat'
 
 export interface ExportOptions {
   format: 'markdown' | 'json' | 'txt'
-  target: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
+  target: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin'
   includeMetadata?: boolean
   fileName?: string
   scope?: 'all' | 'selected'
@@ -44,6 +44,13 @@ export interface SiyuanExportResult extends ExportResult {
   uri?: string
 }
 
+export interface JoplinExportResult extends ExportResult {
+  noteId?: string
+  noteUrl?: string
+  notebookId?: string
+  tags?: string[]
+}
+
 export type ExportResultType =
   | ExportResult
   | NotionExportResult
@@ -51,6 +58,7 @@ export type ExportResultType =
   | ClipboardExportResult
   | ObsidianExportResult
   | SiyuanExportResult
+  | JoplinExportResult
 
 export interface ExportProgress {
   stage: 'preparing' | 'processing' | 'uploading' | 'completing' | 'error' | 'completed'

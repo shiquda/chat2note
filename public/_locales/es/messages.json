@@ -1757,5 +1757,133 @@
   "pro_feature_tooltip": {
     "message": "Función exclusiva para miembros Pro",
     "description": "Tooltip text for Pro-only features"
+  },
+  "joplin_settings": {
+    "message": "Integración con Joplin",
+    "description": "Joplin settings section title"
+  },
+  "joplin_api_token": {
+    "message": "Token de API de Joplin",
+    "description": "Joplin API token field label"
+  },
+  "joplin_api_token_placeholder": {
+    "message": "Ingresa tu API token",
+    "description": "Joplin API token placeholder"
+  },
+  "joplin_api_url": {
+    "message": "URL de la API de Joplin",
+    "description": "Joplin API URL field label"
+  },
+  "joplin_settings_description": {
+    "message": "Exporta conversaciones directamente a tu aplicación de notas de Joplin",
+    "description": "Joplin settings description"
+  },
+  "joplin_enable": {
+    "message": "Habilitar la integración con Joplin",
+    "description": "Toggle for enabling Joplin"
+  },
+  "joplin_api_token_description": {
+    "message": "Token de autorización desde la configuración de Joplin Web Clipper",
+    "description": "Joplin API token description"
+  },
+  "notification_joplin_not_configured": {
+    "message": "La integración con Joplin no está configurada. Por favor, actívala en los ajustes antes de exportar.",
+    "description": "Error shown when trying to export without Joplin configuration"
+  },
+  "target_joplin": {
+    "message": "Joplin",
+    "description": "Joplin export target"
+  },
+  "joplin_api_url_description": {
+    "message": "URL del servicio Web Clipper (predeterminado: http://127.0.0.1:41184)",
+    "description": "Joplin API URL description"
+  },
+  "joplin_default_tags": {
+    "message": "Etiquetas predeterminadas",
+    "description": "Joplin default tags field label"
+  },
+  "joplin_default_notebook": {
+    "message": "Cuaderno predeterminado",
+    "description": "Joplin default notebook field label"
+  },
+  "joplin_connected": {
+    "message": "Conectado",
+    "description": "Joplin connected status"
+  },
+  "joplin_default_tags_placeholder": {
+    "message": "ai-chat, export",
+    "description": "Joplin default tags placeholder"
+  },
+  "joplin_include_metadata": {
+    "message": "Incluir metadatos",
+    "description": "Joplin include metadata toggle"
+  },
+  "joplin_include_metadata_description": {
+    "message": "Agregar metadatos de la conversación al contenido de la nota",
+    "description": "Joplin include metadata description"
+  },
+  "joplin_testing": {
+    "message": "Probando...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_default_notebook_description": {
+    "message": "Selecciona el cuaderno donde se crearán las notas",
+    "description": "Joplin default notebook description"
+  },
+  "joplin_default_tags_description": {
+    "message": "Etiquetas separadas por comas para adjuntar a las notas exportadas",
+    "description": "Joplin default tags description"
+  },
+  "joplin_test_connection": {
+    "message": "Probar conexión",
+    "description": "Test Joplin connection button"
+  },
+  "joplin_test_failed": {
+    "message": "Prueba de conexión de Joplin fallida",
+    "description": "Joplin test failed notification"
+  },
+  "joplin_target_hint": {
+    "message": "Asegúrate de que la aplicación de escritorio de Joplin esté ejecutándose con el Web Clipper habilitado",
+    "description": "Hint shown for Joplin target"
+  },
+  "joplin_disconnected": {
+    "message": "Desconectado",
+    "description": "Joplin disconnected status"
+  },
+  "joplin_config_incomplete": {
+    "message": "Por favor, completa primero la configuración de Joplin",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_test_success": {
+    "message": "Prueba de conexión a Joplin exitosa",
+    "description": "Joplin test success notification"
+  },
+  "joplin_connection_unknown": {
+    "message": "Estado de conexión desconocido",
+    "description": "Joplin connection status unknown"
+  },
+  "notification_joplin_test_success": {
+    "message": "Prueba de conexión a Joplin exitosa",
+    "description": "Joplin test success notification"
+  },
+  "notification_joplin_config_incomplete": {
+    "message": "Por favor, completa primero la configuración de Joplin (se requiere la URL de la API y el Token)",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_notebook_id": {
+    "message": "ID del cuaderno",
+    "description": "Joplin notebook ID field label"
+  },
+  "notification_joplin_test_failed": {
+    "message": "Prueba de conexión de Joplin fallida",
+    "description": "Joplin test failed notification"
+  },
+  "notification_joplin_testing": {
+    "message": "Probando conexión con Joplin...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_notebook_id_description": {
+    "message": "Opcional: ID del cuaderno predeterminado para almacenar conversaciones exportadas",
+    "description": "Joplin notebook ID description"
   }
 }

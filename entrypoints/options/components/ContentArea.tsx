@@ -89,6 +89,7 @@ interface ContentAreaProps {
     notion: 'unknown' | 'connected' | 'disconnected'
     obsidian: 'unknown' | 'connected' | 'disconnected'
     siyuan: 'unknown' | 'connected' | 'disconnected'
+    joplin: 'unknown' | 'connected' | 'disconnected'
     membership: 'unknown' | 'connected' | 'disconnected'
   }
   onSaveConfig?: () => void
@@ -847,6 +848,124 @@ export default function ContentArea({
               <div className="hint">
                 <p>{t('siyuan_target_hint')}</p>
                 <p>{t('siyuan_note_path_hint', [notePathPreview, notebookPreview])}</p>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const renderJoplinConfig = () => {
+    const software = NOTEBOOK_SOFTWARES.find(s => s.id === 'joplin')
+    if (!software) return null
+
+    return (
+      <div className="content-panel">
+        <div className="panel-header">
+          <software.icon className="panel-icon" />
+          <h2 className="panel-title">{t('joplin_settings')}</h2>
+          <div className={`status ${connectionStatus.joplin || 'unknown'}`}>
+            {connectionStatus.joplin === 'connected' && (
+              <>
+                <IconCircleCheck className="status-icon" />
+                <span>{t('joplin_connected')}</span>
+              </>
+            )}
+            {connectionStatus.joplin === 'disconnected' && <span>{t('joplin_disconnected')}</span>}
+            {connectionStatus.joplin === 'unknown' && <span>{t('joplin_connection_unknown')}</span>}
+          </div>
+        </div>
+
+        <div className="panel-content">
+          <div className="form-group">
+            <div className="checkbox-group">
+              <input
+                type="checkbox"
+                id="joplin-enabled"
+                checked={config.joplin?.enabled || false}
+                onChange={e =>
+                  onConfigUpdate({
+                    joplin: { ...config.joplin, enabled: e.target.checked },
+                  })
+                }
+              />
+              <label htmlFor="joplin-enabled">{t('joplin_enable')}</label>
+            </div>
+            <p className="help-text">{t('joplin_settings_description')}</p>
+          </div>
+
+          {config.joplin?.enabled && (
+            <>
+              <div className="form-group">
+                <label htmlFor="joplin-api-url">{t('joplin_api_url')}</label>
+                <p className="description">{t('joplin_api_url_description')}</p>
+                <input
+                  type="text"
+                  id="joplin-api-url"
+                  className="form-control"
+                  value={config.joplin?.apiUrl || DEFAULT_CONFIG.joplin.apiUrl}
+                  placeholder="http://127.0.0.1:41184"
+                  onChange={e =>
+                    onConfigUpdate({
+                      joplin: { ...config.joplin, apiUrl: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="joplin-api-token">{t('joplin_api_token')}</label>
+                <p className="description">{t('joplin_api_token_description')}</p>
+                <PasswordInput
+                  id="joplin-api-token"
+                  value={config.joplin.apiToken || ''}
+                  onChange={e =>
+                    onConfigUpdate({
+                      joplin: { ...config.joplin, apiToken: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="joplin-notebook-id">{t('joplin_notebook_id')}</label>
+                <p className="description">{t('joplin_notebook_id_description')}</p>
+                <input
+                  type="text"
+                  id="joplin-notebook-id"
+                  className="form-control"
+                  value={config.joplin.defaultNotebookId || ''}
+                  onChange={e =>
+                    onConfigUpdate({
+                      joplin: { ...config.joplin, defaultNotebookId: e.target.value },
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
+                <button
+                  className="button"
+                  onClick={() => onTestConnection('joplin')}
+                  disabled={testing || !config.joplin.apiUrl || !config.joplin.apiToken}
+                >
+                  {testing ? (
+                    <>
+                      <IconLoader2 className="icon spin" />
+                      <span>{t('joplin_testing')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <IconCircleCheck className="icon" />
+                      <span>{t('joplin_test_connection')}</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="hint">
+                <p>{t('joplin_target_hint')}</p>
               </div>
             </>
           )}
@@ -1661,6 +1780,8 @@ export default function ContentArea({
         return renderObsidianConfig()
       case 'siyuan':
         return renderSiyuanConfig()
+      case 'joplin':
+        return renderJoplinConfig()
       case 'membership':
         return renderMembershipConfig()
       case 'export':

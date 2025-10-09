@@ -61,6 +61,7 @@ class ConfigStorage {
         },
         obsidian: { ...DEFAULT_CONFIG.obsidian, ...config.obsidian },
         siyuan: { ...DEFAULT_CONFIG.siyuan, ...config.siyuan },
+        joplin: { ...DEFAULT_CONFIG.joplin, ...config.joplin },
         appearance: { ...DEFAULT_CONFIG.appearance, ...config.appearance },
         membership: { ...DEFAULT_CONFIG.membership, ...config.membership },
         version: DEFAULT_CONFIG.version,
@@ -92,6 +93,7 @@ class ConfigStorage {
       export: { ...current.export, ...(updates.export ?? {}) },
       obsidian: { ...current.obsidian, ...(updates.obsidian ?? {}) },
       siyuan: { ...current.siyuan, ...(updates.siyuan ?? {}) },
+      joplin: { ...current.joplin, ...(updates.joplin ?? {}) },
       appearance: { ...current.appearance, ...(updates.appearance ?? {}) },
       membership: { ...current.membership, ...(updates.membership ?? {}) },
     }
@@ -108,6 +110,7 @@ class ConfigStorage {
     const errors: string[] = []
     const obsidianConfig = config.obsidian ?? DEFAULT_CONFIG.obsidian
     const siyuanConfig = config.siyuan ?? DEFAULT_CONFIG.siyuan
+    const joplinConfig = config.joplin ?? DEFAULT_CONFIG.joplin
 
     // 验证Notion配置
     if (config.notion.enabled) {
@@ -128,7 +131,9 @@ class ConfigStorage {
     }
 
     if (
-      !['local', 'notion', 'clipboard', 'obsidian', 'siyuan'].includes(config.export.defaultTarget)
+      !['local', 'notion', 'clipboard', 'obsidian', 'siyuan', 'joplin'].includes(
+        config.export.defaultTarget
+      )
     ) {
       errors.push('Invalid default export target')
     }
@@ -139,6 +144,10 @@ class ConfigStorage {
 
     if (config.export.defaultTarget === 'siyuan' && config.export.defaultFormat !== 'markdown') {
       errors.push('SiYuan export only supports Markdown format')
+    }
+
+    if (config.export.defaultTarget === 'joplin' && config.export.defaultFormat !== 'markdown') {
+      errors.push('Joplin export only supports Markdown format')
     }
 
     if (!['all', 'selected'].includes(config.export.defaultScope)) {
@@ -206,6 +215,23 @@ class ConfigStorage {
       }
     }
 
+    // 验证 Joplin 配置
+    if (joplinConfig.enabled || config.export.defaultTarget === 'joplin') {
+      if (!joplinConfig.apiUrl || !joplinConfig.apiUrl.trim()) {
+        errors.push('Joplin API URL is required when Joplin export is enabled')
+      }
+
+      if (joplinConfig.apiUrl) {
+        try {
+          new URL(joplinConfig.apiUrl)
+        } catch {
+          errors.push('Joplin API URL is invalid')
+        }
+      }
+
+      // 注意：API token 检查在 isJoplinConfigured 中通过 CryptoUtils 处理
+    }
+
     // 验证文件名模板
     if (!config.export.fileNameTemplate || config.export.fileNameTemplate.trim() === '') {
       errors.push('Filename template cannot be empty')
@@ -240,6 +266,22 @@ class ConfigStorage {
     // 如果配置中的token为空，可能是加密存储的占位符，检查真实的加密token
     try {
       const realToken = await CryptoUtils.getApiToken()
+      return !!realToken
+    } catch {
+      return false
+    }
+  }
+
+  async isJoplinConfigured(): Promise<boolean> {
+    const config = await this.getConfig()
+    if (!config || !config.joplin.enabled) return false
+
+    // 检查 API URL
+    if (!config.joplin.apiUrl) return false
+
+    // 检查 API token
+    try {
+      const realToken = await CryptoUtils.getJoplinApiToken()
       return !!realToken
     } catch {
       return false

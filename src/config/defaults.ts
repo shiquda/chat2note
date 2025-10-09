@@ -52,6 +52,15 @@ export const DEFAULT_CONFIG: AppConfig = {
     folderPath: '',
     setBlockAttributes: true,
   },
+  joplin: {
+    enabled: false,
+    apiUrl: 'http://127.0.0.1:41184',
+    apiToken: '',
+    defaultNotebookId: '',
+    defaultTags: [],
+    includeMetadata: true,
+    authMethod: 'manual',
+  },
   membership: {
     enabled: false,
     apiKey: '',
@@ -64,7 +73,7 @@ export const DEFAULT_CONFIG: AppConfig = {
     fileNameTemplate: '{{title}}_{{date}}',
     markdownTemplate: DEFAULT_MARKDOWN_TEMPLATE,
     messageTemplate: DEFAULT_MESSAGE_TEMPLATE,
-    visibleTargets: ['local', 'notion', 'clipboard', 'obsidian', 'siyuan'],
+    visibleTargets: ['local', 'notion', 'clipboard', 'obsidian', 'siyuan', 'joplin'],
   },
   appearance: {
     theme: 'system',

@@ -1757,5 +1757,133 @@
   "pro_feature_tooltip": {
     "message": "仅限专业版会员功能",
     "description": "Tooltip text for Pro-only features"
+  },
+  "joplin_settings": {
+    "message": "Joplin 集成",
+    "description": "Joplin settings section title"
+  },
+  "joplin_api_token_description": {
+    "message": "来自 Joplin Web Clipper 设置的授权令牌",
+    "description": "Joplin API token description"
+  },
+  "joplin_api_token": {
+    "message": "Joplin API 令牌",
+    "description": "Joplin API token field label"
+  },
+  "target_joplin": {
+    "message": "Joplin",
+    "description": "Joplin export target"
+  },
+  "joplin_api_token_placeholder": {
+    "message": "输入您的 API 令牌",
+    "description": "Joplin API token placeholder"
+  },
+  "joplin_api_url_description": {
+    "message": "Web Clipper 服务 URL（默认：http://127.0.0.1:41184）",
+    "description": "Joplin API URL description"
+  },
+  "joplin_api_url": {
+    "message": "Joplin API URL",
+    "description": "Joplin API URL field label"
+  },
+  "notification_joplin_not_configured": {
+    "message": "Joplin 集成未配置。请在导出前前往设置中启用该功能。",
+    "description": "Error shown when trying to export without Joplin configuration"
+  },
+  "joplin_settings_description": {
+    "message": "将会话直接导出到您的 Joplin 笔记应用程序",
+    "description": "Joplin settings description"
+  },
+  "joplin_enable": {
+    "message": "启用 Joplin 集成",
+    "description": "Toggle for enabling Joplin"
+  },
+  "joplin_default_tags_placeholder": {
+    "message": "ai-chat, export",
+    "description": "Joplin default tags placeholder"
+  },
+  "joplin_default_notebook": {
+    "message": "默认笔记本",
+    "description": "Joplin default notebook field label"
+  },
+  "joplin_include_metadata": {
+    "message": "包含元数据",
+    "description": "Joplin include metadata toggle"
+  },
+  "joplin_default_tags_description": {
+    "message": "附加到导出笔记的逗号分隔标签",
+    "description": "Joplin default tags description"
+  },
+  "joplin_default_notebook_description": {
+    "message": "选择创建笔记的笔记本",
+    "description": "Joplin default notebook description"
+  },
+  "joplin_connected": {
+    "message": "已连接",
+    "description": "Joplin connected status"
+  },
+  "joplin_test_connection": {
+    "message": "测试连接",
+    "description": "Test Joplin connection button"
+  },
+  "joplin_include_metadata_description": {
+    "message": "将对话元数据添加到笔记内容中",
+    "description": "Joplin include metadata description"
+  },
+  "joplin_default_tags": {
+    "message": "默认标签",
+    "description": "Joplin default tags field label"
+  },
+  "joplin_testing": {
+    "message": "测试中...",
+    "description": "Testing Joplin connection status"
+  },
+  "joplin_disconnected": {
+    "message": "已断开连接",
+    "description": "Joplin disconnected status"
+  },
+  "joplin_config_incomplete": {
+    "message": "请先完成 Joplin 配置",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_target_hint": {
+    "message": "请确保 Joplin 桌面应用正在运行且已启用网页剪辑器",
+    "description": "Hint shown for Joplin target"
+  },
+  "joplin_test_success": {
+    "message": "Joplin 连接测试成功",
+    "description": "Joplin test success notification"
+  },
+  "joplin_test_failed": {
+    "message": "Joplin 连接测试失败",
+    "description": "Joplin test failed notification"
+  },
+  "notification_joplin_testing": {
+    "message": "正在测试 Joplin 连接...",
+    "description": "Testing Joplin connection status"
+  },
+  "notification_joplin_test_failed": {
+    "message": "Joplin 连接测试失败",
+    "description": "Joplin test failed notification"
+  },
+  "joplin_notebook_id": {
+    "message": "笔记本ID",
+    "description": "Joplin notebook ID field label"
+  },
+  "joplin_connection_unknown": {
+    "message": "连接状态未知",
+    "description": "Joplin connection status unknown"
+  },
+  "notification_joplin_config_incomplete": {
+    "message": "请先完成 Joplin 配置（需要 API URL 和 Token）",
+    "description": "Joplin config incomplete notification"
+  },
+  "joplin_notebook_id_description": {
+    "message": "可选：存储导出对话的默认笔记本ID",
+    "description": "Joplin notebook ID description"
+  },
+  "notification_joplin_test_success": {
+    "message": "Joplin 连接测试成功",
+    "description": "Joplin test success notification"
   }
 }

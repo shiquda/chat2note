@@ -58,6 +58,7 @@ export async function notifyPermissionCachesCleared(): Promise<void> {
 
 const TOKEN_STORAGE_KEY = 'chat2note_encrypted_token'
 const MEMBERSHIP_API_KEY_STORAGE = 'chat2note_encrypted_membership_key'
+const JOPLIN_API_TOKEN_STORAGE = 'chat2note_encrypted_joplin_token'
 
 /**
  * 生成或获取加密密钥
@@ -215,6 +216,60 @@ export class CryptoUtils {
     } catch (error) {
       console.error('Error clearing membership API key:', error)
       throw new Error('Failed to clear API key')
+    }
+  }
+
+  /**
+   * 安全地存储 Joplin API Token
+   */
+  static async storeJoplinApiToken(token: string): Promise<void> {
+    if (!token) {
+      throw new Error('Joplin API token cannot be empty')
+    }
+
+    const encrypted = this.encrypt(token)
+
+    try {
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      await storage.storage.local.set({
+        [JOPLIN_API_TOKEN_STORAGE]: encrypted,
+      })
+    } catch (error) {
+      console.error('Error storing encrypted Joplin API token:', error)
+      throw new Error('Failed to store Joplin token securely')
+    }
+  }
+
+  /**
+   * 获取存储的 Joplin API Token
+   */
+  static async getJoplinApiToken(): Promise<string | null> {
+    try {
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      const result = await storage.storage.local.get(JOPLIN_API_TOKEN_STORAGE)
+      const encrypted = result[JOPLIN_API_TOKEN_STORAGE]
+
+      if (!encrypted) {
+        return null
+      }
+
+      return this.decrypt(encrypted)
+    } catch (error) {
+      console.error('Error retrieving Joplin API token:', error)
+      return null
+    }
+  }
+
+  /**
+   * 清除存储的 Joplin API Token
+   */
+  static async clearJoplinApiToken(): Promise<void> {
+    try {
+      const storage = globalThis.browser?.runtime?.id ? globalThis.browser : globalThis.chrome
+      await storage.storage.local.remove(JOPLIN_API_TOKEN_STORAGE)
+    } catch (error) {
+      console.error('Error clearing Joplin API token:', error)
+      throw new Error('Failed to clear Joplin token')
     }
   }
 

@@ -7,7 +7,7 @@
  * 生成时间: 2025-10-04T06:40:08.507Z
  */
 
-type ExportIconType = 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
+type ExportIconType = 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin'
 
 interface PathDefinition {
   d: string
@@ -78,6 +78,23 @@ export function createIcon(type: ExportIconType): SVGSVGElement {
       },
     ],
     siyuan: [
+      {
+        d: 'M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0',
+      },
+      {
+        d: 'M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0',
+      },
+      {
+        d: 'M3 6l0 13',
+      },
+      {
+        d: 'M12 6l0 13',
+      },
+      {
+        d: 'M21 6l0 13',
+      },
+    ],
+    joplin: [
       {
         d: 'M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0',
       },

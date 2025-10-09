@@ -11,7 +11,7 @@ import t from '../i18n'
 import { IconObsidian } from './custom-icons'
 
 export type ExportTargetDefinition = {
-  type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan'
+  type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin'
   label: string
   icon: React.ComponentType<{ className?: string; size?: number | string }>
   supportedFormats?: ReadonlyArray<'markdown' | 'json' | 'txt'>
@@ -57,6 +57,14 @@ export const EXPORT_TARGETS = [
     icon: IconBook,
     supportedFormats: ['markdown'],
   },
+  {
+    type: 'joplin',
+    get label() {
+      return t('target_joplin')
+    },
+    icon: IconBook, // Temporarily use IconBook, can be replaced with a Joplin-specific icon
+    supportedFormats: ['markdown'],
+  },
 ] satisfies ReadonlyArray<ExportTargetDefinition>
 
 export const NOTEBOOK_SOFTWARES = [
@@ -78,6 +86,13 @@ export const NOTEBOOK_SOFTWARES = [
     id: 'siyuan',
     name: 'SiYuan',
     configKey: 'siyuan' as const,
+    icon: IconBook,
+    supportedFormats: ['markdown'] as const,
+  },
+  {
+    id: 'joplin',
+    name: 'Joplin',
+    configKey: 'joplin' as const,
     icon: IconBook,
     supportedFormats: ['markdown'] as const,
   },
