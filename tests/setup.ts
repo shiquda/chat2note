@@ -92,9 +92,9 @@ const mockChrome = {
   },
 }
 
-// Assign to global
-globalThis.chrome = mockChrome as typeof chrome
-globalThis.browser = mockChrome as typeof chrome
+// Assign to global with proper typing
+;(globalThis as { chrome: unknown; browser: unknown }).chrome = mockChrome
+;(globalThis as { chrome: unknown; browser: unknown }).browser = mockChrome
 
 // Mock console methods to reduce noise in tests
 vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -115,16 +115,27 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 })
 
-// Mock IntersectionObserver
-globalThis.IntersectionObserver = class IntersectionObserver {
-  constructor() {}
-  disconnect() {}
-  observe() {}
-  takeRecords() {
+// Mock IntersectionObserver with proper typing
+const MockIntersectionObserverClass = class {
+  root: Element | null = null
+  rootMargin: string = '0px'
+  thresholds: ReadonlyArray<number> = [0]
+
+  constructor(
+    private _callback: unknown,
+    private _options?: unknown
+  ) {}
+
+  disconnect(): void {}
+  observe(_target: Element): void {}
+  unobserve(_target: Element): void {}
+  takeRecords(): unknown[] {
     return []
   }
-  unobserve() {}
 }
+
+;(globalThis as { IntersectionObserver: unknown }).IntersectionObserver =
+  MockIntersectionObserverClass
 
 // Mock ResizeObserver
 globalThis.ResizeObserver = class ResizeObserver {

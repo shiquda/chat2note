@@ -1,20 +1,28 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { NotionService } from '../src/services/notion'
 import { markdownToBlocks } from '@tryfabric/martian'
+import { NotionTestHelpers } from '../src/utils/notion-test-helpers'
+import type { NotionBlock } from '../src/types/notion'
 
 // 模拟的Notion服务类，专门用于测试表格修复功能
 class TestableNotionService extends NotionService {
   // 暴露私有方法用于测试
   public testFixTableInconsistencies(markdown: string): string {
-    return (this as any).fixTableInconsistencies(markdown)
+    return (
+      this as unknown as { fixTableInconsistencies: (markdown: string) => string }
+    ).fixTableInconsistencies(markdown)
   }
 
   public testFixTableColumns(tableLines: string[], expectedColumnCount: number): string[] {
-    return (this as any).fixTableColumns(tableLines, expectedColumnCount)
+    return (
+      this as unknown as { fixTableColumns: (lines: string[], count: number) => string[] }
+    ).fixTableColumns(tableLines, expectedColumnCount)
   }
 
-  public testParseMarkdownToBlocks(markdown: string): Array<Record<string, unknown>> {
-    return (this as any).parseMarkdownToBlocks(markdown)
+  public testParseMarkdownToBlocks(markdown: string): NotionBlock[] {
+    return (
+      this as unknown as { parseMarkdownToBlocks: (markdown: string) => NotionBlock[] }
+    ).parseMarkdownToBlocks(markdown)
   }
 }
 
@@ -200,20 +208,16 @@ describe('Notion Table Fixing', () => {
 
       expect(blocks.length).toBeGreaterThan(0)
 
-      // 查找表格块
-      const tableBlocks = blocks.filter(block => block.type === 'table')
+      // 使用类型安全的辅助方法
+      const tableBlocks = NotionTestHelpers.getTableBlocks(blocks)
       expect(tableBlocks.length).toBe(1)
 
       const tableBlock = tableBlocks[0]
-      expect((tableBlock.table as { table_width: number }).table_width).toBe(3)
+      const tableInfo = NotionTestHelpers.getTableInfo(tableBlock)
 
-      // 检查所有表格行都有正确数量的列
-      const tableBlockAny = tableBlock as any
-      const tableRows =
-        tableBlockAny.table?.children?.filter((child: any) => child.type === 'table_row') || []
-      tableRows.forEach((row: any) => {
-        expect(row.table_row.cells.length).toBe(3)
-      })
+      expect(tableInfo.width).toBe(3)
+      expect(tableInfo.isConsistent).toBe(true)
+      expect(tableInfo.rowCount).toBe(3) // header + 2 data rows
     })
 
     it('should handle the exact problematic case from the error', () => {
@@ -223,39 +227,35 @@ describe('Notion Table Fixing', () => {
 | 跑步6公里消耗 | ≈400–600 kcal | 相当于把一顿饭跑掉 |
 | 星巴克大杯拿铁 + 蓝莓松饼 | ≈580 kcal | 很多人早餐就"吃掉了"断食日额度 |`
 
-      // 测试原始markdown会产生问题 - 第一行数据只有2列
+      // 测试原始markdown会产生问题
       const originalBlocks = markdownToBlocks(exactProblematicCase)
-      const originalTableBlocks = originalBlocks.filter(block => block.type === 'table')
+      const originalTableBlocks = NotionTestHelpers.getTableBlocks(originalBlocks)
 
       if (originalTableBlocks.length > 0) {
-        const originalTableBlock = originalTableBlocks[0] as any
-        const originalTableRows =
-          originalTableBlock.table?.children?.filter((child: any) => child.type === 'table_row') ||
-          []
+        const originalTableInfo = NotionTestHelpers.getTableInfo(originalTableBlocks[0])
+        const originalConsistency = NotionTestHelpers.validateTableConsistency(
+          originalTableBlocks[0]
+        )
 
-        // 验证原始数据有问题 - 第二行应该只有2列
-        if (originalTableRows.length > 1) {
-          expect(originalTableRows[1].table_row.cells.length).toBe(2) // 这是问题所在
-        }
+        // 验证原始数据有问题
+        expect(originalTableInfo.width).toBe(3)
+        expect(originalConsistency.isValid).toBe(false)
+        expect(originalConsistency.problematicRows.length).toBeGreaterThan(0)
       }
 
       // 测试修复后的markdown会成功
       const blocks = service.testParseMarkdownToBlocks(exactProblematicCase)
-      const tableBlocks = blocks.filter(block => block.type === 'table')
+      const tableBlocks = NotionTestHelpers.getTableBlocks(blocks)
 
       expect(tableBlocks.length).toBe(1)
-      const tableBlock = tableBlocks[0]
-      expect((tableBlock.table as { table_width: number }).table_width).toBe(3)
 
-      const tableBlockAny2 = tableBlock as any
-      const tableRows =
-        tableBlockAny2.table?.children?.filter((child: any) => child.type === 'table_row') || []
-      expect(tableRows.length).toBe(4) // header + 3 data rows
+      const tableInfo = NotionTestHelpers.getTableInfo(tableBlocks[0])
+      const consistency = NotionTestHelpers.validateTableConsistency(tableBlocks[0])
 
-      // 验证每一行都有3列
-      tableRows.forEach((row: any) => {
-        expect(row.table_row.cells.length).toBe(3)
-      })
+      expect(tableInfo.width).toBe(3)
+      expect(tableInfo.rowCount).toBe(4) // header + 3 data rows
+      expect(consistency.isValid).toBe(true)
+      expect(consistency.problematicRows.length).toBe(0)
     })
   })
 })

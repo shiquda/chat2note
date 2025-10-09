@@ -10,13 +10,7 @@ import {
   generateConversationMarkdown,
   type ConversationMarkdownTemplates,
 } from '../utils/markdown'
-
-// RequestInit 类型在 DOM 环境中可用，但在 Node.js 中需要额外处理
-interface RequestInit {
-  method?: string
-  headers?: Record<string, string>
-  body?: string
-}
+import type { NotionBlock } from '../types/notion'
 
 // 自定义 Notion 客户端，使用浏览器 fetch API
 class NotionClient {
@@ -26,24 +20,26 @@ class NotionClient {
     this.apiToken = apiToken
   }
 
-  async request(endpoint: string, options: Record<string, unknown> = {}) {
+  async request(
+    endpoint: string,
+    options: {
+      method?: string
+      headers?: Record<string, string>
+      body?: unknown
+    } = {}
+  ) {
     const url = `https://api.notion.com/v1/${endpoint}`
 
-    const requestOptions: RequestInit = {
-      method: (options.method as string) || 'GET',
+    const response = await fetch(url, {
+      method: options.method || 'GET',
       headers: {
         Authorization: `Bearer ${this.apiToken}`,
         'Content-Type': 'application/json',
         'Notion-Version': '2022-06-28',
-        ...(options.headers as Record<string, string>),
+        ...(options.headers || {}),
       },
-    }
-
-    if (options.body) {
-      requestOptions.body = JSON.stringify(options.body)
-    }
-
-    const response = await fetch(url, requestOptions)
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    })
 
     if (!response.ok) {
       const error = await response.text()
@@ -300,7 +296,7 @@ export class NotionService {
     format: 'markdown' | 'plain',
     includeMetadata: boolean,
     templates?: ConversationMarkdownTemplates
-  ): Array<Record<string, unknown>> {
+  ): NotionBlock[] {
     if (format === 'markdown') {
       // 使用martian库处理完整的markdown内容
       return this.prepareMarkdownContent(conversation, includeMetadata, templates)
@@ -317,7 +313,7 @@ export class NotionService {
     conversation: ChatConversation,
     includeMetadata: boolean,
     templates?: ConversationMarkdownTemplates
-  ): Array<Record<string, unknown>> {
+  ): NotionBlock[] {
     const markdownContent = generateConversationMarkdown(conversation, includeMetadata, templates)
 
     // 使用martian库将完整的markdown转换为Notion blocks
@@ -330,8 +326,8 @@ export class NotionService {
   private preparePlainContent(
     conversation: ChatConversation,
     includeMetadata: boolean
-  ): Array<Record<string, unknown>> {
-    const content: Array<Record<string, unknown>> = []
+  ): NotionBlock[] {
+    const content: NotionBlock[] = []
     const platformLabel = resolvePlatformLabel(conversation)
 
     // 添加标题
@@ -427,7 +423,7 @@ export class NotionService {
   /**
    * 使用martian库将markdown转换为Notion blocks
    */
-  private parseMarkdownToBlocks(markdown: string): Array<Record<string, unknown>> {
+  private parseMarkdownToBlocks(markdown: string): NotionBlock[] {
     try {
       // 预处理markdown以修复表格列数不一致问题
       const fixedMarkdown = this.fixTableInconsistencies(markdown)
@@ -446,7 +442,7 @@ export class NotionService {
             rich_text: [{ type: 'text', text: { content: markdown } }],
           },
         },
-      ]
+      ] as NotionBlock[]
     }
   }
 
@@ -570,10 +566,7 @@ export class NotionService {
   /**
    * 创建Notion页面（支持超过100个blocks的内容）
    */
-  private async createPage(
-    properties: NotionPageProperties,
-    content: Array<Record<string, unknown>>
-  ) {
+  private async createPage(properties: NotionPageProperties, content: NotionBlock[]) {
     if (!this.client || !this.config) {
       throw new Error('Notion service not initialized')
     }
@@ -690,7 +683,7 @@ export class NotionService {
    */
   private async appendBlocksInBatches(
     pageId: string,
-    blocks: Array<Record<string, unknown>>,
+    blocks: NotionBlock[],
     batchSize: number
   ): Promise<void> {
     if (!this.client) {
