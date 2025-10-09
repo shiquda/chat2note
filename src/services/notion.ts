@@ -19,7 +19,7 @@ class NotionClient {
     this.apiToken = apiToken
   }
 
-  async request(endpoint: string, options: any = {}) {
+  async request(endpoint: string, options: Record<string, unknown> = {}) {
     const url = `https://api.notion.com/v1/${endpoint}`
 
     const response = await fetch(url, {
@@ -287,7 +287,7 @@ export class NotionService {
     format: 'markdown' | 'plain',
     includeMetadata: boolean,
     templates?: ConversationMarkdownTemplates
-  ): Array<any> {
+  ): Array<Record<string, unknown>> {
     if (format === 'markdown') {
       // 使用martian库处理完整的markdown内容
       return this.prepareMarkdownContent(conversation, includeMetadata, templates)
@@ -304,7 +304,7 @@ export class NotionService {
     conversation: ChatConversation,
     includeMetadata: boolean,
     templates?: ConversationMarkdownTemplates
-  ): Array<any> {
+  ): Array<Record<string, unknown>> {
     const markdownContent = generateConversationMarkdown(conversation, includeMetadata, templates)
 
     // 使用martian库将完整的markdown转换为Notion blocks
@@ -317,8 +317,8 @@ export class NotionService {
   private preparePlainContent(
     conversation: ChatConversation,
     includeMetadata: boolean
-  ): Array<any> {
-    const content: Array<any> = []
+  ): Array<Record<string, unknown>> {
+    const content: Array<Record<string, unknown>> = []
     const platformLabel = resolvePlatformLabel(conversation)
 
     // 添加标题
@@ -414,10 +414,13 @@ export class NotionService {
   /**
    * 使用martian库将markdown转换为Notion blocks
    */
-  private parseMarkdownToBlocks(markdown: string): Array<any> {
+  private parseMarkdownToBlocks(markdown: string): Array<Record<string, unknown>> {
     try {
+      // 预处理markdown以修复表格列数不一致问题
+      const fixedMarkdown = this.fixTableInconsistencies(markdown)
+
       // 使用martian库进行专业的markdown到Notion blocks转换
-      const blocks = markdownToBlocks(markdown)
+      const blocks = markdownToBlocks(fixedMarkdown)
       return blocks
     } catch (error) {
       console.error('Failed to convert markdown to Notion blocks:', error)
@@ -435,9 +438,129 @@ export class NotionService {
   }
 
   /**
+   * 修复Markdown表格中的列数不一致问题
+   */
+  private fixTableInconsistencies(markdown: string): string {
+    const lines = markdown.split('\n')
+    const result: string[] = []
+    let inTable = false
+    let tableColumnCount = 0
+    let currentTableLines: string[] = []
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]
+      const trimmedLine = line.trim()
+
+      // 检测表格开始（只处理真正的表格行，包含 | 开头和结尾的）
+      if (trimmedLine.startsWith('|') && trimmedLine.endsWith('|') && !inTable) {
+        inTable = true
+        currentTableLines = []
+
+        // 确定列数（基于表头，去掉首尾空元素）
+        const parts = line.split('|')
+        const contentParts = parts.slice(1, -1) // 去掉首尾空元素
+        tableColumnCount = contentParts.length
+
+        currentTableLines.push(line)
+        continue
+      }
+
+      // 检测表格结束
+      if (
+        inTable &&
+        (!trimmedLine.includes('|') || trimmedLine === '' || !trimmedLine.startsWith('|'))
+      ) {
+        // 处理当前表格
+        const fixedTableLines = this.fixTableColumns(currentTableLines, tableColumnCount)
+        result.push(...fixedTableLines)
+
+        inTable = false
+        currentTableLines = []
+        result.push(line)
+        continue
+      }
+
+      // 在表格内部
+      if (inTable) {
+        currentTableLines.push(line)
+        continue
+      }
+
+      // 不在表格中
+      result.push(line)
+    }
+
+    // 处理文件末尾的表格
+    if (inTable && currentTableLines.length > 0) {
+      const fixedTableLines = this.fixTableColumns(currentTableLines, tableColumnCount)
+      result.push(...fixedTableLines)
+    }
+
+    return result.join('\n')
+  }
+
+  /**
+   * 修复表格行中的列数
+   */
+  private fixTableColumns(tableLines: string[], expectedColumnCount: number): string[] {
+    const fixedLines: string[] = []
+
+    for (const line of tableLines) {
+      if (!line.trim().includes('|')) {
+        fixedLines.push(line)
+        continue
+      }
+
+      // 分割列
+      const parts = line.split('|')
+
+      // 如果是分隔线（如 |---|---|---），跳过修复
+      if (parts.every(part => part.trim().match(/^:?-+:?$/))) {
+        fixedLines.push(line)
+        continue
+      }
+
+      // 获取内容部分（去掉首尾空元素）
+      const contentParts = parts.slice(1, -1)
+
+      // 修复列数
+      if (contentParts.length < expectedColumnCount) {
+        // 列数不足，添加空列
+        const missingColumns = expectedColumnCount - contentParts.length
+        const extraColumns = Array(missingColumns).fill(' ')
+        const newContentParts = [...contentParts, ...extraColumns]
+        const fixedLine = '|' + newContentParts.join('|') + '|'
+        fixedLines.push(fixedLine)
+      } else if (contentParts.length > expectedColumnCount) {
+        // 列数过多，截断或合并多余列
+        const fixedContentParts = contentParts.slice(0, expectedColumnCount)
+
+        // 如果最后一列被截断，尝试合并多余内容
+        if (contentParts.length > expectedColumnCount) {
+          const remainingParts = contentParts.slice(expectedColumnCount)
+          const lastColumn =
+            fixedContentParts[fixedContentParts.length - 1] + ' ' + remainingParts.join(' ')
+          fixedContentParts[fixedContentParts.length - 1] = lastColumn.trim()
+        }
+
+        const fixedLine = '|' + fixedContentParts.join('|') + '|'
+        fixedLines.push(fixedLine)
+      } else {
+        // 列数正确，保持原样
+        fixedLines.push(line)
+      }
+    }
+
+    return fixedLines
+  }
+
+  /**
    * 创建Notion页面（支持超过100个blocks的内容）
    */
-  private async createPage(properties: NotionPageProperties, content: Array<any>) {
+  private async createPage(
+    properties: NotionPageProperties,
+    content: Array<Record<string, unknown>>
+  ) {
     if (!this.client || !this.config) {
       throw new Error('Notion service not initialized')
     }
@@ -446,7 +569,7 @@ export class NotionService {
       await this.ensureDatabaseSchema()
 
       const titlePropertyName = this.getTitlePropertyName()
-      const pagePropertiesPayload: Record<string, any> = {
+      const pagePropertiesPayload: Record<string, unknown> = {
         [titlePropertyName]: {
           type: 'title',
           title: [{ type: 'text', text: { content: properties.title } }],
@@ -554,7 +677,7 @@ export class NotionService {
    */
   private async appendBlocksInBatches(
     pageId: string,
-    blocks: Array<any>,
+    blocks: Array<Record<string, unknown>>,
     batchSize: number
   ): Promise<void> {
     if (!this.client) {
