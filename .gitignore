@@ -40,3 +40,8 @@ docs/.astro/
 docs/node_modules/
 
 .playwright-mcp/
+
+# Test coverage reports
+coverage/
+*.lcov
+.nyc_output/
