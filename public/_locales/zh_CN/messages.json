@@ -1027,6 +1027,9 @@
   "preview_select_all": {
     "message": "全选"
   },
+  "preview_select_assistant": {
+    "message": "仅选助手消息"
+  },
   "preview_deselect_all": {
     "message": "清除选择"
   },

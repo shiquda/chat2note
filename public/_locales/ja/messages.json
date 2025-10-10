@@ -1159,6 +1159,9 @@
   "preview_select_all": {
     "message": "すべて選択"
   },
+  "preview_select_assistant": {
+    "message": "Select assistant replies"
+  },
   "preview_role_assistant": {
     "message": "アシスタント"
   },

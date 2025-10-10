@@ -1,4 +1,4 @@
-import type { ChatConversation } from '../../types/chat'
+import type { ChatConversation, ChatMessage } from '../../types/chat'
 import type { ExportOptions } from '../../types/export'
 
 /**
@@ -35,6 +35,15 @@ export class MessageSelectionManager {
     for (let i = 0; i < count; i++) {
       this.selectedIndices.add(i)
     }
+  }
+
+  selectByRole(messages: ChatMessage[], role: 'user' | 'assistant'): void {
+    this.selectedIndices.clear()
+    messages.forEach((message, index) => {
+      if (message.role === role) {
+        this.selectedIndices.add(index)
+      }
+    })
   }
 
   toggleSelection(index: number): void {

@@ -1141,6 +1141,9 @@
   "preview_select_all": {
     "message": "Seleccionar todo"
   },
+  "preview_select_assistant": {
+    "message": "Select assistant replies"
+  },
   "notification_export_selection_invalid": {
     "message": "Los mensajes seleccionados no se pueden exportar. Ajusta tu selección e inténtalo de nuevo."
   },

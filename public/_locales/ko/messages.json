@@ -1126,6 +1126,9 @@
   "preview_select_all": {
     "message": "전체 선택"
   },
+  "preview_select_assistant": {
+    "message": "Select assistant replies"
+  },
   "preview_deselect_all": {
     "message": "선택 해제"
   },

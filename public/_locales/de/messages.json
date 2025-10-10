@@ -1036,6 +1036,9 @@
   "preview_select_all": {
     "message": "Alle auswählen"
   },
+  "preview_select_assistant": {
+    "message": "Select assistant replies"
+  },
   "preview_toggle_collapse": {
     "message": "Weniger anzeigen"
   },

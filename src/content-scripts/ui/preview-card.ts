@@ -3,6 +3,33 @@ import t, { getCurrentLocale } from '../../i18n'
 import { MessageSelectionManager } from './selection-manager'
 import { applyThemeTokens } from '../../utils/theme'
 
+type ToolbarIconPath = {
+  d: string
+  attrs?: Record<string, string>
+}
+
+const TOOLBAR_ICONS: Record<'selectAll' | 'deselectAll' | 'selectAssistant', ToolbarIconPath[]> = {
+  selectAll: [
+    { d: 'M0 0h24v24H0z', attrs: { stroke: 'none', fill: 'none' } },
+    { d: 'M7 12l5 5l10 -10' },
+    { d: 'M2 12l5 5m5 -5l5 -5' },
+  ],
+  deselectAll: [
+    { d: 'M0 0h24v24H0z', attrs: { stroke: 'none', fill: 'none' } },
+    { d: 'M10 10l4 4m0 -4l-4 4' },
+    { d: 'M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z' },
+  ],
+  selectAssistant: [
+    { d: 'M0 0h24v24H0z', attrs: { stroke: 'none', fill: 'none' } },
+    { d: 'M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z' },
+    { d: 'M9 16c1 .667 2 1 3 1s2 -.333 3 -1' },
+    { d: 'M9 7l-1 -4' },
+    { d: 'M15 7l1 -4' },
+    { d: 'M9 12v-1' },
+    { d: 'M15 12v-1' },
+  ],
+}
+
 /**
  * Preview card component
  * Displays message list and supports multi-selection
@@ -90,19 +117,26 @@ export class MessagePreviewCard {
     const toolbar = document.createElement('div')
     toolbar.className = 'chat2note-preview-toolbar'
 
-    const selectAllBtn = document.createElement('button')
-    selectAllBtn.type = 'button'
-    selectAllBtn.className = 'chat2note-preview-toolbar-btn'
-    selectAllBtn.textContent = t('preview_select_all')
-    selectAllBtn.addEventListener('click', () => this.handleSelectAll())
+    const selectAllBtn = this.createToolbarButton(
+      t('preview_select_all'),
+      TOOLBAR_ICONS.selectAll,
+      () => this.handleSelectAll()
+    )
 
-    const deselectAllBtn = document.createElement('button')
-    deselectAllBtn.type = 'button'
-    deselectAllBtn.className = 'chat2note-preview-toolbar-btn'
-    deselectAllBtn.textContent = t('preview_deselect_all')
-    deselectAllBtn.addEventListener('click', () => this.handleDeselectAll())
+    const selectAssistantBtn = this.createToolbarButton(
+      t('preview_select_assistant'),
+      TOOLBAR_ICONS.selectAssistant,
+      () => this.handleSelectAssistant()
+    )
+
+    const deselectAllBtn = this.createToolbarButton(
+      t('preview_deselect_all'),
+      TOOLBAR_ICONS.deselectAll,
+      () => this.handleDeselectAll()
+    )
 
     toolbar.appendChild(selectAllBtn)
+    toolbar.appendChild(selectAssistantBtn)
     toolbar.appendChild(deselectAllBtn)
 
     // Message list container
@@ -284,6 +318,59 @@ export class MessagePreviewCard {
   private handleDeselectAll(): void {
     this.selectionManager.clearSelection()
     this.updateCheckboxes()
+  }
+
+  private handleSelectAssistant(): void {
+    this.selectionManager.selectByRole(this.messages, 'assistant')
+    this.updateCheckboxes()
+  }
+
+  private createToolbarButton(
+    label: string,
+    iconPaths: ToolbarIconPath[],
+    onClick: () => void
+  ): HTMLButtonElement {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'chat2note-preview-toolbar-btn'
+    button.title = label
+    button.setAttribute('aria-label', label)
+
+    const icon = this.createToolbarIcon(iconPaths)
+    button.appendChild(icon)
+
+    const labelSpan = document.createElement('span')
+    labelSpan.className = 'chat2note-preview-toolbar-label'
+    labelSpan.textContent = label
+    button.appendChild(labelSpan)
+
+    button.addEventListener('click', onClick)
+
+    return button
+  }
+
+  private createToolbarIcon(iconPaths: ToolbarIconPath[]): SVGSVGElement {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    svg.setAttribute('viewBox', '0 0 24 24')
+    svg.setAttribute('fill', 'none')
+    svg.setAttribute('stroke', 'currentColor')
+    svg.setAttribute('stroke-width', '2')
+    svg.setAttribute('stroke-linecap', 'round')
+    svg.setAttribute('stroke-linejoin', 'round')
+
+    iconPaths.forEach(pathDefinition => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.setAttribute('d', pathDefinition.d)
+      if (pathDefinition.attrs) {
+        Object.entries(pathDefinition.attrs).forEach(([key, value]) => {
+          path.setAttribute(key, value)
+        })
+      }
+      svg.appendChild(path)
+    })
+
+    return svg
   }
 
   private updateCheckboxes(): void {

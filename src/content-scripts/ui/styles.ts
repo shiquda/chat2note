@@ -321,6 +321,18 @@ export function generateStyles(containerId: string): string {
   font-size: 0.875rem;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat2note-preview-toolbar-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.chat2note-preview-toolbar-label {
+  line-height: 1;
 }
 
 .chat2note-preview-toolbar-btn:hover,

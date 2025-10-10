@@ -1141,6 +1141,9 @@
   "preview_select_all": {
     "message": "Selecionar tudo"
   },
+  "preview_select_assistant": {
+    "message": "Select assistant replies"
+  },
   "notification_export_selection_empty": {
     "message": "Selecione pelo menos uma mensagem antes de exportar"
   },

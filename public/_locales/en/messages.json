@@ -1197,6 +1197,9 @@
   "preview_select_all": {
     "message": "Select all"
   },
+  "preview_select_assistant": {
+    "message": "Select assistant replies"
+  },
   "preview_deselect_all": {
     "message": "Clear selection"
   },
