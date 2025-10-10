@@ -310,6 +310,21 @@ class ConfigStorage {
       } catch (error) {
         console.warn('Failed to get sensitive token for export:', error)
       }
+
+      try {
+        const joplinToken = await CryptoUtils.getJoplinApiToken()
+        if (joplinToken && config.joplin?.enabled) {
+          config = {
+            ...config,
+            joplin: {
+              ...config.joplin,
+              apiToken: joplinToken,
+            },
+          }
+        }
+      } catch (error) {
+        console.warn('Failed to get Joplin token for export:', error)
+      }
     }
 
     const serialized = serializeConfig(config)
@@ -332,6 +347,7 @@ class ConfigStorage {
 
     // 检查配置中是否包含敏感信息
     const hasSensitiveToken = config.notion.apiToken && config.notion.apiToken !== '***encrypted***'
+    const hasSensitiveJoplinToken = config.joplin?.apiToken
 
     if (hasSensitiveToken && config.notion.enabled) {
       // 如果导入的配置包含真实的token，需要加密存储
@@ -346,6 +362,21 @@ class ConfigStorage {
     } else {
       // 如果导入的配置没有敏感信息，清除现有的加密token
       await CryptoUtils.clearApiToken()
+    }
+
+    if (config.joplin?.enabled && hasSensitiveJoplinToken) {
+      try {
+        await CryptoUtils.storeJoplinApiToken(config.joplin.apiToken)
+        config.joplin.apiToken = ''
+      } catch (error) {
+        console.warn('Failed to encrypt imported Joplin token:', error)
+        // 如果加密失败，保持明文以便用户可以手动处理
+      }
+    } else {
+      await CryptoUtils.clearJoplinApiToken()
+      if (config.joplin) {
+        config.joplin.apiToken = ''
+      }
     }
 
     await this.saveConfig(config)
