@@ -154,7 +154,7 @@ describe('Platform Utilities', () => {
         id: 'test',
         title: 'Test',
         messages: [],
-        url: undefined as string | undefined,
+        url: '',
         extractedAt: Date.now(),
       }
 

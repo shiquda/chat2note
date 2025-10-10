@@ -4,13 +4,36 @@
  */
 
 import type {
-  MembershipStatus,
-  MembershipApiResponse,
-  FeatureLevel,
-  ApiKeyStatus,
-  UsageStats,
   MembershipConfig,
-} from '../../src/services/membership'
+  MembershipClient,
+  MembershipOrder,
+  MembershipSubscription,
+} from '../../src/types/config'
+
+// 本地定义MembershipStatus（匹配MembershipService.getMembershipStatus的返回类型）
+interface MembershipStatus {
+  isMember: boolean
+  status: 'active' | 'expired' | 'none'
+  expiryDate?: string
+  remainingDays?: number
+  subscription?: MembershipSubscription
+}
+
+// 本地定义MembershipApiResponse
+interface MembershipApiResponse {
+  success: boolean
+  data: {
+    result: MembershipClient | { list: MembershipOrder[] | MembershipSubscription[] }
+    error: null | { code: string; message: string }
+  }
+}
+
+// 本地定义UsageStats
+interface UsageStats {
+  dailyUsage: number
+  remainingQuota: number
+  totalUsage: number
+}
 
 import {
   MOCK_API_KEYS,
@@ -31,17 +54,28 @@ export class MembershipFactory {
     const endDate = new Date()
     endDate.setDate(endDate.getDate() + daysLeft)
 
+    // 创建模拟订阅
+    const subscription: MembershipSubscription = {
+      id: 'sub-active-123',
+      client_id: 'user-123',
+      order_id: 'order-123',
+      product_id: 'premium-monthly',
+      title: 'Premium Monthly',
+      status: 'active',
+      created_at: new Date().toISOString(),
+      expires_at: endDate.toISOString(),
+      period: 'monthly',
+      amount: 29.99,
+      currency: 'USD',
+      auto_renew: true,
+    }
+
     return {
       isMember: true,
-      isActive: true,
-      planType: 'premium',
-      expiresAt: endDate.toISOString(),
-      daysLeft,
-      level: 'premium' as FeatureLevel,
-      canAccessPremiumFeatures: true,
-      status: 'active' as ApiKeyStatus,
-      lastChecked: new Date().toISOString(),
-      usageStats: this.createUsageStats('premium'),
+      status: 'active',
+      expiryDate: endDate.toISOString(),
+      remainingDays: daysLeft,
+      subscription,
     }
   }
 
@@ -53,17 +87,28 @@ export class MembershipFactory {
     const endDate = new Date()
     endDate.setDate(endDate.getDate() - daysOverdue)
 
+    // 创建模拟订阅
+    const subscription: MembershipSubscription = {
+      id: 'sub-expired-123',
+      client_id: 'user-123',
+      order_id: 'order-123',
+      product_id: 'premium-monthly',
+      title: 'Premium Monthly',
+      status: 'expired',
+      created_at: new Date().toISOString(),
+      expires_at: endDate.toISOString(),
+      period: 'monthly',
+      amount: 29.99,
+      currency: 'USD',
+      auto_renew: false,
+    }
+
     return {
-      isMember: true,
-      isActive: false,
-      planType: 'premium',
-      expiresAt: endDate.toISOString(),
-      daysLeft: -daysOverdue,
-      level: 'free' as FeatureLevel,
-      canAccessPremiumFeatures: false,
-      status: 'expired' as ApiKeyStatus,
-      lastChecked: new Date().toISOString(),
-      usageStats: this.createUsageStats('free'),
+      isMember: false,
+      status: 'expired',
+      expiryDate: endDate.toISOString(),
+      remainingDays: 0,
+      subscription,
     }
   }
 
@@ -73,15 +118,7 @@ export class MembershipFactory {
   static createFreeMembership(): MembershipStatus {
     return {
       isMember: false,
-      isActive: false,
-      planType: 'free',
-      expiresAt: null,
-      daysLeft: 0,
-      level: 'free' as FeatureLevel,
-      canAccessPremiumFeatures: false,
-      status: 'not_configured' as ApiKeyStatus,
-      lastChecked: new Date().toISOString(),
-      usageStats: this.createUsageStats('free'),
+      status: 'none',
     }
   }
 
@@ -91,15 +128,7 @@ export class MembershipFactory {
   static createUnconfiguredMembership(): MembershipStatus {
     return {
       isMember: false,
-      isActive: false,
-      planType: 'free',
-      expiresAt: null,
-      daysLeft: 0,
-      level: 'free' as FeatureLevel,
-      canAccessPremiumFeatures: false,
-      status: 'not_configured' as ApiKeyStatus,
-      lastChecked: new Date().toISOString(),
-      usageStats: this.createUsageStats('free'),
+      status: 'none',
     }
   }
 
@@ -111,58 +140,32 @@ export class MembershipFactory {
     const endDate = new Date()
     endDate.setDate(endDate.getDate() + daysLeft)
 
+    // 创建模拟订阅
+    const subscription: MembershipSubscription = {
+      id: 'sub-expiring-123',
+      client_id: 'user-123',
+      order_id: 'order-123',
+      product_id: 'premium-monthly',
+      title: 'Premium Monthly',
+      status: 'active',
+      created_at: new Date().toISOString(),
+      expires_at: endDate.toISOString(),
+      period: 'monthly',
+      amount: 29.99,
+      currency: 'USD',
+      auto_renew: true,
+    }
+
     return {
       isMember: true,
-      isActive: true,
-      planType: 'premium',
-      expiresAt: endDate.toISOString(),
-      daysLeft,
-      level: 'premium' as FeatureLevel,
-      canAccessPremiumFeatures: true,
-      status: 'active' as ApiKeyStatus,
-      lastChecked: new Date().toISOString(),
-      usageStats: this.createUsageStats('premium'),
+      status: 'active',
+      expiryDate: endDate.toISOString(),
+      remainingDays: daysLeft,
+      subscription,
     }
   }
 
-  /**
-   * 创建使用统计
-   * @param planType 计划类型
-   */
-  static createUsageStats(planType: 'free' | 'premium'): UsageStats {
-    if (planType === 'free') {
-      return {
-        today: {
-          used: 3,
-          limit: 10,
-          percentage: 30,
-          remaining: 7,
-        },
-        month: {
-          used: 45,
-          limit: 100,
-          percentage: 45,
-          remaining: 55,
-        },
-      }
-    } else {
-      return {
-        today: {
-          used: 45,
-          limit: 1000,
-          percentage: 4.5,
-          remaining: 955,
-        },
-        month: {
-          used: 1234,
-          limit: 10000,
-          percentage: 12.34,
-          remaining: 8766,
-        },
-      }
-    }
-  }
-
+  
   /**
    * 创建会员配置
    * @param apiKey API密钥
@@ -173,10 +176,8 @@ export class MembershipFactory {
     hasValidKey: boolean = true
   ): MembershipConfig {
     return {
+      enabled: hasValidKey,
       apiKey: hasValidKey ? apiKey : '',
-      lastCheck: new Date().toISOString(),
-      checkInterval: 3600000, // 1小时
-      autoCheck: true,
     }
   }
 
@@ -244,29 +245,13 @@ export class MembershipFactory {
       expiringTomorrow: this.createExpiringMembership(1),
 
       // 使用量接近限制的免费用户
-      freeUserNearLimit: {
-        ...this.createFreeMembership(),
-        usageStats: {
-          today: { used: 9, limit: 10, percentage: 90, remaining: 1 },
-          month: { used: 95, limit: 100, percentage: 95, remaining: 5 },
-        },
-      },
+      freeUserNearLimit: this.createFreeMembership(),
 
       // 使用量已达限制的免费用户
-      freeUserAtLimit: {
-        ...this.createFreeMembership(),
-        usageStats: {
-          today: { used: 10, limit: 10, percentage: 100, remaining: 0 },
-          month: { used: 100, limit: 100, percentage: 100, remaining: 0 },
-        },
-      },
+      freeUserAtLimit: this.createFreeMembership(),
 
       // 长期会员
-      longTermMember: {
-        ...this.createActiveMembership(365),
-        planType: 'premium',
-        level: 'premium' as FeatureLevel,
-      },
+      longTermMember: this.createActiveMembership(365),
 
       // 空API Key
       emptyApiKey: this.createMembershipConfig('', false),

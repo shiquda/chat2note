@@ -108,7 +108,7 @@ describe('Configuration Serializer', () => {
     })
 
     it('should preserve valid configuration values', () => {
-      const result = migrateConfig(fullConfig)
+      const result = migrateConfig(fullConfig as Partial<AppConfig> & Record<string, unknown>)
 
       expect(result.notion.apiToken).toBe('test-token')
       expect(result.notion.databaseId).toBe('test-db-id')
@@ -132,7 +132,7 @@ describe('Configuration Serializer', () => {
         obsidianFolder: 'Old Folder',
       }
 
-      const result = migrateConfig(oldConfig)
+      const result = migrateConfig(oldConfig as Partial<AppConfig> & Record<string, unknown>)
 
       expect(result.notion.apiToken).toBe('old-token')
       expect(result.notion.databaseId).toBe('old-db-id')
@@ -165,7 +165,7 @@ describe('Configuration Serializer', () => {
         },
       }
 
-      const result = migrateConfig(invalidConfig)
+      const result = migrateConfig(invalidConfig as unknown as Partial<AppConfig> & Record<string, unknown>)
 
       expect(result.export.defaultFormat).toBe('markdown') // fallback to default
       expect(result.export.defaultTarget).toBe('local') // fallback to default
@@ -182,7 +182,7 @@ describe('Configuration Serializer', () => {
         apiToken: '***encrypted***',
       }
 
-      const result = migrateConfig(configWithEncrypted)
+      const result = migrateConfig(configWithEncrypted as Partial<AppConfig> & Record<string, unknown>)
 
       expect(result.notion.apiToken).toBe('')
     })
@@ -197,7 +197,7 @@ describe('Configuration Serializer', () => {
         },
       }
 
-      const result = migrateConfig(configWithArrays)
+      const result = migrateConfig(configWithArrays as Partial<AppConfig> & Record<string, unknown>)
 
       expect(result.export.visibleTargets).toEqual(['local', 'notion'])
       expect(result.joplin.defaultTags).toEqual(['tag1', 'tag2', 'tag3'])
@@ -213,13 +213,13 @@ describe('Configuration Serializer', () => {
         },
       }
 
-      const result = migrateConfig(configWithMappings)
+      const result = migrateConfig(configWithMappings as Partial<AppConfig> & Record<string, unknown>)
 
-      expect(result.notion.propertyMappings.url.enabled).toBe(true)
-      expect(result.notion.propertyMappings.url.propertyName).toBe('Custom URL')
-      expect(result.notion.propertyMappings.url.fallbackNames).toEqual(['Source', 'Link'])
-      expect(result.notion.propertyMappings.exportedAt.enabled).toBe(false)
-      expect(result.notion.propertyMappings.platform).toBeDefined() // should have defaults
+      expect(result.notion.propertyMappings?.url.enabled).toBe(true)
+      expect(result.notion.propertyMappings?.url.propertyName).toBe('Custom URL')
+      expect(result.notion.propertyMappings?.url.fallbackNames).toEqual(['Source', 'Link'])
+      expect(result.notion.propertyMappings?.exportedAt.enabled).toBe(false)
+      expect(result.notion.propertyMappings?.platform).toBeDefined() // should have defaults
     })
   })
 

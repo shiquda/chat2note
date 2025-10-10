@@ -3,7 +3,16 @@
  * 用于模拟会员系统的API响应数据
  */
 
-import type { MembershipApiResponse } from '../../src/services/membership'
+import type { MembershipClient, MembershipOrder, MembershipSubscription } from '../../src/types/config'
+
+// 本地定义MembershipApiResponse
+interface MembershipApiResponse {
+  success: boolean
+  data: {
+    result: MembershipClient | { list: MembershipOrder[] | MembershipSubscription[] }
+    error: null | { code: string; message: string }
+  }
+}
 
 // Mock API Keys
 export const MOCK_API_KEYS = {
