@@ -15,8 +15,40 @@ const mockChrome = {
       if (message.type === 'MEMBERSHIP_API_REQUEST') {
         let response
 
-        // 调试日志
-        console.log('[Mock] Membership API request:', message.payload?.url)
+        // 检查是否需要模拟错误情况
+        const shouldSimulateError = message.payload?.headers?.['X-Test-Error'] === 'true'
+        const shouldSimulateNetworkError =
+          message.payload?.headers?.['X-Test-Network-Error'] === 'true'
+        const shouldSimulateExpiredSubscription =
+          message.payload?.headers?.['X-Test-Expired'] === 'true'
+        const shouldSimulateNoSubscription =
+          message.payload?.headers?.['X-Test-No-Subscription'] === 'true'
+
+        // 模拟网络错误
+        if (shouldSimulateNetworkError) {
+          // 直接调用callback而不使用setTimeout，避免超时
+          const error = new Error('Network error')
+          if (callback) {
+            callback(undefined, error)
+          }
+          return Promise.reject(error)
+        }
+
+        // 模拟API错误
+        if (shouldSimulateError) {
+          response = {
+            success: false,
+            data: {
+              result: null,
+              error: {
+                code: 'API_ERROR',
+                message: 'Simulated API error for testing',
+              },
+            },
+          }
+          if (callback) callback(response)
+          return Promise.resolve(response)
+        }
 
         // 模拟会员API响应
         if (message.payload?.url?.includes('/api/client/profile/get')) {
@@ -29,20 +61,35 @@ const mockChrome = {
           }
         } else if (message.payload?.url?.includes('/api/client/order/get_list')) {
           if (message.payload?.url?.includes('type=subscription')) {
+            let subscriptions = [
+              {
+                id: 'sub-123',
+                client_id: 'user-123',
+                product_id: 'premium-monthly',
+                status: 'active',
+                expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+                created_at: new Date().toISOString(),
+              },
+            ]
+
+            // 模拟过期订阅
+            if (shouldSimulateExpiredSubscription) {
+              subscriptions[0].status = 'expired'
+              subscriptions[0].expires_at = new Date(
+                Date.now() - 30 * 24 * 60 * 60 * 1000
+              ).toISOString()
+            }
+
+            // 模拟无订阅
+            if (shouldSimulateNoSubscription) {
+              subscriptions = []
+            }
+
             response = {
               success: true,
               data: {
                 result: {
-                  list: [
-                    {
-                      id: 'sub-123',
-                      client_id: 'user-123',
-                      product_id: 'premium-monthly',
-                      status: 'active',
-                      expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-                      created_at: new Date().toISOString(),
-                    },
-                  ],
+                  list: subscriptions,
                 },
                 error: null,
               },
@@ -70,7 +117,7 @@ const mockChrome = {
           response = { success: false, error: 'Unknown endpoint' }
         }
 
-        console.log('[Mock] Membership API response:', response)
+        // console.log('[Mock] Membership API response:', response)
 
         if (callback) callback(response)
         return Promise.resolve(response)

@@ -41,38 +41,62 @@ describe('MembershipService', () => {
     })
 
     it('应该正确处理非会员用户', async () => {
-      // 由于我们的mock总是返回活跃订阅，这个测试暂时验证正常行为
+      // Arrange - 设置测试header来模拟无订阅情况
+      membershipService.setTestHeaders({ 'X-Test-No-Subscription': 'true' })
+
       // Act
       const result = await membershipService.getMembershipStatus()
 
       // Assert
-      expect(result.isMember).toBe(true)
-      expect(result.status).toBe('active')
-      // TODO: 需要在setup.ts中添加返回空订阅的mock
+      expect(result.isMember).toBe(false)
+      expect(result.status).toBe('none')
+      expect(result.subscription).toBeUndefined()
+
+      // Cleanup
+      membershipService.clearTestHeaders()
     })
 
     it('应该正确处理过期会员', async () => {
-      // TODO: 需要在setup.ts中添加过期订阅的mock
-      // 由于当前mock总是返回活跃订阅，这个测试暂时跳过
-      console.log('Skipping expired member test - needs mock update')
-      expect(true).toBe(true)
-    })
+      // Arrange - 设置测试header来模拟过期订阅
+      membershipService.setTestHeaders({ 'X-Test-Expired': 'true' })
 
-    it('应该处理API错误', async () => {
-      // 由于我们的mock总是返回成功响应，这个测试暂时验证正常行为
-      // TODO: 需要在setup.ts中添加错误响应的mock
       // Act
       const result = await membershipService.getMembershipStatus()
 
       // Assert
-      expect(result.isMember).toBe(true)
-      expect(result.status).toBe('active')
+      expect(result.isMember).toBe(false)
+      expect(result.status).toBe('expired')
+      expect(result.remainingDays).toBe(0)
+      expect(result.subscription).toBeDefined()
+
+      // Cleanup
+      membershipService.clearTestHeaders()
+    })
+
+    it('应该处理API错误', async () => {
+      // Arrange - 设置测试header来模拟API错误
+      membershipService.setTestHeaders({ 'X-Test-Error': 'true' })
+
+      // Act & Assert
+      await expect(membershipService.getMembershipStatus()).rejects.toThrow(
+        'Failed to get membership status'
+      )
+
+      // Cleanup
+      membershipService.clearTestHeaders()
     })
 
     it('应该处理网络错误', async () => {
-      // 这个测试需要模拟网络错误，暂时跳过
-      console.log('Skipping network error test - needs network error mock')
-      expect(true).toBe(true)
+      // Arrange - 设置测试header来模拟网络错误
+      membershipService.setTestHeaders({ 'X-Test-Network-Error': 'true' })
+
+      // Act & Assert
+      await expect(membershipService.getMembershipStatus()).rejects.toThrow(
+        'Failed to get membership status'
+      )
+
+      // Cleanup
+      membershipService.clearTestHeaders()
     })
   })
 

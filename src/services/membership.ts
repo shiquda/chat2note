@@ -9,6 +9,7 @@ import { MEMBERSHIP_API_CONFIG } from '../config/membership-api'
 export class MembershipService {
   private config: MembershipConfig
   private baseUrl: string
+  private testHeaders: Record<string, string> = {}
 
   constructor(config: MembershipConfig) {
     this.config = config
@@ -140,17 +141,21 @@ export class MembershipService {
   }> {
     try {
       const subscriptions = await this.getClientSubscriptions()
-      const activeSubscriptions = subscriptions.filter(sub => sub.status === 'active')
 
-      if (activeSubscriptions.length === 0) {
+      // 检查是否有有效或过期的订阅
+      const validSubscriptions = subscriptions.filter(
+        sub => sub.status === 'active' || sub.status === 'expired'
+      )
+
+      if (validSubscriptions.length === 0) {
         return {
           isMember: false,
           status: 'none',
         }
       }
 
-      // 找到最晚到期的订阅
-      const latestSubscription = activeSubscriptions.reduce((latest, current) => {
+      // 找到最晚到期的订阅（包括过期的）
+      const latestSubscription = validSubscriptions.reduce((latest, current) => {
         if (!current.expires_at) return latest
         if (!latest.expires_at) return current
 
@@ -158,7 +163,7 @@ export class MembershipService {
         const latestExpiry = new Date(latest.expires_at)
 
         return currentExpiry > latestExpiry ? current : latest
-      }, activeSubscriptions[0])
+      }, validSubscriptions[0])
 
       const expiryDate = latestSubscription.expires_at
       let status: 'active' | 'expired' | 'none' = 'active'
@@ -176,14 +181,14 @@ export class MembershipService {
       }
 
       return {
-        isMember: true,
+        isMember: status === 'active',
         status,
         expiryDate,
         remainingDays,
         subscription: latestSubscription,
       }
     } catch (error) {
-      // 如果获取订阅失败，返回非会员状态
+      // 如果获取订阅失败，抛出错误而不是返回非会员状态
       console.error('[MembershipService] Failed to get membership status:', error)
       console.error('[MembershipService] Error details:', {
         name: error instanceof Error ? error.name : 'Unknown',
@@ -192,10 +197,9 @@ export class MembershipService {
         hasApiKey: !!this.config.apiKey,
         apiKeyLength: this.config.apiKey?.length,
       })
-      return {
-        isMember: false,
-        status: 'none',
-      }
+      throw new Error(
+        `Failed to get membership status: ${error instanceof Error ? error.message : 'Unknown error'}`
+      )
     }
   }
 
@@ -305,6 +309,7 @@ export class MembershipService {
         Authorization: authHeader,
         'Content-Type': 'application/json',
         'User-Agent': 'Chat2Note-Extension/1.0',
+        ...this.testHeaders, // 添加测试headers
         ...options.headers,
       },
       body: options.body,
@@ -318,6 +323,20 @@ export class MembershipService {
    */
   isConfigured(): boolean {
     return !!this.config.apiKey
+  }
+
+  /**
+   * 仅用于测试 - 设置测试headers
+   */
+  setTestHeaders(headers: Record<string, string>): void {
+    this.testHeaders = headers
+  }
+
+  /**
+   * 仅用于测试 - 清除测试headers
+   */
+  clearTestHeaders(): void {
+    this.testHeaders = {}
   }
 
   /**
