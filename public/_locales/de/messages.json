@@ -1469,37 +1469,9 @@
     "message": "Konto-Integration aktivieren",
     "description": "Label for account enable toggle"
   },
-  "account_api_url_placeholder": {
-    "message": "https://api.example.com",
-    "description": "Placeholder for account API URL input"
-  },
   "account_section": {
     "message": "Konto",
     "description": "Account section title"
-  },
-  "account_api_url": {
-    "message": "Server-URL",
-    "description": "Label for account API URL input"
-  },
-  "account_username_placeholder": {
-    "message": "user@example.com",
-    "description": "Placeholder for account username input"
-  },
-  "account_password": {
-    "message": "Passwort",
-    "description": "Label for account password input"
-  },
-  "account_username": {
-    "message": "E-Mail/Benutzername",
-    "description": "Label for account username input"
-  },
-  "account_api_url_description": {
-    "message": "Die Server-URL für Ihr Account-System",
-    "description": "Description for account API URL input"
-  },
-  "account_username_description": {
-    "message": "Ihre Account-E-Mail oder Benutzername",
-    "description": "Description for account username input"
   },
   "account_enable_description": {
     "message": "Verbinden Sie sich mit Ihrem Konto, um auf Premium-Funktionen zuzugreifen und Ihr Abonnement zu verwalten.",
@@ -1513,17 +1485,9 @@
     "message": "Mitgliedschaftsstatus",
     "description": "Membership status section title"
   },
-  "account_login_button": {
-    "message": "Anmelden",
-    "description": "Login button text"
-  },
   "account_status_member": {
     "message": "Mitglied",
     "description": "Member status text"
-  },
-  "account_logout_button": {
-    "message": "Abmelden",
-    "description": "Logout button text"
   },
   "account_status_unknown": {
     "message": "Unbekannt",
@@ -1532,18 +1496,6 @@
   "account_status_not_logged_in": {
     "message": "Nicht angemeldet",
     "description": "Not logged in status text"
-  },
-  "account_auto_login_description": {
-    "message": "Automatisch anmelden, wenn die Erweiterung startet",
-    "description": "Description for account auto login toggle"
-  },
-  "account_password_description": {
-    "message": "Ihr Kontopasswort",
-    "description": "Description for account password input"
-  },
-  "account_auto_login": {
-    "message": "Automatische Anmeldung",
-    "description": "Label for account auto login toggle"
   },
   "account_subscription_plan": {
     "message": "Tarif",

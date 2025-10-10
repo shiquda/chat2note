@@ -1465,53 +1465,21 @@
   "notification_export_in_progress": {
     "message": "Exportando conversa..."
   },
-  "account_username_placeholder": {
-    "message": "user@example.com",
-    "description": "Placeholder for account username input"
-  },
-  "account_username": {
-    "message": "E-mail/Nome de usuário",
-    "description": "Label for account username input"
-  },
   "account_section": {
     "message": "Conta",
     "description": "Account section title"
-  },
-  "account_api_url": {
-    "message": "URL do servidor",
-    "description": "Label for account API URL input"
   },
   "account_enable": {
     "message": "Ativar integração de conta",
     "description": "Label for account enable toggle"
   },
-  "account_api_url_placeholder": {
-    "message": "https://api.example.com",
-    "description": "Placeholder for account API URL input"
-  },
   "account_enable_description": {
     "message": "Conecte-se à sua conta para acessar recursos premium e gerenciar sua assinatura.",
     "description": "Description for account enable toggle"
   },
-  "account_password": {
-    "message": "Senha",
-    "description": "Label for account password input"
-  },
-  "account_username_description": {
-    "message": "Seu e-mail da conta ou nome de usuário",
-    "description": "Description for account username input"
-  },
-  "account_api_url_description": {
-    "message": "O URL do servidor para o seu sistema de conta",
-    "description": "Description for account API URL input"
-  },
   "account_status_member": {
     "message": "Membro",
     "description": "Member status text"
-  },
-  "account_login_button": {
-    "message": "Iniciar sessão",
-    "description": "Login button text"
   },
   "account_status_unknown": {
     "message": "Desconhecido",
@@ -1521,25 +1489,9 @@
     "message": "Não autenticado",
     "description": "Not logged in status text"
   },
-  "account_auto_login": {
-    "message": "Login automático",
-    "description": "Label for account auto login toggle"
-  },
-  "account_logout_button": {
-    "message": "Terminar sessão",
-    "description": "Logout button text"
-  },
-  "account_password_description": {
-    "message": "A sua palavra-passe da conta",
-    "description": "Description for account password input"
-  },
   "account_membership_status": {
     "message": "Estado da Assinatura",
     "description": "Membership status section title"
-  },
-  "account_auto_login_description": {
-    "message": "Fazer login automaticamente quando a extensão iniciar",
-    "description": "Description for account auto login toggle"
   },
   "account_test_connection": {
     "message": "Testar conexão",

@@ -1473,49 +1473,13 @@
     "message": "Habilitar integración de cuenta",
     "description": "Label for account enable toggle"
   },
-  "account_api_url": {
-    "message": "URL del servidor",
-    "description": "Label for account API URL input"
-  },
-  "account_username": {
-    "message": "Correo electrónico/Usuario",
-    "description": "Label for account username input"
-  },
-  "account_username_placeholder": {
-    "message": "usuario@ejemplo.com",
-    "description": "Placeholder for account username input"
-  },
-  "account_username_description": {
-    "message": "Tu correo electrónico o nombre de usuario de la cuenta",
-    "description": "Description for account username input"
-  },
-  "account_password": {
-    "message": "Contraseña",
-    "description": "Label for account password input"
-  },
-  "account_api_url_placeholder": {
-    "message": "https://api.example.com",
-    "description": "Placeholder for account API URL input"
-  },
   "account_enable_description": {
     "message": "Conéctate a tu cuenta para acceder a funciones premium y gestionar tu suscripción.",
     "description": "Description for account enable toggle"
   },
-  "account_api_url_description": {
-    "message": "La URL del servidor para su sistema de cuentas",
-    "description": "Description for account API URL input"
-  },
-  "account_logout_button": {
-    "message": "Cerrar sesión",
-    "description": "Logout button text"
-  },
   "account_test_connection": {
     "message": "Probar conexión",
     "description": "Test connection button text"
-  },
-  "account_auto_login_description": {
-    "message": "Iniciar sesión automáticamente cuando la extensión se inicia",
-    "description": "Description for account auto login toggle"
   },
   "account_membership_status": {
     "message": "Estado de Membresía",
@@ -1529,21 +1493,9 @@
     "message": "Desconocido",
     "description": "Unknown status text"
   },
-  "account_login_button": {
-    "message": "Iniciar sesión",
-    "description": "Login button text"
-  },
-  "account_password_description": {
-    "message": "Tu contraseña de cuenta",
-    "description": "Description for account password input"
-  },
   "account_status_not_logged_in": {
     "message": "No has iniciado sesión",
     "description": "Not logged in status text"
-  },
-  "account_auto_login": {
-    "message": "Inicio de sesión automático",
-    "description": "Label for account auto login toggle"
   },
   "account_client_company": {
     "message": "Empresa",
