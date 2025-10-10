@@ -275,10 +275,10 @@ describe('ObsidianService', () => {
 
     it('应该成功导出到Obsidian', async () => {
       // Mock window.location for URI testing
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window // eslint-disable-line @typescript-eslint/no-explicit-any
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
-      } as any // eslint-disable-line @typescript-eslint/no-explicit-any // eslint-disable-line @typescript-eslint/no-explicit-any
+      } as any // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await obsidianService.exportConversation(mockConversation, {
         includeMetadata: false,
@@ -292,7 +292,7 @@ describe('ObsidianService', () => {
     })
 
     it('应该处理包含元数据的导出', async () => {
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -313,7 +313,7 @@ describe('ObsidianService', () => {
         title: 'Test/Conversation:Special*Chars?',
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -333,7 +333,7 @@ describe('ObsidianService', () => {
         title: 'a'.repeat(200), // 超长标题
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -353,7 +353,7 @@ describe('ObsidianService', () => {
         title: '',
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -374,7 +374,7 @@ describe('ObsidianService', () => {
     })
 
     it('应该处理正常长度的URI', async () => {
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -401,7 +401,7 @@ describe('ObsidianService', () => {
         ],
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -422,7 +422,7 @@ describe('ObsidianService', () => {
         folderPath: '/Chats/Subfolder/',
       })
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -442,7 +442,7 @@ describe('ObsidianService', () => {
         folderPath: '',
       })
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -460,7 +460,7 @@ describe('ObsidianService', () => {
         folderPath: 'Chats\\Subfolder',
       })
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -486,7 +486,7 @@ describe('ObsidianService', () => {
         messages: [],
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -514,7 +514,7 @@ describe('ObsidianService', () => {
         ],
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -541,7 +541,7 @@ describe('ObsidianService', () => {
         ],
       }
 
-      delete (global as any // eslint-disable-line @typescript-eslint/no-explicit-any).window
+      delete (global as any).window // eslint-disable-line @typescript-eslint/no-explicit-any
       global.window = {
         location: { href: '' },
       } as any // eslint-disable-line @typescript-eslint/no-explicit-any
