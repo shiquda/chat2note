@@ -6,9 +6,9 @@
 import type {
   MembershipConfig,
   MembershipClient,
-  MembershipOrder,
   MembershipSubscription,
 } from '../../src/types/config'
+import type { MembershipApiResponse } from '../mocks/membership-mock'
 
 // 本地定义MembershipStatus（匹配MembershipService.getMembershipStatus的返回类型）
 interface MembershipStatus {
@@ -19,21 +19,7 @@ interface MembershipStatus {
   subscription?: MembershipSubscription
 }
 
-// 本地定义MembershipApiResponse
-interface MembershipApiResponse {
-  success: boolean
-  data: {
-    result: MembershipClient | { list: MembershipOrder[] | MembershipSubscription[] }
-    error: null | { code: string; message: string }
-  }
-}
 
-// 本地定义UsageStats
-interface UsageStats {
-  dailyUsage: number
-  remainingQuota: number
-  totalUsage: number
-}
 
 import {
   MOCK_API_KEYS,
@@ -199,9 +185,8 @@ export class MembershipFactory {
         // 创建即将过期的用户数据
         const expiringProfile = {
           ...mockClientProfiles.PREMIUM_USER,
-          id: 'user-expiring-999',
-          current_period_end: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(), // 3天后过期
-        }
+          id: 'user-expiring-999' as const,
+        } as MembershipClient
         return createMockMembershipResponse(expiringProfile)
       }
       default:

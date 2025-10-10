@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { ExportService } from '../../src/services/export'
 import { ChatConversation } from '../../src/types/chat'
-import { ExportOptions, ExportTarget } from '../../src/types/export'
+import { ExportOptions } from '../../src/types/export'
 import { configStorage } from '../../src/config/storage'
 import { NotionService } from '../../src/services/notion'
 import { ObsidianService } from '../../src/services/obsidian'

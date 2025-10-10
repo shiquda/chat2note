@@ -16,6 +16,7 @@ describe('MembershipService', () => {
 
     // 创建新的服务实例，提供配置
     const config = {
+      enabled: true,
       apiKey: MOCK_API_KEYS.VALID,
       lastCheck: new Date().toISOString(),
       checkInterval: 3600000,
@@ -112,6 +113,7 @@ describe('MembershipService', () => {
     it('应该处理空的API密钥', async () => {
       // Arrange
       const emptyConfig = {
+        enabled: true,
         apiKey: '',
         lastCheck: new Date().toISOString(),
         checkInterval: 3600000,
@@ -134,7 +136,7 @@ describe('MembershipService', () => {
 
       // Assert
       expect(result).toBeDefined()
-      expect(result?.plan_type).toBe('premium')
+      expect(result?.id).toBe('user-premium-456')
     })
   })
 
@@ -174,6 +176,7 @@ describe('MembershipService', () => {
     it('应该返回false当没有API密钥时', () => {
       // Arrange
       const emptyConfig = {
+        enabled: true,
         apiKey: '',
         lastCheck: new Date().toISOString(),
         checkInterval: 3600000,
@@ -193,6 +196,7 @@ describe('MembershipService', () => {
     it('应该从配置创建服务实例', async () => {
       // Arrange
       const config = {
+        enabled: true,
         apiKey: MOCK_API_KEYS.VALID,
         lastCheck: new Date().toISOString(),
         checkInterval: 3600000,

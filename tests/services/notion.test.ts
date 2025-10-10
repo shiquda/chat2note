@@ -8,7 +8,7 @@ import { CryptoUtils } from '../../src/utils/crypto'
 vi.mock('../../src/config/storage')
 vi.mock('../../src/utils/crypto')
 vi.mock('../../src/i18n', () => ({
-  default: (key: string, ..._args: any[]) => {
+  default: (key: string, ..._args: any[]) => { // eslint-disable-line @typescript-eslint/no-explicit-any
     const translations: Record<string, string> = {
       notification_export_success: 'Exported to $TARGET$ ($FORMAT$)',
       notification_export_failed: 'Export failed: $ERROR$',
@@ -62,16 +62,11 @@ describe('NotionService', () => {
           timestamp: Date.now() - 5000,
         },
       ],
-      metadata: {
-        model: 'gpt-4',
-        totalMessages: 2,
-        createdAt: Date.now() - 15000,
-        updatedAt: Date.now() - 5000,
-      },
     }
 
     // Setup default config
     mockConfigStorage.getConfig.mockResolvedValue({
+      version: '1.0.0',
       notion: {
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
@@ -84,7 +79,51 @@ describe('NotionService', () => {
         },
         includeProperties: true,
       },
-    })
+      obsidian: {
+        enabled: false,
+        vaultName: '',
+        folderPath: '',
+        openMode: 'none' as const,
+        strictMarkdown: true,
+        includeYamlFrontmatter: false,
+      },
+      siyuan: {
+        enabled: false,
+        apiUrl: '',
+        apiToken: '',
+        notebookId: '',
+        folderPath: '',
+        setBlockAttributes: false,
+      },
+      joplin: {
+        enabled: false,
+        apiUrl: '',
+        apiToken: '',
+        defaultNotebookId: '',
+        defaultTags: [],
+        includeMetadata: false,
+        authMethod: 'manual' as const,
+      },
+      membership: {
+        enabled: false,
+        apiKey: '',
+      },
+      export: {
+        defaultFormat: 'markdown' as const,
+        defaultTarget: 'local' as const,
+        includeMetadata: false,
+        defaultScope: 'all' as const,
+        fileNameTemplate: '{{title}} - {{date}}',
+        markdownTemplate: '',
+        messageTemplate: '',
+        visibleTargets: ['local'] as ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin')[],
+      },
+      appearance: {
+        theme: 'system' as const,
+        language: 'en' as const,
+        floatingButtonPosition: 'bottom-right' as const,
+      },
+    } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
     // Setup crypto utils
     mockCryptoUtils.decrypt.mockResolvedValue('decrypted-api-token')
@@ -104,7 +143,7 @@ describe('NotionService', () => {
       global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: vi.fn().mockResolvedValue({ bot: { owner: { type: 'workspace' } } }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const service = await NotionService.createFromStorage()
 
@@ -121,13 +160,64 @@ describe('NotionService', () => {
 
     it('应该处理Notion未启用的情况', async () => {
       mockConfigStorage.getConfig.mockResolvedValue({
+        version: '1.0.0',
         notion: {
+          apiToken: 'test-api-token',
           enabled: false,
           databaseId: 'test-database-id',
-          propertyMappings: {},
+          propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
           includeProperties: true,
         },
-      })
+        obsidian: {
+          enabled: false,
+          vaultName: '',
+          folderPath: '',
+          openMode: 'none' as const,
+          strictMarkdown: true,
+          includeYamlFrontmatter: false,
+        },
+        siyuan: {
+          enabled: false,
+          apiUrl: '',
+          apiToken: '',
+          notebookId: '',
+          folderPath: '',
+          setBlockAttributes: false,
+        },
+        joplin: {
+          enabled: false,
+          apiUrl: '',
+          apiToken: '',
+          defaultNotebookId: '',
+          defaultTags: [],
+          includeMetadata: false,
+          authMethod: 'manual' as const,
+        },
+        membership: {
+          enabled: false,
+          apiKey: '',
+        },
+        export: {
+          defaultFormat: 'markdown' as const,
+          defaultTarget: 'local' as const,
+          includeMetadata: false,
+          defaultScope: 'all' as const,
+          fileNameTemplate: '{{title}} - {{date}}',
+          markdownTemplate: '',
+          messageTemplate: '',
+          visibleTargets: ['local'] as ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin')[],
+        },
+        appearance: {
+          theme: 'system' as const,
+          language: 'en' as const,
+          floatingButtonPosition: 'bottom-right' as const,
+        },
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const service = await NotionService.createFromStorage()
 
@@ -144,13 +234,64 @@ describe('NotionService', () => {
 
     it('应该处理database ID缺失的情况', async () => {
       mockConfigStorage.getConfig.mockResolvedValue({
+        version: '1.0.0',
         notion: {
+          apiToken: 'test-api-token',
           enabled: true,
           databaseId: '',
-          propertyMappings: {},
+          propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
           includeProperties: true,
         },
-      })
+        obsidian: {
+          enabled: false,
+          vaultName: '',
+          folderPath: '',
+          openMode: 'none' as const,
+          strictMarkdown: true,
+          includeYamlFrontmatter: false,
+        },
+        siyuan: {
+          enabled: false,
+          apiUrl: '',
+          apiToken: '',
+          notebookId: '',
+          folderPath: '',
+          setBlockAttributes: false,
+        },
+        joplin: {
+          enabled: false,
+          apiUrl: '',
+          apiToken: '',
+          defaultNotebookId: '',
+          defaultTags: [],
+          includeMetadata: false,
+          authMethod: 'manual' as const,
+        },
+        membership: {
+          enabled: false,
+          apiKey: '',
+        },
+        export: {
+          defaultFormat: 'markdown' as const,
+          defaultTarget: 'local' as const,
+          includeMetadata: false,
+          defaultScope: 'all' as const,
+          fileNameTemplate: '{{title}} - {{date}}',
+          markdownTemplate: '',
+          messageTemplate: '',
+          visibleTargets: ['local'] as ('local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin')[],
+        },
+        appearance: {
+          theme: 'system' as const,
+          language: 'en' as const,
+          floatingButtonPosition: 'bottom-right' as const,
+        },
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const service = await NotionService.createFromStorage()
 
@@ -170,14 +311,19 @@ describe('NotionService', () => {
           bot: { owner: { type: 'workspace' } },
           properties: { Name: { title: {} } },
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
     })
 
     it('应该成功导出到Notion', async () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
 
@@ -188,12 +334,11 @@ describe('NotionService', () => {
           id: 'test-page-id',
           url: 'https://notion.so/test-page-id',
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.exportConversation(mockConversation)
 
       expect(result.success).toBe(true)
-      expect(result.type).toBe('notion')
       expect(result.pageUrl).toBe('https://notion.so/test-page-id')
       expect(result.pageId).toBe('test-page-id')
     })
@@ -202,7 +347,12 @@ describe('NotionService', () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
 
@@ -210,7 +360,7 @@ describe('NotionService', () => {
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.exportConversation(mockConversation)
 
@@ -222,7 +372,12 @@ describe('NotionService', () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
 
@@ -238,7 +393,12 @@ describe('NotionService', () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
 
@@ -248,7 +408,7 @@ describe('NotionService', () => {
           id: 'test-page-id',
           url: 'https://notion.so/test-page-id',
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.exportConversation(mockConversation, {
         includeMetadata: true,
@@ -274,7 +434,12 @@ describe('NotionService', () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
 
@@ -283,7 +448,7 @@ describe('NotionService', () => {
         json: vi.fn().mockResolvedValue({
           properties: { Name: { title: {} } },
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.testConnection()
 
@@ -294,7 +459,12 @@ describe('NotionService', () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
 
@@ -302,7 +472,7 @@ describe('NotionService', () => {
         ok: false,
         status: 401,
         text: vi.fn().mockResolvedValue('Unauthorized'),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       await expect(notionService.testConnection()).rejects.toThrow(
         'Failed to connect to Notion API'
@@ -316,7 +486,12 @@ describe('NotionService', () => {
       await notionService.initialize({
         apiToken: 'test-api-token',
         databaseId: 'test-database-id',
-        propertyMappings: {},
+        propertyMappings: {
+          url: { enabled: true, propertyName: 'URL', fallbackNames: ['Source', 'Link'] },
+          exportedAt: { enabled: true, propertyName: 'Exported At', fallbackNames: ['Date', 'Created'] },
+          platform: { enabled: false, propertyName: 'Platform', fallbackNames: ['Source', 'App'] },
+          messageCount: { enabled: false, propertyName: 'Messages', fallbackNames: ['Count', 'Length'] },
+        },
         includeProperties: true,
       })
     })
@@ -333,7 +508,7 @@ describe('NotionService', () => {
           id: 'test-page-id',
           url: 'https://notion.so/test-page-id',
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.exportConversation(emptyConversation)
 
@@ -352,7 +527,7 @@ describe('NotionService', () => {
           id: 'test-page-id',
           url: 'https://notion.so/test-page-id',
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.exportConversation(longTitleConversation)
 
@@ -366,7 +541,7 @@ describe('NotionService', () => {
         messages: [
           {
             id: 'msg-1',
-            role: 'user',
+            role: 'user' as const,
             content: 'Hello with special chars: 你好 🌟',
             timestamp: Date.now() - 10000,
           },
@@ -379,7 +554,7 @@ describe('NotionService', () => {
           id: 'test-page-id',
           url: 'https://notion.so/test-page-id',
         }),
-      } as any)
+      } as any) // eslint-disable-line @typescript-eslint/no-explicit-any
 
       const result = await notionService.exportConversation(specialCharConversation)
 

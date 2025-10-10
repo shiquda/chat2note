@@ -6,10 +6,13 @@
 import type { MembershipClient, MembershipOrder, MembershipSubscription } from '../../src/types/config'
 
 // 本地定义MembershipApiResponse
-interface MembershipApiResponse {
+export interface MembershipApiResponse {
   success: boolean
   data: {
-    result: MembershipClient | { list: MembershipOrder[] | MembershipSubscription[] }
+    result?: MembershipClient | { list: MembershipOrder[] | MembershipSubscription[] }
+    client_profile?: MembershipClient
+    orders?: MembershipOrder[]
+    subscriptions?: MembershipSubscription[]
     error: null | { code: string; message: string }
   }
 }
@@ -28,49 +31,31 @@ export const mockClientProfiles = {
     id: 'user-free-123',
     name: 'Free User',
     email: 'free@example.com',
-    plan_type: 'free' as const,
-    subscription_status: 'inactive' as const,
-    current_period_end: null,
     created_at: '2024-01-01T00:00:00Z',
     updated_at: '2024-01-01T00:00:00Z',
-    api_quota: {
-      daily_quota: 10,
-      monthly_quota: 100,
-      daily_usage: 3,
-      monthly_usage: 45,
-    },
+    currency: 'USD',
+    tax_exempt: false,
+    status: 'active' as const,
   },
   PREMIUM_USER: {
     id: 'user-premium-456',
     name: 'Premium User',
     email: 'premium@example.com',
-    plan_type: 'premium' as const,
-    subscription_status: 'active' as const,
-    current_period_end: '2024-12-31T23:59:59Z',
     created_at: '2024-01-01T00:00:00Z',
     updated_at: '2024-01-01T00:00:00Z',
-    api_quota: {
-      daily_quota: 1000,
-      monthly_quota: 10000,
-      daily_usage: 45,
-      monthly_usage: 1234,
-    },
+    currency: 'USD',
+    tax_exempt: false,
+    status: 'active' as const,
   },
   EXPIRED_USER: {
     id: 'user-expired-789',
     name: 'Expired User',
     email: 'expired@example.com',
-    plan_type: 'premium' as const,
-    subscription_status: 'expired' as const,
-    current_period_end: '2024-01-31T23:59:59Z',
     created_at: '2023-01-01T00:00:00Z',
     updated_at: '2024-01-31T23:59:59Z',
-    api_quota: {
-      daily_quota: 0,
-      monthly_quota: 0,
-      daily_usage: 0,
-      monthly_usage: 0,
-    },
+    currency: 'USD',
+    tax_exempt: false,
+    status: 'inactive' as const,
   },
 } as const
 
@@ -78,25 +63,29 @@ export const mockClientProfiles = {
 export const mockOrders = [
   {
     id: 'order-123456',
-    user_id: 'user-premium-456',
-    plan_id: 'plan-premium-monthly',
-    amount: 990,
-    currency: 'CNY',
-    status: 'paid' as const,
+    client_id: 'user-premium-456',
+    product_id: 'plan-premium-monthly',
+    title: 'Premium Monthly Plan',
+    status: 'active' as const,
     created_at: '2024-01-01T00:00:00Z',
     updated_at: '2024-01-01T00:00:00Z',
-    payment_method: 'alipay' as const,
+    expires_at: '2024-02-01T00:00:00Z',
+    period: 'monthly',
+    amount: 990,
+    currency: 'CNY',
   },
   {
     id: 'order-789012',
-    user_id: 'user-premium-456',
-    plan_id: 'plan-premium-yearly',
-    amount: 9900,
-    currency: 'CNY',
-    status: 'paid' as const,
+    client_id: 'user-premium-456',
+    product_id: 'plan-premium-yearly',
+    title: 'Premium Yearly Plan',
+    status: 'active' as const,
     created_at: '2023-12-01T00:00:00Z',
     updated_at: '2023-12-01T00:00:00Z',
-    payment_method: 'wechat' as const,
+    expires_at: '2024-12-31T23:59:59Z',
+    period: 'yearly',
+    amount: 9900,
+    currency: 'CNY',
   },
 ]
 
@@ -104,40 +93,46 @@ export const mockOrders = [
 export const mockSubscriptions = [
   {
     id: 'sub-123456',
-    user_id: 'user-premium-456',
-    plan_id: 'plan-premium-monthly',
+    client_id: 'user-premium-456',
+    order_id: 'order-123456',
+    product_id: 'plan-premium-monthly',
+    title: 'Premium Monthly Plan',
     status: 'active' as const,
-    current_period_start: '2024-01-01T00:00:00Z',
-    current_period_end: '2024-12-31T23:59:59Z',
-    cancel_at_period_end: false,
     created_at: '2024-01-01T00:00:00Z',
-    updated_at: '2024-01-01T00:00:00Z',
+    expires_at: '2024-12-31T23:59:59Z',
+    period: 'monthly',
+    amount: 990,
+    currency: 'CNY',
+    auto_renew: true,
   },
   {
     id: 'sub-789012',
-    user_id: 'user-expired-789',
-    plan_id: 'plan-premium-monthly',
+    client_id: 'user-expired-789',
+    order_id: 'order-789012',
+    product_id: 'plan-premium-monthly',
+    title: 'Premium Monthly Plan',
     status: 'canceled' as const,
-    current_period_start: '2023-12-01T00:00:00Z',
-    current_period_end: '2024-01-31T23:59:59Z',
-    cancel_at_period_end: true,
     created_at: '2023-12-01T00:00:00Z',
-    updated_at: '2024-01-31T23:59:59Z',
+    expires_at: '2024-01-31T23:59:59Z',
+    period: 'monthly',
+    amount: 990,
+    currency: 'CNY',
+    auto_renew: false,
   },
 ]
 
 // 创建成功的API响应
 export function createMockMembershipResponse(
-  profile: (typeof mockClientProfiles)[keyof typeof mockClientProfiles]
+  profile: MembershipClient
 ): MembershipApiResponse {
   return {
     success: true,
     data: {
       client_profile: profile,
-      orders: mockOrders.filter(order => order.user_id === profile.id),
-      subscriptions: mockSubscriptions.filter(sub => sub.user_id === profile.id),
+      orders: mockOrders.filter(order => order.client_id === profile.id),
+      subscriptions: mockSubscriptions.filter(sub => sub.client_id === profile.id),
+      error: null,
     },
-    error: null,
   }
 }
 
@@ -148,11 +143,11 @@ export function createMockErrorResponse(
 ): MembershipApiResponse {
   return {
     success: false,
-    data: null,
-    error: {
-      code: errorCode,
-      message: errorMessage,
-      details: null,
+    data: {
+      error: {
+        code: errorCode,
+        message: errorMessage,
+      },
     },
   }
 }

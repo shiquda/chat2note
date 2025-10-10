@@ -49,9 +49,9 @@ vi.mock('../../src/services/membership', () => ({
 
 describe('Export权限集成测试', () => {
   let exportService: ExportService
-  let mockConfigStorage: any
-  let mockCryptoUtils: any
-  let mockUsageTracker: any
+  let mockConfigStorage: any // eslint-disable-line @typescript-eslint/no-explicit-any
+  let mockCryptoUtils: any // eslint-disable-line @typescript-eslint/no-explicit-any
+  let mockUsageTracker: any // eslint-disable-line @typescript-eslint/no-explicit-any
 
   beforeEach(async () => {
     vi.clearAllMocks()
@@ -139,7 +139,7 @@ describe('Export权限集成测试', () => {
       const options = { scope: 'selected' as const }
 
       // 模拟权限检查逻辑
-      if (!membershipEnabled && !hasApiKey && options.scope && options.scope !== 'all') {
+      if (!membershipEnabled && !hasApiKey && options.scope && options.scope === 'selected') {
         const expectedReason = 'Exporting selected messages requires Pro membership.'
         expect(expectedReason).toBe('Exporting selected messages requires Pro membership.')
       }
@@ -361,7 +361,7 @@ describe('Export权限集成测试', () => {
         downloads: {
           download: vi.fn(),
         },
-      } as any
+      } as any // eslint-disable-line @typescript-eslint/no-explicit-any
     })
 
     it('免费用户导出时不包含元数据', async () => {
