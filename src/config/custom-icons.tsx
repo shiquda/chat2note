@@ -43,6 +43,7 @@ export function IconObsidian({
 
 /**
  * Custom Joplin icon styled to match Tabler icons
+ * Simple "J" letter design following Tabler's clean stroke-based style
  */
 export function IconJoplin({
   size = 24,
@@ -65,10 +66,10 @@ export function IconJoplin({
       {...props}
     >
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M7 4h7l5 5v9a2 2 0 0 1-2 2h-10a3 3 0 0 0 3 -3v-11" />
-      <path d="M14 4v4h4" />
-      <path d="M14 8v5a3 3 0 0 1-3 3h-2a2 2 0 0 1-2 -2" />
-      <path d="M10 8h4" />
+      {/* Main J shape - vertical stem with curve at bottom */}
+      <path d="M8 4h8v12a4 4 0 0 1-8 0" />
+      {/* Small horizontal line at top to make it more recognizable as J */}
+      <path d="M8 8h5" />
     </svg>
   )
 }
