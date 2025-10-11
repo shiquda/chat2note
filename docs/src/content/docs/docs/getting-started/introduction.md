@@ -36,29 +36,45 @@ Currently supports:
 
 ### 📤 Multiple Export Targets
 
-- **Local Files** - Download to your computer
-- **Notion** - Export directly to Notion databases
-- **Obsidian** - Save to your Obsidian vault
-- **Clipboard** - Copy formatted text
+- **Local Files** – Download Markdown, JSON, or TXT files to your computer
+- **Notion** – Export structured pages to your Notion databases
+- **Obsidian** – Save Markdown notes to your Obsidian vault via `obsidian://`
+- **SiYuan** – Publish Markdown documents to your local SiYuan notebook
+- **Joplin** – Send notes (with optional tags) through the Joplin Web Clipper API
+- **Clipboard** – Copy formatted text for quick pasting anywhere
 
 ### ✨ Smart Features
 
-- **Message Selection** - Choose which messages to export
-- **Role Filtering** - Export only user or assistant messages
-- **Preview** - Review your selection before exporting
-- **Metadata** - Includes timestamps and conversation info
+- **Message Selection** – Choose which parts of a conversation to export _(Pro feature)_
+- **Role Filtering** – Export only user or assistant messages
+- **Metadata Controls** – Append timestamps, source URLs, and platform info _(Pro feature)_
+- **Custom Markdown Templates** – Personalize conversation and message layouts _(Pro feature)_
+- **Notion Property Mapping** – Map URL, exported date, platform, and message count to database properties
+- **Config Import & Export** – Back up or restore your settings with one click
+- **Floating Button Placement** – Move or hide the in-page export button
 
 ## Why Chat2Note?
 
 Managing AI conversations is essential for:
 
-- **Knowledge Management** - Build your personal knowledge base with Notion and Obsidian
-- **Second Brain Building** - Create a digital garden in your Obsidian vault
-- **Content Creation** - Use AI conversations as writing material for blogs, articles, and documentation
-- **Research Workflow** - Keep track of your AI-assisted research in Notion databases
-- **Meeting Notes Automation** - Convert AI assistant conversations into organized meeting minutes
-- **Personal Knowledge Management (PKM)** - Structure your conversations for easy retrieval and reference
+- **Knowledge Management** – Build your personal knowledge base with Notion, Obsidian, SiYuan, or Joplin
+- **Second Brain Building** – Keep an organized digital garden that mixes AI insights with your notes
+- **Content Creation** – Turn AI-generated drafts into publish-ready Markdown instantly
+- **Research Workflow** – Track questions, answers, and references alongside links back to the source
+- **Meeting Notes Automation** – Capture agendas, decisions, and follow-ups without manual copying
+- **Team Collaboration** – Share structured summaries through shared databases or synced vaults
+- **Personal Knowledge Management (PKM)** – Structure conversations for easy retrieval and long-term learning
+
+## Pro Membership Benefits
+
+Upgrade to Chat2Note Pro to unlock advanced workflows:
+
+- **Unlimited Exports** – Remove daily export caps for heavy usage
+- **Selective Export** – Export individual messages or segments instead of whole conversations
+- **Rich Metadata** – Include timestamps, source URLs, model names, and more in every note
+- **Custom Templates** – Override file names, conversation layouts, and per-message rendering
+- **Enhanced Integrations** – Enable YAML frontmatter for Obsidian and other premium toggles
 
 ## Getting Started
 
-Ready to start exporting your conversations? Head over to the [Installation Guide](/getting-started/installation) to get Chat2Note set up in your browser.
+Ready to start exporting your conversations? Head over to the [Installation Guide](/docs/getting-started/installation/) to get Chat2Note set up in your browser.
