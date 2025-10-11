@@ -8,7 +8,7 @@ import {
 } from '@tabler/icons-react'
 import type { AppConfig } from '../types/config'
 import t from '../i18n'
-import { IconObsidian } from './custom-icons'
+import { IconJoplin, IconObsidian } from './custom-icons'
 
 export type ExportTargetDefinition = {
   type: 'local' | 'notion' | 'clipboard' | 'obsidian' | 'siyuan' | 'joplin'
@@ -62,7 +62,7 @@ export const EXPORT_TARGETS = [
     get label() {
       return t('target_joplin')
     },
-    icon: IconBook, // Temporarily use IconBook, can be replaced with a Joplin-specific icon
+    icon: IconJoplin,
     supportedFormats: ['markdown'],
   },
 ] satisfies ReadonlyArray<ExportTargetDefinition>
@@ -93,7 +93,7 @@ export const NOTEBOOK_SOFTWARES = [
     id: 'joplin',
     name: 'Joplin',
     configKey: 'joplin' as const,
-    icon: IconBook,
+    icon: IconJoplin,
     supportedFormats: ['markdown'] as const,
   },
   {
