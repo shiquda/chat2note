@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Chat2Note is a privacy-first browser extension that extracts AI chat conversations and exports them to multiple targets. Built with WXT framework, React, and TypeScript, it supports local file downloads, Notion database integration, Obsidian vault integration, and clipboard copying with complete local processing and no external data transmission. Currently supports ChatGPT, Claude, DeepSeek, and Gemini platforms.
+Chat2Note is a privacy-first browser extension that extracts AI chat conversations and exports them to multiple targets. Built with WXT framework, React, and TypeScript, it supports local file downloads, Notion database integration, Obsidian vault integration, and clipboard copying with complete local processing and no external data transmission. Currently supports ChatGPT, Claude, DeepSeek, Gemini, Kimi, 豆包(Doubao), 元宝(Yuanbao), and Grok platforms.
 
 ## Technology Stack
 
@@ -53,6 +53,12 @@ pnpm lint:fix     # Run ESLint with auto-fix
 pnpm format       # Format code with Prettier
 pnpm format:check # Check code formatting
 
+# Testing
+pnpm test         # Run all tests
+pnpm test:watch   # Run tests in watch mode
+pnpm test:ui      # Run tests with UI interface
+pnpm test:coverage # Run tests with coverage report
+
 # Internationalization tools
 pnpm i18n:check     # Validate i18n translation files
 pnpm i18n:translate # Auto-translate missing keys
@@ -91,6 +97,10 @@ pnpm i18n:translate # Auto-translate missing keys
 - **Claude Parser (`claude.ts`)**: API-based parsing for Claude
 - **DeepSeek Parser (`deepseek.ts`)**: API-based parsing for DeepSeek
 - **Gemini Parser (`gemini.ts`)**: DOM-based parsing with HTML-to-Markdown conversion
+- **Kimi Parser (`kimi.ts`)**: API-based parsing for Kimi
+- **Doubao Parser (`doubao.ts`)**: API-based parsing for 豆包
+- **Yuanbao Parser (`yuanbao.ts`)**: API-based parsing for 元宝
+- **Grok Parser (`grok.ts`)**: API-based parsing for Grok
 
 **Export Service (`src/services/export.ts`)**
 
@@ -117,6 +127,13 @@ pnpm i18n:translate # Auto-translate missing keys
 - Unified notification management across all components
 - Coordinates UI feedback and status updates
 
+**Membership Service (`src/services/membership.ts`)**
+
+- FOSSBilling API integration for premium features
+- Subscription status validation and management
+- Client profile and order tracking
+- Cross-component permission checking
+
 **Configuration System (`src/config/`)**
 
 - **Storage (`storage.ts`)**: Configuration persistence and validation
@@ -137,6 +154,8 @@ pnpm i18n:translate # Auto-translate missing keys
 - **Export Button (`src/content-scripts/ui/export-button.ts`)**: Floating button injected into chat pages
 - **Preview Card (`src/content-scripts/ui/preview-card.ts`)**: Modal for message selection preview
 - **Selection Manager (`src/content-scripts/ui/selection-manager.ts`)**: Manages message selection state
+- **Membership Status Card (`src/components/ui/membership-status-card.tsx`)**: Displays membership status and upgrade prompts
+- **Upgrade Prompt (`src/components/ui/upgrade-prompt.tsx`)**: UI component for membership upgrade flow
 
 ### Data Flow
 
@@ -154,6 +173,10 @@ pnpm i18n:translate # Auto-translate missing keys
 - **Claude**: API-based parsing at `claude.ai` with conversation UUID extraction
 - **DeepSeek**: API-based parsing at `chat.deepseek.com`
 - **Gemini**: DOM parsing at `gemini.google.com` with HTML-to-Markdown conversion
+- **Kimi**: API-based parsing at `kimi.com` and `www.kimi.com`
+- **豆包(Doubao)**: API-based parsing at `doubao.com` and `www.doubao.com`
+- **元宝(Yuanbao)**: API-based parsing at `yuanbao.tencent.com`
+- **Grok**: API-based parsing at `grok.com` and `www.grok.com`
 - **Extensible**: Factory pattern enables easy addition of new platforms
 
 ### DOM Parsing Strategy (ChatGPT & Gemini)
@@ -196,14 +219,28 @@ pnpm i18n:translate # Auto-translate missing keys
 - **Preview Card**: Modal interface for reviewing selection before export
 - **Dynamic Updates**: Selection state synchronized across UI components
 
+### Markdown Template Customization
+
+- **Conversation Template (`markdownTemplate`)**: Controls overall structure with placeholders like `{{title}}`, `{{messages}}`, `{{metadata}}`
+- **Message Template (`messageTemplate`)**: Controls individual message rendering with placeholders like `{{role}}`, `{{content}}`, `{{timestamp}}`
+- **Real-time Preview**: Live preview of template changes in options page
+- **Fallback Support**: Automatic fallback to default templates when custom ones are empty
+- **Metadata Support**: Configurable metadata inclusion with YAML frontmatter
+
+### Membership System
+
+- **FOSSBilling Integration**: Uses external membership API for premium features
+- **Subscription Validation**: Real-time checking of membership status and expiry
+- **Feature Gating**: Premium features restricted to active members
+- **Cross-component Permissions**: Unified permission checking across all extension components
+
 ## Current Limitations
 
-- Limited platform support (ChatGPT, Claude, DeepSeek, Gemini)
 - Single conversation export (no batch processing)
 - No error recovery for partial DOM extraction
 - Limited rich media support (images not fully preserved, LaTeX formulas may have issues)
 - No automatic backup or sync functionality
-- No test coverage (unit, integration, or e2e tests)
+- Limited test coverage (unit and integration tests only, no e2e tests)
 
 ## Extension Permissions
 
@@ -239,6 +276,8 @@ pnpm i18n:translate # Auto-translate missing keys
 - **Prettier**: Code formatting with consistent style
 - **Husky**: Git hooks for pre-commit quality checks
 - **Lint-staged**: Staged file linting and formatting
+- **Vitest**: Testing framework with coverage reporting
+- **Coverage Requirements**: Minimum 60% coverage for lines, functions, branches, and statements
 
 ## Development Workflow
 
@@ -247,7 +286,9 @@ pnpm i18n:translate # Auto-translate missing keys
 1. Run `pnpm lint:fix` to fix any linting issues
 2. Run `pnpm format` to ensure consistent formatting
 3. Run `pnpm compile` to check for TypeScript errors
-4. Test functionality in both Chrome and Firefox if applicable
+4. Run `pnpm test` to ensure all tests pass
+5. Run `pnpm test:coverage` to check coverage requirements
+6. Test functionality in both Chrome and Firefox if applicable
 
 ### Adding New Platforms
 
@@ -264,6 +305,8 @@ pnpm i18n:translate # Auto-translate missing keys
 3. Test export functionality across all supported formats
 4. Verify cross-browser compatibility
 5. Check error handling and user feedback
+6. Run tests with `pnpm test:watch` during development
+7. Ensure coverage requirements are met with `pnpm test:coverage`
 
 ## Internationalization (i18n)
 
@@ -272,7 +315,7 @@ Chat2Note uses the Web Extensions i18n API for multi-language support, fully com
 ### Architecture
 
 - **Translation files**: `public/_locales/{locale}/messages.json` (Web Extensions standard format)
-- **Supported languages**: English (en), Simplified Chinese (zh_CN), French (fr), German (de)
+- **Supported languages**: English (en), Simplified Chinese (zh_CN), French (fr), German (de), Spanish (es), Portuguese (pt), Japanese (ja), Korean (ko)
 - **Core module**: `src/i18n/index.ts` - Browser-compatible API wrapper
 - **React hooks**: `src/i18n/react.tsx` - `useTranslation()`, `useLocale()`
 - **Automatic detection**: Uses browser language settings
