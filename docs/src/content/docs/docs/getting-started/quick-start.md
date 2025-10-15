@@ -41,23 +41,30 @@ Click this button to open the export interface.
 
 ### Select Export Format
 
-- **Markdown** - Preserves formatting, great for documentation
-- **JSON** - Structured data, good for programmatic use
-- **TXT** - Plain text, simple and compatible
+- **Markdown** – Preserves formatting, great for documentation and note apps
+- **JSON** – Structured data, good for programmatic use
+- **TXT** – Plain text, simple and compatible
 
 ### Select Export Target
 
-- **Local File** - Downloads to your computer
-- **Notion** - Exports to a Notion database (requires setup)
-- **Obsidian** - Saves to your Obsidian vault
-- **Clipboard** - Copies to clipboard for pasting elsewhere
+- **Local File** – Downloads to your computer
+- **Notion** – Exports to a Notion database (requires API token & database ID)
+- **Obsidian** – Saves to your Obsidian vault via the URI scheme
+- **SiYuan** – Sends Markdown to your local SiYuan notebook (requires API URL/token)
+- **Joplin** – Creates notes through the Web Clipper service (requires API token)
+- **Clipboard** – Copies formatted content for pasting elsewhere
 
-### Choose Message Scope (Optional)
+### Choose Message Scope (Optional, Pro)
 
-- **All messages** - Export the entire conversation
-- **Selected messages** - Choose specific messages
-- **User messages only** - Export only your prompts
-- **Assistant messages only** - Export only AI responses
+- **All messages** – Export the entire conversation
+- **Selected messages** – Choose specific messages _(Pro feature)_
+- **User messages only** – Export only your prompts _(Pro feature)_
+- **Assistant messages only** – Export only AI responses _(Pro feature)_
+
+### Include Metadata (Optional, Pro)
+
+- Toggle **Include metadata** to add timestamps, source URLs, platform labels, and export time
+- Configure **Notion property mappings** or **Obsidian YAML frontmatter** in settings before exporting
 
 ## Step 5: Export
 
@@ -66,6 +73,8 @@ Click the **Export** button. Depending on your target:
 - **Local File**: The file will download automatically
 - **Notion**: The page will be created in your database
 - **Obsidian**: The file will open in Obsidian
+- **SiYuan**: A Markdown document will appear in the configured notebook/folder
+- **Joplin**: A note will be added to your default notebook (tags applied if configured)
 - **Clipboard**: Content is ready to paste
 
 ## Example: Export to Markdown File
@@ -79,12 +88,15 @@ Click the **Export** button. Depending on your target:
 
 ## Next Steps
 
-- **Configure Notion integration**: [Notion Setup Guide](/integrations/notion)
-- **Configure Obsidian integration**: [Obsidian Setup Guide](/integrations/obsidian)
+- **Configure Notion integration**: [Notion Setup Guide](/docs/integrations/note-taking/notion/)
+- **Configure Obsidian integration**: [Obsidian Setup Guide](/docs/integrations/note-taking/obsidian/)
+- **Configure SiYuan integration**: [SiYuan Setup Guide](/docs/integrations/note-taking/siyuan/)
+- **Configure Joplin integration**: [Joplin Setup Guide](/docs/integrations/note-taking/joplin/)
+- **Backup your preferences**: Use **Advanced → Export Config** in the options page
 
 ## Tips
 
 - Use **Markdown** format for maximum compatibility with note-taking apps
-- Set up **Notion** or **Obsidian** integration for seamless workflow
-- Use **message selection** to export only relevant parts of long conversations
+- Set up **Notion**, **Obsidian**, **SiYuan**, or **Joplin** integration for seamless workflow
+- Use **message selection** (Pro) to export only relevant parts of long conversations
 - The **clipboard** option is great for quick copy-paste operations

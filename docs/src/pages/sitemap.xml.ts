@@ -39,6 +39,12 @@ const GET: APIRoute = ({ site }) => {
       priority: 0.7,
     },
     {
+      url: '/docs/integrations/note-taking/overview',
+      lastmod: new Date(),
+      changefreq: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: '/docs/integrations/note-taking/notion',
       lastmod: new Date(),
       changefreq: 'monthly',
@@ -46,6 +52,18 @@ const GET: APIRoute = ({ site }) => {
     },
     {
       url: '/docs/integrations/note-taking/obsidian',
+      lastmod: new Date(),
+      changefreq: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: '/docs/integrations/note-taking/siyuan',
+      lastmod: new Date(),
+      changefreq: 'monthly',
+      priority: 0.7,
+    },
+    {
+      url: '/docs/integrations/note-taking/joplin',
       lastmod: new Date(),
       changefreq: 'monthly',
       priority: 0.7,
