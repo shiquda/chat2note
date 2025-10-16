@@ -95,7 +95,8 @@ const mockConfigStorage = vi.mocked(configStorage)
 const mockCryptoUtils = vi.mocked(CryptoUtils)
 const mockMembershipService = {
   getMembershipStatus: vi.fn(),
-} as unknown as MembershipService
+  createFromConfig: vi.fn(),
+} as any
 
 // 重置 mock 实现
 beforeEach(() => {
@@ -151,7 +152,7 @@ describe('ExportService - 会员权限集成测试', () => {
         },
       })
 
-      mockCryptoUtils.getMembershipApiKey.mockResolvedValue(undefined)
+      mockCryptoUtils.getMembershipApiKey.mockResolvedValue(null)
 
       // 创建新的 ExportService 实例，等待初始化完成
       exportService = new ExportService()
@@ -209,7 +210,7 @@ describe('ExportService - 会员权限集成测试', () => {
         format: 'markdown',
         target: 'local',
         includeMetadata: false,
-        scope: 'user_messages', // 尝试只导出用户消息
+        scope: 'selected', // 尝试只导出用户消息
       }
 
       const result = await exportService.previewExportPermissions(options)
@@ -256,7 +257,7 @@ describe('ExportService - 会员权限集成测试', () => {
         remainingDays: 30,
       })
 
-      vi.mocked(MembershipService.createFromConfig).mockResolvedValue(mockMembershipService)
+      mockMembershipService.createFromConfig.mockResolvedValue(mockMembershipService)
 
       // 创建新的 ExportService 实例，等待初始化完成
       exportService = new ExportService()
@@ -296,7 +297,7 @@ describe('ExportService - 会员权限集成测试', () => {
         format: 'markdown',
         target: 'local',
         includeMetadata: false,
-        scope: 'user_messages', // Pro会员可以按角色过滤
+        scope: 'selected', // Pro会员可以按角色过滤
       }
 
       const result = await exportService.previewExportPermissions(options)
@@ -335,7 +336,7 @@ describe('ExportService - 会员权限集成测试', () => {
         },
       })
 
-      mockCryptoUtils.getMembershipApiKey.mockResolvedValue(undefined)
+      mockCryptoUtils.getMembershipApiKey.mockResolvedValue(null)
 
       exportService = new ExportService()
       await new Promise(resolve => setTimeout(resolve, 100))
@@ -375,7 +376,7 @@ describe('ExportService - 会员权限集成测试', () => {
         remainingDays: -30,
       })
 
-      vi.mocked(MembershipService.createFromConfig).mockResolvedValue(mockMembershipService)
+      mockMembershipService.createFromConfig.mockResolvedValue(mockMembershipService)
 
       exportService = new ExportService()
       await new Promise(resolve => setTimeout(resolve, 100))
@@ -438,7 +439,7 @@ describe('ExportService - 会员权限集成测试', () => {
         },
       })
 
-      mockCryptoUtils.getMembershipApiKey.mockResolvedValue(undefined)
+      mockCryptoUtils.getMembershipApiKey.mockResolvedValue(null)
 
       // Mock runtime sendMessage for upgrade prompts
       mockRuntimeSendMessage.mockResolvedValue({})

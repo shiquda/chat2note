@@ -9,8 +9,8 @@ dependencies:
     specifier: ^3.35.0
     version: 3.35.0(react@19.1.1)
   '@tryfabric/martian':
-    specifier: github:tryfabric/martian
-    version: git/github.com+tryfabric/martian/2a0dbbf4a96e4fc81a5f7ffeacc89d66d87e3cfc
+    specifier: ^1.2.4
+    version: 1.2.4
   crypto-js:
     specifier: ^4.2.0
     version: 4.2.0
@@ -1008,12 +1008,17 @@ packages:
       fastq: 1.19.1
     dev: true
 
-  /@notionhq/client@3.1.3:
+  /@notionhq/client@1.0.4:
     resolution:
       {
-        integrity: sha512-M2gVWoo1dIvBeX/Yc4fvQCVh2g3HQjOxKBWX472Qzma2VNMJV3cPLi0J0A4dmOlkcfNQLVXmhuh54zGHpptZ7g==,
+        integrity: sha512-m7zZ5l3RUktayf1lRBV1XMb8HSKsmWTv/LZPqP7UGC1NMzOlc+bbTOPNQ4CP/c1P4cP61VWLb/zBq7a3c0nMaw==,
       }
-    engines: { node: '>=18' }
+    engines: { node: '>=12' }
+    dependencies:
+      '@types/node-fetch': 2.6.13
+      node-fetch: 2.7.0
+    transitivePeerDependencies:
+      - encoding
     dev: false
 
   /@pkgjs/parseargs@0.11.0:
@@ -1404,6 +1409,23 @@ packages:
       '@testing-library/dom': 10.4.1
     dev: true
 
+  /@tryfabric/martian@1.2.4:
+    resolution:
+      {
+        integrity: sha512-g7SP7beaxrjxLnW//vskra07a1jsJowqp07KMouxh4gCwaF+ItHbRZN8O+1dhJivBi3VdasT71BPyk+8wzEreQ==,
+      }
+    engines: { node: '>=15' }
+    dependencies:
+      '@notionhq/client': 1.0.4
+      remark-gfm: 1.0.0
+      remark-math: 4.0.0
+      remark-parse: 9.0.0
+      unified: 9.2.2
+    transitivePeerDependencies:
+      - encoding
+      - supports-color
+    dev: false
+
   /@types/aria-query@5.0.4:
     resolution:
       {
@@ -1547,6 +1569,16 @@ packages:
       }
     dev: true
 
+  /@types/node-fetch@2.6.13:
+    resolution:
+      {
+        integrity: sha512-QGpRVpzSaUs30JBSGPjOg4Uveu384erbHBoT1zeONvyCfwQxIkUshLAOqN/k9EjGviPRmWTTe6aH2qySWKTVSw==,
+      }
+    dependencies:
+      '@types/node': 22.18.8
+      form-data: 4.0.4
+    dev: false
+
   /@types/node@20.19.19:
     resolution:
       {
@@ -1563,7 +1595,6 @@ packages:
       }
     dependencies:
       undici-types: 6.21.0
-    dev: true
 
   /@types/react-dom@19.1.9(@types/react@19.1.13):
     resolution:
@@ -2267,6 +2298,13 @@ packages:
       }
     dev: true
 
+  /asynckit@0.4.0:
+    resolution:
+      {
+        integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==,
+      }
+    dev: false
+
   /atomic-sleep@1.0.0:
     resolution:
       {
@@ -2487,7 +2525,6 @@ packages:
     dependencies:
       es-errors: 1.3.0
       function-bind: 1.1.2
-    dev: true
 
   /call-bind@1.0.8:
     resolution:
@@ -2786,6 +2823,16 @@ packages:
         integrity: sha512-IfEDxwoWIjkeXL1eXcDiow4UbKjhLdq6/EuSVR9GMN7KVH3r9gQ83e73hsz1Nd1T3ijd5xv1wcWRYO+D6kCI2w==,
       }
     dev: true
+
+  /combined-stream@1.0.8:
+    resolution:
+      {
+        integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==,
+      }
+    engines: { node: '>= 0.8' }
+    dependencies:
+      delayed-stream: 1.0.0
+    dev: false
 
   /commander@14.0.1:
     resolution:
@@ -3130,6 +3177,14 @@ packages:
       }
     dev: true
 
+  /delayed-stream@1.0.0:
+    resolution:
+      {
+        integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==,
+      }
+    engines: { node: '>=0.4.0' }
+    dev: false
+
   /dequal@2.0.3:
     resolution:
       {
@@ -3254,7 +3309,6 @@ packages:
       call-bind-apply-helpers: 1.0.2
       es-errors: 1.3.0
       gopd: 1.2.0
-    dev: true
 
   /eastasianwidth@0.2.0:
     resolution:
@@ -3402,7 +3456,6 @@ packages:
         integrity: sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==,
       }
     engines: { node: '>= 0.4' }
-    dev: true
 
   /es-errors@1.3.0:
     resolution:
@@ -3410,7 +3463,6 @@ packages:
         integrity: sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==,
       }
     engines: { node: '>= 0.4' }
-    dev: true
 
   /es-iterator-helpers@1.2.1:
     resolution:
@@ -3452,7 +3504,6 @@ packages:
     engines: { node: '>= 0.4' }
     dependencies:
       es-errors: 1.3.0
-    dev: true
 
   /es-set-tostringtag@2.1.0:
     resolution:
@@ -3465,7 +3516,6 @@ packages:
       get-intrinsic: 1.3.0
       has-tostringtag: 1.0.2
       hasown: 2.0.2
-    dev: true
 
   /es-shim-unscopables@1.1.0:
     resolution:
@@ -3969,6 +4019,20 @@ packages:
       signal-exit: 4.1.0
     dev: true
 
+  /form-data@4.0.4:
+    resolution:
+      {
+        integrity: sha512-KrGhL9Q4zjj0kiUt5OO4Mr/A/jlI2jDYs5eHBpYHPcBEVSiipAvn2Ko2HnPe20rmcuuvMHNdZFp+4IlGTMF0Ow==,
+      }
+    engines: { node: '>= 6' }
+    dependencies:
+      asynckit: 0.4.0
+      combined-stream: 1.0.8
+      es-set-tostringtag: 2.1.0
+      hasown: 2.0.2
+      mime-types: 2.1.35
+    dev: false
+
   /formdata-node@6.0.3:
     resolution:
       {
@@ -4005,7 +4069,6 @@ packages:
       {
         integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==,
       }
-    dev: true
 
   /function.prototype.name@1.1.8:
     resolution:
@@ -4085,7 +4148,6 @@ packages:
       has-symbols: 1.1.0
       hasown: 2.0.2
       math-intrinsics: 1.1.0
-    dev: true
 
   /get-port-please@3.2.0:
     resolution:
@@ -4103,7 +4165,6 @@ packages:
     dependencies:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.1
-    dev: true
 
   /get-stream@5.2.0:
     resolution:
@@ -4236,7 +4297,6 @@ packages:
         integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==,
       }
     engines: { node: '>= 0.4' }
-    dev: true
 
   /graceful-fs@4.2.10:
     resolution:
@@ -4326,7 +4386,6 @@ packages:
         integrity: sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==,
       }
     engines: { node: '>= 0.4' }
-    dev: true
 
   /has-tostringtag@1.0.2:
     resolution:
@@ -4336,7 +4395,6 @@ packages:
     engines: { node: '>= 0.4' }
     dependencies:
       has-symbols: 1.1.0
-    dev: true
 
   /hasown@2.0.2:
     resolution:
@@ -4346,7 +4404,6 @@ packages:
     engines: { node: '>= 0.4' }
     dependencies:
       function-bind: 1.1.2
-    dev: true
 
   /highlight.js@10.7.3:
     resolution:
@@ -5565,7 +5622,6 @@ packages:
         integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==,
       }
     engines: { node: '>= 0.4' }
-    dev: true
 
   /mdast-util-find-and-replace@1.1.1:
     resolution:
@@ -5791,6 +5847,24 @@ packages:
       picomatch: 2.3.1
     dev: true
 
+  /mime-db@1.52.0:
+    resolution:
+      {
+        integrity: sha512-sPU4uV7dYlvtWJxwwxHD0PuihVNiE7TyAbQ5SWxDCB9mUYvOgroQOwYQQOKPJ8CIbE+1ETVlOoK1UC2nU3gYvg==,
+      }
+    engines: { node: '>= 0.6' }
+    dev: false
+
+  /mime-types@2.1.35:
+    resolution:
+      {
+        integrity: sha512-ZDY+bPm5zTTF+YpCrAU9nK0UgICYPT0QtT1NZWFv4s++TNkcgVaT0g6+4R2uI4MjQjzysHB1zxuWL50hzaeXiw==,
+      }
+    engines: { node: '>= 0.6' }
+    dependencies:
+      mime-db: 1.52.0
+    dev: false
+
   /mimic-fn@2.1.0:
     resolution:
       {
@@ -5931,6 +6005,21 @@ packages:
         integrity: sha512-g9yhqoedzIUm0nTnTqAQvueMPVOuIY16bqgAJJC8XOOubYFNwz6IER9qs0Gq2Xd0+CecCKFjtdDTMA4u4xG06Q==,
       }
     dev: true
+
+  /node-fetch@2.7.0:
+    resolution:
+      {
+        integrity: sha512-c4FRfUm/dbcWZ7U+1Wq0AwCyFL+3nt2bEw05wfxSz+DWpWsitgmSgYmy2dQdWyKC1694ELPqMs/YzUSNozLt8A==,
+      }
+    engines: { node: 4.x || >=6.0.0 }
+    peerDependencies:
+      encoding: ^0.1.0
+    peerDependenciesMeta:
+      encoding:
+        optional: true
+    dependencies:
+      whatwg-url: 5.0.0
+    dev: false
 
   /node-forge@1.3.1:
     resolution:
@@ -7763,6 +7852,13 @@ packages:
       is-number: 7.0.0
     dev: true
 
+  /tr46@0.0.3:
+    resolution:
+      {
+        integrity: sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==,
+      }
+    dev: false
+
   /trough@1.0.5:
     resolution:
       {
@@ -7934,7 +8030,6 @@ packages:
       {
         integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==,
       }
-    dev: true
 
   /unified@9.2.2:
     resolution:
@@ -8316,6 +8411,13 @@ packages:
       - supports-color
     dev: true
 
+  /webidl-conversions@3.0.1:
+    resolution:
+      {
+        integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==,
+      }
+    dev: false
+
   /webpack-virtual-modules@0.6.2:
     resolution:
       {
@@ -8330,6 +8432,16 @@ packages:
       }
     engines: { node: '>=12' }
     dev: true
+
+  /whatwg-url@5.0.0:
+    resolution:
+      {
+        integrity: sha512-saE57nupxk6v3HY35+jzBwYa0rKSy0XR8JSxZPwgLr7ys0IBzhGviA1/TUGJLmSVqs8pb9AnvICXEuOHLprYTw==,
+      }
+    dependencies:
+      tr46: 0.0.3
+      webidl-conversions: 3.0.1
+    dev: false
 
   /when-exit@2.1.4:
     resolution:
@@ -8730,25 +8842,4 @@ packages:
       {
         integrity: sha512-V50KMwwzqJV0NpZIZFwfOD5/lyny3WlSzRiXgA0G7VUnRlqttta1L6UQIHzd6EuBY/cHGfwTIck7w1yH6Q5zUw==,
       }
-    dev: false
-
-  git/github.com+tryfabric/martian/2a0dbbf4a96e4fc81a5f7ffeacc89d66d87e3cfc:
-    resolution:
-      {
-        commit: 2a0dbbf4a96e4fc81a5f7ffeacc89d66d87e3cfc,
-        repo: git@github.com:tryfabric/martian.git,
-        type: git,
-      }
-    name: '@tryfabric/martian'
-    version: 1.2.4
-    engines: { node: '>=20' }
-    requiresBuild: true
-    dependencies:
-      '@notionhq/client': 3.1.3
-      remark-gfm: 1.0.0
-      remark-math: 4.0.0
-      remark-parse: 9.0.0
-      unified: 9.2.2
-    transitivePeerDependencies:
-      - supports-color
     dev: false

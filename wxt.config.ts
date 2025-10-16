@@ -89,11 +89,11 @@ export default defineConfig({
   webExt: {
     binaries: {
       ...(chromeDevBinary ? { chrome: chromeDevBinary } : {}),
-      firefox: 'D:/Program Files/Zen Browser/zen.exe',
+      firefox: process.env.FIREFOX_BINARY || 'firefox',
     },
-    firefoxProfile: 'C:/Users/shiquda/AppData/Roaming/zen/Profiles/uuis7xox.Default (release)',
+    firefoxProfile: process.env.FIREFOX_PROFILE || resolve('.wxt/firefox-profile'),
     // Chrome 数据持久化配置 - 恢复但避免 Chrome DevTools Protocol 问题
-    chromiumProfile: resolve('.wxt/chrome-data'),
+    chromiumProfile: process.env.CHROMIUM_PROFILE || resolve('.wxt/chrome-data'),
     keepProfileChanges: true,
     // Chrome 启动参数 - 绕过 Cloudflare 和 Google OAuth 检测
     chromiumArgs: [
