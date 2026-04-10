@@ -39,6 +39,7 @@ const {
           navItems.map((item) => (
             <a
               href={item.href}
+              title={`Go to ${item.name}`}
               class="text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors font-medium"
             >
               {item.name}
@@ -51,6 +52,7 @@ const {
       <div class="hidden md:flex items-center space-x-4">
         <a
           href={ctaHref}
+          title={ctaLabel}
           class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg shadow-lg shadow-primary-500/30 transition-all hover:shadow-xl hover:shadow-primary-500/40 hover:-translate-y-0.5"
         >
           {ctaLabel}
@@ -85,6 +87,7 @@ const {
           navItems.map((item) => (
             <a
               href={item.href}
+              title={`Go to ${item.name}`}
               class="px-3 py-2 text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors font-medium"
             >
               {item.name}
@@ -93,6 +96,7 @@ const {
         }
         <a
           href={ctaHref}
+          title={ctaLabel}
           class="px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-lg text-center transition-colors"
         >
           {ctaLabel}

@@ -69,12 +69,6 @@ const GET: APIRoute = ({ site }) => {
       priority: 0.7,
     },
     {
-      url: '/pricing',
-      lastmod: new Date(),
-      changefreq: 'monthly',
-      priority: 0.6,
-    },
-    {
       url: '/privacy',
       lastmod: new Date(),
       changefreq: 'yearly',

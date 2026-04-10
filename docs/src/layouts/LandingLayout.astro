@@ -6,7 +6,7 @@ interface Props {
 
 const {
   title = 'Chat2Note - Export AI Conversations to Notion & Obsidian',
-  description = 'Privacy-first browser extension for exporting ChatGPT, Claude, DeepSeek, Gemini, Kimi, Yuanbao, Doubao, and Grok conversations to Notion databases and Obsidian vaults. Perfect for knowledge management and building your second brain.',
+  description = 'Privacy-first browser extension to export ChatGPT, Claude, DeepSeek, Gemini, and more to Notion & Obsidian. Perfect for building your second brain.',
 } = Astro.props
 ---
 
@@ -19,6 +19,18 @@ const {
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+
+    <!-- Google Analytics (GA4) -->
+    <!-- Replace G-XXXXXXXXXX with your actual Measurement ID -->
+    <!--
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    -->
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
@@ -37,7 +49,7 @@ const {
     <meta property="twitter:creator" content="@chat2note" />
 
     <!-- Additional SEO -->
-    <meta name="keywords" content="ChatGPT export, Claude export, AI conversation backup, browser extension, Notion integration, Obsidian integration, Markdown export, AI chat backup, conversation management, privacy-focused AI tools, note-taking app, knowledge management, Notion AI, Obsidian sync, second brain, personal knowledge base, PKM, note-taking workflow, AI note-taking, chat export to notes, AI research notes, conversation logging, meeting notes AI" />
+    <meta name="keywords" content="ChatGPT export, Claude export, AI conversation backup, browser extension, Notion integration, Obsidian integration, AI chat backup, privacy-focused AI tools, knowledge management, second brain" />
     <meta name="author" content="Chat2Note Team" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://chat2note.com" />
